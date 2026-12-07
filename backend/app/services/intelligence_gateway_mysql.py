@@ -4,6 +4,7 @@ import asyncio
 from dataclasses import replace
 from datetime import timedelta
 from math import asin, cos, radians, sin, sqrt
+from threading import RLock
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -39,12 +40,13 @@ class MySQLTransitGateway:
         graph_service: TransitGraphService | None = None,
     ) -> None:
         self.repository = db if isinstance(db, TransitRepository) else TransitRepository(db)
+        self._db_lock = RLock()
         self.cache = cache or memory_cache_provider
         self.fallback = fallback or _shared_demo_gateway
         self.graph_service = graph_service or TransitGraphService(self.repository)
 
     async def get_station(self, station_id: int) -> StationData:
-        station = self.repository.get_station(station_id)
+        station = await self._run_with_lock(self.repository.get_station, station_id)
         if station is None:
             return await self.fallback.get_station(station_id)
         return StationData(
@@ -55,7 +57,7 @@ class MySQLTransitGateway:
         )
 
     async def get_vehicle(self, vehicle_id: int) -> VehicleData:
-        vehicle = self.repository.get_vehicle(vehicle_id)
+        vehicle = await self._run_with_lock(self.repository.get_vehicle, vehicle_id)
         if vehicle is None:
             return await self.fallback.get_vehicle(vehicle_id)
         return _vehicle_data(vehicle)
@@ -66,15 +68,20 @@ class MySQLTransitGateway:
         target_station_id: int,
         line_id: int | None = None,
     ) -> EtaStatusData | None:
-        vehicle = self.repository.get_vehicle(vehicle_id)
+        vehicle, station = await asyncio.gather(
+            self._run_with_lock(self.repository.get_vehicle, vehicle_id),
+            self._run_with_lock(self.repository.get_station, target_station_id),
+        )
         effective_line_id = line_id or (int(vehicle.line_id) if vehicle else None)
-        station = self.repository.get_station(target_station_id)
 
-        cached = self._eta_from_cache(vehicle_id, target_station_id, effective_line_id, station)
+        cached = await self._run_with_lock(
+            self._eta_from_cache, vehicle_id, target_station_id, effective_line_id, station
+        )
         if cached is not None:
             return cached
 
-        latest = self.repository.get_latest_eta(
+        latest = await self._run_with_lock(
+            self.repository.get_latest_eta,
             vehicle_id=vehicle_id,
             target_station_id=target_station_id,
             line_id=effective_line_id,
@@ -94,13 +101,15 @@ class MySQLTransitGateway:
                 source=str(latest.data_source or "bus_eta_status"),
             )
 
-        recent = self.repository.get_recent_lta_arrival(
+        recent = await self._run_with_lock(
+            self.repository.get_recent_lta_arrival,
             station_id=target_station_id,
             vehicle_id=vehicle_id,
             line_id=effective_line_id,
         )
         if recent is None and station is not None:
-            recent = self.repository.get_recent_lta_arrival(
+            recent = await self._run_with_lock(
+                self.repository.get_recent_lta_arrival,
                 bus_stop_code=str(getattr(station, "bus_stop_code", "") or ""),
                 vehicle_id=vehicle_id,
                 line_id=effective_line_id,
@@ -127,12 +136,15 @@ class MySQLTransitGateway:
         station_id: int,
         vehicle_id: int | None = None,
     ) -> LoadStatusData | None:
-        station = self.repository.get_station(station_id)
-        cached = self._load_from_cache(line_id, station_id, vehicle_id, station)
+        station = await self._run_with_lock(self.repository.get_station, station_id)
+        cached = await self._run_with_lock(
+            self._load_from_cache, line_id, station_id, vehicle_id, station
+        )
         if cached is not None:
             return cached
 
-        latest = self.repository.get_latest_load(
+        latest = await self._run_with_lock(
+            self.repository.get_latest_load,
             vehicle_id=vehicle_id,
             station_id=station_id,
             line_id=line_id,
@@ -153,13 +165,15 @@ class MySQLTransitGateway:
                 source=str(latest.data_source or "bus_load_status"),
             )
 
-        recent = self.repository.get_recent_lta_arrival(
+        recent = await self._run_with_lock(
+            self.repository.get_recent_lta_arrival,
             station_id=station_id,
             vehicle_id=vehicle_id,
             line_id=line_id,
         )
         if recent is None and station is not None:
-            recent = self.repository.get_recent_lta_arrival(
+            recent = await self._run_with_lock(
+                self.repository.get_recent_lta_arrival,
                 bus_stop_code=str(getattr(station, "bus_stop_code", "") or ""),
                 vehicle_id=vehicle_id,
                 line_id=line_id,
@@ -188,8 +202,10 @@ class MySQLTransitGateway:
         )
         if latest_eta is not None and latest_eta.vehicle_to_stop_distance_m is not None:
             return latest_eta.vehicle_to_stop_distance_m
-        vehicle = await self.get_vehicle(vehicle_id)
-        station = await self.get_station(target_station_id)
+        vehicle, station = await asyncio.gather(
+            self.get_vehicle(vehicle_id),
+            self.get_station(target_station_id),
+        )
         if vehicle.longitude == 0.0 and vehicle.latitude == 0.0:
             return 1_000.0
         return max(
@@ -204,22 +220,30 @@ class MySQLTransitGateway:
         )
 
     async def get_remaining_stop_count(self, vehicle_id: int, target_station_id: int) -> int:
-        if self.repository.get_vehicle(vehicle_id) is None or self.repository.get_station(target_station_id) is None:
+        vehicle, station = await asyncio.gather(
+            self._run_with_lock(self.repository.get_vehicle, vehicle_id),
+            self._run_with_lock(self.repository.get_station, target_station_id),
+        )
+        if vehicle is None or station is None:
             return await self.fallback.get_remaining_stop_count(vehicle_id, target_station_id)
-        return self.repository.get_remaining_stop_count(vehicle_id, target_station_id)
+        return await self._run_with_lock(
+            self.repository.get_remaining_stop_count, vehicle_id, target_station_id
+        )
 
     async def get_station_flow_level(self, station_id: int, hour: int) -> str:
-        if self.repository.get_station(station_id) is None:
+        station = await self._run_with_lock(self.repository.get_station, station_id)
+        if station is None:
             return await self.fallback.get_station_flow_level(station_id, hour)
-        return self.repository.get_station_flow_level(station_id, hour)
+        return await self._run_with_lock(self.repository.get_station_flow_level, station_id, hour)
 
     async def get_station_flow_average(self, station_id: int, hour: int) -> float | None:
-        if self.repository.get_station(station_id) is None:
+        station = await self._run_with_lock(self.repository.get_station, station_id)
+        if station is None:
             return await self.fallback.get_station_flow_average(station_id, hour)
-        return self.repository.get_station_flow_average(station_id, hour)
+        return await self._run_with_lock(self.repository.get_station_flow_average, station_id, hour)
 
     async def get_line_frequency_minutes(self, line_id: int) -> float | None:
-        value = self.repository.get_line_frequency_minutes(line_id)
+        value = await self._run_with_lock(self.repository.get_line_frequency_minutes, line_id)
         if value is not None:
             return value
         return await self.fallback.get_line_frequency_minutes(line_id)
@@ -230,7 +254,8 @@ class MySQLTransitGateway:
         start_station_id: int,
         end_station_id: int,
     ) -> float | None:
-        value = self.repository.get_route_congestion_score(
+        value = await self._run_with_lock(
+            self.repository.get_route_congestion_score,
             line_id,
             start_station_id,
             end_station_id,
@@ -255,30 +280,39 @@ class MySQLTransitGateway:
             end_station_id,
             max_transfer_count,
         )
-        attached = [self._attach_first_line_vehicle(candidate) for candidate in graph_results]
+        if not graph_results:
+            return []
+        line_ids = sorted({line_id for item in graph_results for line_id in item.line_ids[:1]})
+        vehicles_by_line = await self._load_latest_vehicles(line_ids)
+        attached: list[CandidateRouteData] = []
+        for candidate in graph_results:
+            vehicle = vehicles_by_line.get(candidate.line_ids[0]) if candidate.line_ids else None
+            if candidate.vehicle_id or not candidate.line_ids or vehicle is None:
+                attached.append(candidate)
+                continue
+            attached.append(replace(candidate, vehicle_id=int(vehicle.vehicle_id)))
         return [candidate for candidate in attached if candidate.vehicle_id > 0]
 
-    def _attach_first_line_vehicle(self, candidate: CandidateRouteData) -> CandidateRouteData:
-        """Fill the graph placeholder vehicle from the candidate's first line."""
-        if candidate.vehicle_id or not candidate.line_ids:
-            return candidate
-        vehicle = self.repository.get_latest_vehicle_for_line(candidate.line_ids[0])
-        if vehicle is None:
-            return candidate
-        return replace(candidate, vehicle_id=int(vehicle.vehicle_id))
+    async def _load_latest_vehicles(self, line_ids: list[int]) -> dict[int, Any]:
+        if not line_ids:
+            return {}
+        return await self._run_with_lock(
+            self.repository.get_latest_vehicles_for_lines, tuple(line_ids)
+        )
 
-    @staticmethod
-    async def _run_with_lock(func, /, *args):
-        """Run a sync graph call from the async gateway surface.
+    async def _run_with_lock(self, func, /, *args, **kwargs):
+        """Keep this request's sync Session serial while leaving the loop free.
 
-        Snapshot building and graph search are synchronous and can take long
-        enough to starve health checks during route search, so run them off the
-        event loop.
+        Hold the lock inside the worker: cancelling an await must not release
+        it while the underlying database operation is still running.
         """
-        return await asyncio.to_thread(func, *args)
+        def call():
+            with self._db_lock:
+                return func(*args, **kwargs)
+        return await asyncio.to_thread(call)
 
     async def find_nearest_station(self, longitude: float, latitude: float) -> StationData:
-        station = self.repository.find_nearest_station(longitude, latitude)
+        station = await self._run_with_lock(self.repository.find_nearest_station, longitude, latitude)
         if station is None:
             return await self.fallback.find_nearest_station(longitude, latitude)
         return StationData(
@@ -293,27 +327,32 @@ class MySQLTransitGateway:
         vehicle_id: int,
         **changes: object,
     ) -> VehicleData:
-        db = self.repository.db
-        vehicle = db.query(BusVehicle).filter(BusVehicle.vehicle_id == vehicle_id).first()
+        def _commit() -> BusVehicle | None:
+            db = self.repository.db
+            vehicle = db.query(BusVehicle).filter(BusVehicle.vehicle_id == vehicle_id).first()
+            if vehicle is None:
+                return None
+            field_map = {
+                "longitude": "longitude",
+                "latitude": "latitude",
+                "current_station_id": "current_station_id",
+                "next_station_id": "next_station_id",
+                "speed_kph": "speed_kph",
+                "onboard_count": "onboard_count",
+                "capacity": "capacity",
+                "status": "operation_status",
+            }
+            for key, value in changes.items():
+                target = field_map.get(key)
+                if target is not None:
+                    setattr(vehicle, target, value)
+            db.commit()
+            db.refresh(vehicle)
+            return vehicle
+
+        vehicle = await self._run_with_lock(_commit)
         if vehicle is None:
             return await self.fallback.update_vehicle_status(vehicle_id, **changes)
-
-        field_map = {
-            "longitude": "longitude",
-            "latitude": "latitude",
-            "current_station_id": "current_station_id",
-            "next_station_id": "next_station_id",
-            "speed_kph": "speed_kph",
-            "onboard_count": "onboard_count",
-            "capacity": "capacity",
-            "status": "operation_status",
-        }
-        for key, value in changes.items():
-            target = field_map.get(key)
-            if target is not None:
-                setattr(vehicle, target, value)
-        db.commit()
-        db.refresh(vehicle)
         return _vehicle_data(vehicle)
 
     def _eta_from_cache(

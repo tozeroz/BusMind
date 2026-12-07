@@ -107,6 +107,7 @@ algorithm/model_files/*
 
 # Database generated backups/exports
 database/backup/
+database/recovery-local/
 database/mock/
 database/seed/
 
