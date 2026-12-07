@@ -1,0 +1,283 @@
+{
+  "items": [
+    {
+      "route_id": "graph_(628,)_59009_59049_3",
+      "line_ids": [
+        628
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 628,
+          "line_name": "Bus 852",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 5.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 28,
+        "capacity": 80,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 17.8,
+      "transfer_count": 0,
+      "experience_score": 84.6,
+      "recommend_types": [
+        "least_crowded"
+      ],
+      "reason": "推荐线路 Bus 852；预计等待约 5.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 17.9 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.6。"
+    },
+    {
+      "route_id": "graph_(630,)_59009_59049_4",
+      "line_ids": [
+        630
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 630,
+          "line_name": "Bus 853",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 38.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 28,
+        "capacity": 80,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 50.8,
+      "transfer_count": 0,
+      "experience_score": 80.7,
+      "recommend_types": [
+        "least_transfer"
+      ],
+      "reason": "推荐线路 Bus 853；预计等待约 38.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 14.5 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 80.7。"
+    },
+    {
+      "route_id": "graph_(623,)_59009_59049_1",
+      "line_ids": [
+        623
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 623,
+          "line_name": "Bus 85",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 23.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 28,
+        "capacity": 80,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 35.8,
+      "transfer_count": 0,
+      "experience_score": 82.8,
+      "recommend_types": [],
+      "reason": "推荐线路 Bus 85；预计等待约 23.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 12.6 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 82.8。"
+    },
+    {
+      "route_id": "graph_(391,)_59009_59049_0",
+      "line_ids": [
+        391
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 391,
+          "line_name": "Bus 39",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 7.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 42,
+        "capacity": 120,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 19.8,
+      "transfer_count": 0,
+      "experience_score": 84.6,
+      "recommend_types": [],
+      "reason": "推荐线路 Bus 39；预计等待约 7.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 10.8 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.6。"
+    },
+    {
+      "route_id": "graph_(624,)_59009_59049_2",
+      "line_ids": [
+        624
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 624,
+          "line_name": "Bus 851",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 10.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 42,
+        "capacity": 120,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 22.8,
+      "transfer_count": 0,
+      "experience_score": 84.3,
+      "recommend_types": [],
+      "reason": "推荐线路 Bus 851；预计等待约 10.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 10.4 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.3。"
+    },
+    {
+      "route_id": "graph_(634,)_59009_59049_5",
+      "line_ids": [
+        634
+      ],
+      "segments": [
+        {
+          "segment_order": 1,
+          "line_id": 634,
+          "line_name": "Bus 854",
+          "boarding_station_id": 59009,
+          "alighting_station_id": 59049,
+          "ride_time_minutes": 8.0
+        }
+      ],
+      "boarding_station": {
+        "station_id": 59009,
+        "station_name": "Yishun Int",
+        "longitude": 103.8360975,
+        "latitude": 1.4284
+      },
+      "alighting_station": {
+        "station_id": 59049,
+        "station_name": "Opp Khatib Stn Exit A",
+        "longitude": 103.8333998,
+        "latitude": 1.41701
+      },
+      "predicted_eta_minutes": 0.8,
+      "predicted_load": {
+        "predicted_load_rate": 0.35,
+        "predicted_load_level": "seats_available",
+        "predicted_onboard_count": 28,
+        "capacity": 80,
+        "confidence": 0.8,
+        "load_score": 100.0
+      },
+      "walk_time_minutes": 4.0,
+      "ride_time_minutes": 8.0,
+      "total_time_minutes": 12.8,
+      "transfer_count": 0,
+      "experience_score": 85.2,
+      "recommend_types": [
+        "best_experience",
+        "fastest",
+        "least_walking"
+      ],
+      "reason": "推荐线路 Bus 854；预计等待约 0.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 8.8 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 85.2。"
+    }
+  ],
+  "best_experience_route_id": "graph_(634,)_59009_59049_5",
+  "fastest_route_id": "graph_(634,)_59009_59049_5",
+  "least_crowded_route_id": "graph_(628,)_59009_59049_3",
+  "least_walking_route_id": "graph_(634,)_59009_59049_5",
+  "least_transfer_route_id": "graph_(630,)_59009_59049_4",
+  "preference": "comfort",
+  "generated_at": "2026-12-08T00:08:13.089580+08:00"
+}

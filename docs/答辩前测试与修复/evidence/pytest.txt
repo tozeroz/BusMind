@@ -1,0 +1,34 @@
+E:\大学\26小学期\code\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0 -- E:\大学\26小学期\code\.venv\Scripts\python.exe
+rootdir: E:\大学\26小学期\code
+configfile: pyproject.toml
+plugins: anyio-4.14.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 200 items
+
+..\..\..\backend\tests\test_a_api.py::TestLinesService::test_get_line_list ERROR [  0%]
+..\..\..\backend\tests\test_a_api.py::TestLinesService::test_get_line_by_id ERROR [  1%]
+..\..\..\backend\tests\test_a_api.py::TestLinesService::test_get_line_not_found ERROR [  1%]
+..\..\..\backend\tests\test_a_api.py::TestLinesService::test_get_line_stations ERROR [  2%]
+..\..\..\backend\tests\test_a_api.py::TestStationsService::test_get_station_list ERROR [  2%]
+..\..\..\backend\tests\test_a_api.py::TestStationsService::test_get_station_by_id ERROR [  3%]
+..\..\..\backend\tests\test_a_api.py::TestStationsService::test_get_station_not_found ERROR [  3%]
+..\..\..\backend\tests\test_a_api.py::TestStationsService::test_station_search ERROR [  4%]
+..\..\..\backend\tests\test_a_api.py::TestVehiclesService::test_get_vehicle_list ERROR [  4%]
+..\..\..\backend\tests\test_a_api.py::TestVehiclesService::test_get_vehicle_by_id ERROR [  5%]
+..\..\..\backend\tests\test_a_api.py::TestVehiclesService::test_get_vehicle_not_found ERROR [  5%]
+..\..\..\backend\tests\test_a_api.py::TestVehiclesService::test_get_vehicles_by_line ERROR [  6%]
+..\..\..\backend\tests\test_a_api.py::TestMapService::test_get_map_stations ERROR [  6%]
+..\..\..\backend\tests\test_a_api.py::TestMapService::test_get_road_segments ERROR [  7%]
+..\..\..\backend\tests\test_a_api.py::TestMapService::test_get_map_lines ERROR [  7%]
+..\..\..\backend\tests\test_a_api.py::TestHistoryService::test_get_passenger_flow_trend ERROR [  8%]
+..\..\..\backend\tests\test_a_api.py::TestHistoryService::test_passenger_flow_summary ERROR [  8%]
+..\..\..\backend\tests\test_a_api.py::TestDataIntegrity::test_line_station_relationship ERROR [  9%]
+..\..\..\backend\tests\test_a_api.py::TestDataIntegrity::test_vehicle_line_relationship ERROR [  9%]
+..\..\..\backend\tests\test_a_api.py::TestDataIntegrity::test_flow_station_relationship ERROR [ 10%]
+..\..\..\backend\tests\test_active_recommendation_graph.py::test_graph_only_contains_lines_with_non_offline_vehicles PASSED [ 10%]
+..\..\..\backend\tests\test_active_recommendation_graph.py::test_gateway_returns_only_candidates_with_real_vehicle_ids 

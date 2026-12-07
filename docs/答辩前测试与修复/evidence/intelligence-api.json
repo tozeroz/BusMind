@@ -1,0 +1,361 @@
+[
+  {
+    "name": "vehicles_realtime_5",
+    "method": "GET",
+    "path": "/api/v1/vehicles/realtime",
+    "http": 200,
+    "seconds": 2.69,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "vehicles"
+    ],
+    "vehicles_count": 100
+  },
+  {
+    "name": "vehicle_detail",
+    "method": "GET",
+    "path": "/api/v1/vehicles/10142728",
+    "http": 200,
+    "seconds": 0.11,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "vehicle_id",
+      "vehicle_code",
+      "line_id",
+      "service_no",
+      "line_name",
+      "current_latitude",
+      "current_longitude",
+      "latitude",
+      "longitude",
+      "current_station_id",
+      "current_station_name",
+      "next_station_id",
+      "next_station_name",
+      "current_position_text",
+      "progress",
+      "status",
+      "operation_status",
+      "speed_kmh",
+      "speed_kph",
+      "speed"
+    ]
+  },
+  {
+    "name": "vehicles_by_line",
+    "method": "GET",
+    "path": "/api/v1/vehicles/line/647",
+    "http": 200,
+    "seconds": 0.11,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "vehicles"
+    ],
+    "vehicles_count": 4
+  },
+  {
+    "name": "eta",
+    "method": "GET",
+    "path": "/api/v1/eta",
+    "http": 200,
+    "seconds": 0.17,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "vehicle_id",
+      "target_station_id",
+      "predicted_eta_minutes",
+      "arrival_time",
+      "factors",
+      "model_version"
+    ]
+  },
+  {
+    "name": "passenger_load_prediction",
+    "method": "POST",
+    "path": "/api/v1/passenger-load-prediction",
+    "http": 200,
+    "seconds": 0.16,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "line_id",
+      "station_id",
+      "vehicle_id",
+      "predicted_onboard_count",
+      "capacity",
+      "predicted_load_rate",
+      "predicted_load_level",
+      "load_score",
+      "confidence",
+      "predict_time",
+      "feature_summary",
+      "model_version"
+    ]
+  },
+  {
+    "name": "realtime_passenger_load",
+    "method": "POST",
+    "path": "/api/v1/realtime-passenger-load",
+    "http": 200,
+    "seconds": 0.17,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "line_id",
+      "station_id",
+      "vehicle_id",
+      "onboard_count",
+      "capacity",
+      "load_rate",
+      "load_level",
+      "load_score",
+      "confidence",
+      "query_time",
+      "feature_summary",
+      "model_version"
+    ]
+  },
+  {
+    "name": "history_eta_vehicle",
+    "method": "GET",
+    "path": "/api/v1/history/eta/10142728/65191",
+    "http": 200,
+    "seconds": 0.09,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "eta_prediction_id",
+      "vehicle_id",
+      "line_id",
+      "target_station_id",
+      "bus_stop_code",
+      "prediction_time",
+      "predicted_eta_minutes",
+      "arrival_time",
+      "vehicle_to_stop_distance_m",
+      "speed_kph",
+      "confidence",
+      "data_source",
+      "model_version",
+      "created_at"
+    ]
+  },
+  {
+    "name": "history_load_line",
+    "method": "GET",
+    "path": "/api/v1/history/load/647",
+    "http": 200,
+    "seconds": 0.09,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "load_prediction_id",
+      "vehicle_id",
+      "line_id",
+      "station_id",
+      "bus_stop_code",
+      "prediction_time",
+      "load_code",
+      "predicted_load_level",
+      "load_score",
+      "predicted_load_rate",
+      "onboard_count",
+      "capacity",
+      "confidence",
+      "data_source",
+      "model_version",
+      "created_at"
+    ]
+  },
+  {
+    "name": "history_load_line_compat",
+    "method": "GET",
+    "path": "/api/v1/history/load/line/647",
+    "http": 200,
+    "seconds": 0.09,
+    "code": 0,
+    "message": "success",
+    "data_keys": "list"
+  },
+  {
+    "name": "line_detail",
+    "method": "GET",
+    "path": "/api/v1/lines/1",
+    "http": 200,
+    "seconds": 0.27,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "line_id",
+      "line_name",
+      "line_code",
+      "service_no",
+      "operator",
+      "direction",
+      "start_station",
+      "end_station",
+      "origin_station_id",
+      "destination_station_id",
+      "total_stations",
+      "distance_km",
+      "first_departure_time",
+      "last_departure_time",
+      "interval_minutes",
+      "am_peak_freq",
+      "am_offpeak_freq",
+      "pm_peak_freq",
+      "pm_offpeak_freq",
+      "status"
+    ],
+    "stations_count": 74
+  },
+  {
+    "name": "line_stations",
+    "method": "GET",
+    "path": "/api/v1/lines/1/stations",
+    "http": 200,
+    "seconds": 0.11,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "stations"
+    ],
+    "stations_count": 74
+  },
+  {
+    "name": "station_detail",
+    "method": "GET",
+    "path": "/api/v1/stations/75009",
+    "http": 200,
+    "seconds": 0.08,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "station_id",
+      "station_name",
+      "station_code",
+      "bus_stop_code",
+      "latitude",
+      "longitude",
+      "address",
+      "road_name",
+      "zone",
+      "status",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  {
+    "name": "station_lines",
+    "method": "GET",
+    "path": "/api/v1/stations/75009/lines",
+    "http": 200,
+    "seconds": 1.45,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "station_id",
+      "station_name",
+      "lines",
+      "total_lines"
+    ],
+    "lines_count": 42
+  },
+  {
+    "name": "walking_time",
+    "method": "POST",
+    "path": "/api/v1/walking-time-estimation",
+    "http": 200,
+    "seconds": 0.08,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "origin",
+      "target_station",
+      "walk_distance_meters",
+      "walk_time_minutes",
+      "walking_speed_mps",
+      "route_source"
+    ]
+  },
+  {
+    "name": "travel_experience",
+    "method": "POST",
+    "path": "/api/v1/travel-experience/evaluate",
+    "http": 200,
+    "seconds": 0.0,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "eta_score",
+      "load_score",
+      "walk_score",
+      "transfer_score",
+      "frequency_score",
+      "flow_score",
+      "congestion_score",
+      "reliability_score",
+      "experience_score",
+      "factor_weights",
+      "factor_values",
+      "reason"
+    ]
+  },
+  {
+    "name": "heatmap_post",
+    "method": "POST",
+    "path": "/api/v1/map/traffic-heatmap",
+    "http": 200,
+    "seconds": 0.12,
+    "code": 0,
+    "message": "success",
+    "data_keys": [
+      "route_id",
+      "line_ids",
+      "route_segments",
+      "traffic_segments",
+      "total",
+      "matched_count",
+      "no_data_count",
+      "observed_at",
+      "generated_at",
+      "stale_after_minutes"
+    ],
+    "traffic_segments_count": 1,
+    "route_segments_count": 1
+  },
+  {
+    "name": "history_flow_prediction",
+    "method": "GET",
+    "path": "/api/v1/history/passenger-flow/prediction",
+    "http": 200,
+    "seconds": 0.08,
+    "code": 0,
+    "message": "success",
+    "data_keys": "list"
+  },
+  {
+    "name": "history_passenger_load",
+    "method": "GET",
+    "path": "/api/v1/history/passenger-load",
+    "http": 400,
+    "seconds": 0.0,
+    "code": null,
+    "message": "None",
+    "data_keys": "NoneType"
+  },
+  {
+    "name": "locations_detail",
+    "method": "GET",
+    "path": "/api/v1/locations/1",
+    "http": 404,
+    "seconds": 0.09,
+    "code": null,
+    "message": "None",
+    "data_keys": "NoneType"
+  }
+]
