@@ -10,17 +10,20 @@
       "travel_experience_evaluate",
       "recommend_routes"
     ],
-    "route_count": 5,
+    "route_count": 6,
     "route_ids": [
       "graph_(628,)_59009_59049_3",
       "graph_(630,)_59009_59049_4",
       "graph_(623,)_59009_59049_1",
       "graph_(391,)_59009_59049_0",
-      "graph_(624,)_59009_59049_2"
+      "graph_(624,)_59009_59049_2",
+      "graph_(634,)_59009_59049_5"
     ],
-    "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。",
+    "recommended_route_id": "graph_(628,)_59009_59049_3",
+    "recommended_first_line": "Bus 852",
+    "answer": "建议选择 Bus 852。预计约 5.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 84.6。",
     "reminders": [
-      "AI 服务调用失败，已使用本地结果：模拟 DeepSeek 超时"
+      "AI 服务暂不可用，已使用本地结果"
     ],
     "recommender_calls": 1,
     "top_route_id": "graph_(628,)_59009_59049_3",
@@ -37,15 +40,18 @@
       "travel_experience_evaluate",
       "recommend_routes"
     ],
-    "route_count": 5,
+    "route_count": 6,
     "route_ids": [
       "graph_(628,)_59009_59049_3",
       "graph_(630,)_59009_59049_4",
       "graph_(623,)_59009_59049_1",
       "graph_(391,)_59009_59049_0",
-      "graph_(624,)_59009_59049_2"
+      "graph_(624,)_59009_59049_2",
+      "graph_(634,)_59009_59049_5"
     ],
-    "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。",
+    "recommended_route_id": "graph_(628,)_59009_59049_3",
+    "recommended_first_line": "Bus 852",
+    "answer": "建议选择 Bus 852。预计约 5.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 84.6。",
     "reminders": [],
     "top_route_id": "graph_(628,)_59009_59049_3",
     "best_experience_id": "graph_(634,)_59009_59049_5"

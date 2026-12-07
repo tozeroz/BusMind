@@ -96,7 +96,16 @@ class AiTravelService:
             used_tools = ["conversation_snapshot"]
             evidence_source = "conversation_snapshot"
 
-        elif resolution.mode == AiMode.SUGGEST and not routes:
+        elif resolution.mode == AiMode.SUGGEST and (
+            not routes
+            or (
+                resolution.action == "recommend"
+                and effective_request.start_station_id is not None
+                and effective_request.end_station_id is not None
+            )
+        ):
+            # A fresh route request must be re-scored with the requested
+            # preference; page-provided context is in the previous sort order.
             missing_fields = _missing_station_fields(effective_request)
             if missing_fields:
                 return self._clarification_result(

@@ -38,13 +38,18 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
 
     try {
       const journey = getJourneyContext?.() || {}
+      const inferredPreference = preferenceFromText(text)
+      const explicitBalanced = /均衡|综合/.test(text)
+      const keepConversationPreference = Boolean(conversationId.value)
+        && inferredPreference === 'balanced'
+        && !explicitBalanced
       const payload = {
         question: text,
         ...(conversationId.value ? { conversation_id: conversationId.value } : {}),
         ...(isPositiveStationId(journey.startStationId) ? { start_station_id: Number(journey.startStationId) } : {}),
         ...(isPositiveStationId(journey.endStationId) ? { end_station_id: Number(journey.endStationId) } : {}),
         ...(options.routeId ? { route_id: options.routeId } : {}),
-        preference: preferenceFromText(text)
+        ...(keepConversationPreference ? {} : { preference: inferredPreference })
       }
       if (Array.isArray(journey.rawRoutes) && journey.rawRoutes.length) {
         payload.context = {

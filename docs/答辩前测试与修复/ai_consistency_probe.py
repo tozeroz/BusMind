@@ -47,6 +47,7 @@ def ai(name: str, body: dict) -> dict:
         "resolved_slots": data.get("resolved_slots"),
         "conversation_id": data.get("conversation_id"),
         "answer": data.get("answer"),
+        "recommended_route_id": data.get("recommended_route_id"),
         "reminders": data.get("reminders"),
         "routes": [route_brief(item) for item in (data.get("related_routes") or [])],
     }
@@ -66,7 +67,7 @@ if conv:
     nxt = ai("alternative", {"question": "换一条", "conversation_id": conv})
     out["calls"].append(nxt)
 
-# 一致性判断：回答中第一个出现的线路名是否等于关联路线第一条的线路名
+# 一致性判断：回答中第一个出现的线路名是否等于后端 recommended_route_id 的线路名
 def mentioned_line(answer: str, routes: list[dict]) -> tuple[str | None, str | None]:
     if not answer or not routes:
         return None, None
@@ -74,18 +75,60 @@ def mentioned_line(answer: str, routes: list[dict]) -> tuple[str | None, str | N
     best = None
     best_pos = len(answer) + 1
     for name in names:
-        pos = answer.find(name)
-        if pos != -1 and pos < best_pos:
-            best, best_pos = name, pos
+        # Avoid treating "Bus 85" as a prefix match inside "Bus 852".
+        pattern = re.compile(
+            rf"(?<![0-9A-Za-z]){re.escape(name)}(?![0-9A-Za-z])"
+        )
+        match = pattern.search(answer)
+        if match is not None and match.start() < best_pos:
+            best, best_pos = name, match.start()
     top = (routes[0].get("line_names") or [None])[0]
     return best, top
 
 
+failures: list[str] = []
 for call in out["calls"]:
-    mentioned, top = mentioned_line(call.get("answer") or "", call.get("routes") or [])
+    routes = call.get("routes") or []
+    recommended_id = call.get("recommended_route_id")
+    recommended = next(
+        (route for route in routes if route.get("route_id") == recommended_id),
+        None,
+    )
+    mentioned, top = mentioned_line(call.get("answer") or "", routes)
+    call["recommended_route_first_line"] = (
+        (recommended.get("line_names") or [None])[0] if recommended else None
+    )
     call["answer_first_line"] = mentioned
     call["top_route_first_line"] = top
     call["answer_matches_top_route"] = (mentioned is not None and mentioned == top)
+    if call.get("status") != "completed":
+        failures.append(f"{call['name']}: status={call.get('status')}")
+    if recommended is None:
+        failures.append(f"{call['name']}: recommended_route_id 不在 related_routes 中")
+    if not call["answer_matches_top_route"]:
+        failures.append(
+            f"{call['name']}: 回答首个线路 {mentioned!r} != 卡片 {top!r}"
+        )
+    if len(routes) > 6:
+        failures.append(f"{call['name']}: related_routes 超过 6 条")
+    if call["name"] == "suggest_comfort" and not routes:
+        failures.append("suggest_comfort: 没有返回候选路线")
+
+suggest = next((call for call in out["calls"] if call["name"] == "suggest_comfort"), None)
+alternative = next((call for call in out["calls"] if call["name"] == "alternative"), None)
+if suggest and alternative:
+    alt_routes = alternative.get("routes") or []
+    if alt_routes and alt_routes[0].get("route_id") == suggest.get("recommended_route_id"):
+        failures.append("alternative: 换一条仍返回同一条路线")
+    for route in alt_routes:
+        eta = route.get("predicted_eta_minutes")
+        if isinstance(eta, (int, float)) and eta > 20:
+            failures.append(
+                f"alternative: 备选 {route.get('route_id')} 等车 {eta} 分钟过长"
+            )
+
+out["failures"] = failures
+out["passed"] = not failures
 
 # 推荐接口重复调用的耗时（观察冷/热与耗时波动）
 timings = []
@@ -101,3 +144,7 @@ print("timings", timings)
 
 (EVIDENCE / "ai-consistency.json").write_text(
     json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+print(json.dumps({"passed": out["passed"], "failures": failures}, ensure_ascii=False))
+if failures:
+    raise SystemExit(1)

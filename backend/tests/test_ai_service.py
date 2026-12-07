@@ -42,8 +42,10 @@ class FailingDeepSeekClient:
 class StaticRecommender:
     def __init__(self, items: list[RouteRecommendation]) -> None:
         self.items = items
+        self.calls = 0
 
     async def recommend(self, request):
+        self.calls += 1
         return SimpleNamespace(items=list(self.items))
 
 
@@ -387,6 +389,38 @@ def test_limit_evidence_routes_keeps_recommendation_outside_first_six():
     assert len(limited) == 6
     assert "route_7" in {route.route_id for route in limited}
     assert len({route.route_id for route in limited}) == 6
+
+
+@pytest.mark.asyncio
+async def test_suggest_re_scores_page_context_with_requested_preference():
+    comfort_first = _make_route(2, score=95.0)
+    balanced_first = _make_route(1, score=90.0)
+    recommender = StaticRecommender([comfort_first, balanced_first])
+    service = AiTravelService(
+        recommender,
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="从站点1到站点2，不太挤",
+            start_station_id=1,
+            end_station_id=2,
+            preference="comfort",
+            context={
+                "items": [
+                    balanced_first.model_dump(mode="json"),
+                    comfort_first.model_dump(mode="json"),
+                ]
+            },
+        )
+    )
+
+    assert recommender.calls == 1
+    assert result.recommended_route_id == "route_2"
+    assert result.related_routes[0].route_id == "route_2"
+    assert result.resolved_slots["preference"] == "comfort"
 
 
 @pytest.mark.asyncio

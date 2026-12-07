@@ -72,10 +72,44 @@ cases: list[tuple[str, dict, ConversationSnapshot | None]] = [
                           end_station_id=59049, preference=Preference.COMFORT)),
 ]
 
+expected = [
+    ("suggest", "recommend", "comfort", 59009, 59049),
+    ("suggest", "recommend", "comfort", 59009, 59049),
+    ("suggest", "recommend", "fastest", 59009, 59049),
+    ("suggest", "recommend", "balanced", 59009, 59049),
+    ("suggest", "recommend", "balanced", 59009, 59049),
+    ("suggest", "recommend", "balanced", None, 59049),
+    ("suggest", "recommend", "balanced", 59009, None),
+    ("qa", "answer", "balanced", None, None),
+    ("suggest", "answer", "balanced", None, None),
+    ("suggest", "recommend", "fastest", 59009, 59049),
+    ("suggest", "recommend", "comfort", 59009, 59049),
+    ("suggest", "recommend", "less_walking", 59009, 59049),
+    ("suggest", "recommend", "less_transfer", 59009, 59049),
+    ("explain", "answer", "comfort", 59009, 59049),
+    ("suggest", "alternative", "comfort", 59009, 59049),
+    ("explain", "answer", "comfort", 59009, 59049),
+    ("qa", "answer", "comfort", 59009, 59049),
+    ("suggest", "recommend", "comfort", 59009, 59049),
+    ("suggest", "recommend", "comfort", 59009, 59049),
+    ("suggest", "recommend", "comfort", 59009, 59049),
+]
+
 rows = []
-for question, extra, snap in cases:
+failures: list[str] = []
+for (question, extra, snap), want in zip(cases, expected):
     request = AiTravelRequest(question=question, **extra)
     resolution = orch.resolve(request, snap)
+    got = (
+        resolution.mode.value,
+        resolution.action,
+        resolution.preference.value,
+        resolution.start_station_id,
+        resolution.end_station_id,
+    )
+    passed = got == want
+    if not passed:
+        failures.append(f"{question}: got={got} want={want}")
     rows.append({
         "question": question,
         "request_mode": request.mode.value if request.mode else None,
@@ -88,8 +122,13 @@ for question, extra, snap in cases:
         "preference": resolution.preference.value,
         "route_id": resolution.route_id,
         "route_index": resolution.route_index,
+        "expected": list(want),
+        "passed": passed,
     })
 
-print(json.dumps(rows, ensure_ascii=False, indent=2))
+print(json.dumps({"passed": not failures, "failures": failures},
+                 ensure_ascii=False, indent=2))
 Path(__file__).parent.joinpath("evidence/orchestrator-matrix.json").write_text(
     json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+if failures:
+    raise SystemExit(1)
