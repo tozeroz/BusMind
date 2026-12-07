@@ -1,0 +1,1 @@
+{"host": "smtp.qq.com", "port": 465, "tcp_465": "reachable", "tcp_587": "reachable", "connect": "ok", "ehlo": 250, "login": "failed", "error_type": "SMTPServerDisconnected"}

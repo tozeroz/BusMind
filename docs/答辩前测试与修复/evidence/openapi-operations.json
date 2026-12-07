@@ -1,0 +1,318 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/register/email-code"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/register"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/login"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/users/me"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/refresh-arrivals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/query-history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/users/me/favorites"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/users/me/favorites"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/users/me/favorites/{favorite_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/lta/bus-arrival/scheduler-status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/lta/bus-arrival/refresh"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/lta/traffic-speed-bands/refresh"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/eta"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/passenger-load-prediction"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/realtime-passenger-load"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/walking-time-estimation"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/travel-experience/evaluate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/recommend-routes"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai/travel"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/simulation/vehicle-status/{vehicle_id}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/simulation/prediction-results"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/simulation/lta-bus-arrival/refresh"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lines"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lines"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lines/{line_id}"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/lines/{line_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/lines/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lines/{line_id}/stations"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lines/{line_id}/stations"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/lines/stations/{line_station_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/lines/stations/{line_station_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stations"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stations/nearby"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/stations/nearby"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stations/coordinates/all"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stations/{station_id}"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/stations/{station_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/stations/{station_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/stations/{station_id}/lines"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-lines"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-lines/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-lines/{line_id}/stations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-lines/{line_id}/map"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-lines/{line_id}/geometry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-stations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-stations/nearby"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-stations/{station_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/vehicles"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/vehicles"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/vehicles/realtime"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/vehicles/line/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/vehicles/{vehicle_id}"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/vehicles/{vehicle_id}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/vehicles/{vehicle_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/bus-vehicles/realtime"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/map/stations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/map/bus-arrival"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/map/road-segments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/map/lines"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/map/traffic-heatmap"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/map/traffic-heatmap"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/passenger-flow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/passenger-flow/prediction"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/eta/line/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/eta/{vehicle_id}/{target_station_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/load/line/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/load/{line_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/passenger-load"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history/predictions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/locations/search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/locations/nearby"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/locations/map/stations"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/locations/{location_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/location/nearby"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/location/{station_id}"
+  },
+  {
+    "method": "GET",
+    "path": "/"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "generated_at_local": "2026-12-08T00:21:24+0800",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3307,
+    "database": "busmind",
+    "version": "8.4.13-0ubuntu0.26.04.2",
+    "hostname": "iZ0dl9wqchaem0Z"
+  },
+  "tcp": {
+    "3307": "reachable",
+    "8001": "reachable",
+    "5173": "reachable"
+  },
+  "grants": [
+    "GRANT USAGE ON *.* TO `busmind_app`@`127.0.0.1`",
+    "GRANT SELECT, INSERT, UPDATE, DELETE ON `busmind`.* TO `busmind_app`@`127.0.0.1`"
+  ],
+  "tables": {
+    "bus_eta_status": 1295,
+    "bus_line": 805,
+    "bus_load_status": 1295,
+    "bus_station": 5210,
+    "bus_vehicle": 939,
+    "email_verification_code": 0,
+    "line_station": 26972,
+    "location_poi": 0,
+    "lta_bus_arrival": 1295,
+    "map_road_segment": 26170,
+    "passenger_flow_prediction": 0,
+    "passenger_flow_trend": 609745,
+    "traffic_speed_bands": 5000,
+    "user_account": 0,
+    "user_query_history": 0,
+    "v_map_station": 5210,
+    "v_station_flow_hourly_profile": 103928
+  },
+  "freshness": {
+    "lta_bus_arrival": {
+      "column": "query_time",
+      "max": "2026-12-08 00:19:29"
+    },
+    "bus_eta_status": {
+      "column": "query_time",
+      "max": "2026-12-08 00:19:29"
+    },
+    "bus_load_status": {
+      "column": "query_time",
+      "max": "2026-12-08 00:19:29"
+    },
+    "passenger_flow_trend": {
+      "column": "record_time",
+      "max": "2026-10-01 23:00:00"
+    },
+    "traffic_speed_bands": {
+      "column": "query_time",
+      "max": "2026-12-07 20:55:41"
+    },
+    "bus_vehicle": {
+      "column": "last_reported_at",
+      "max": "2026-12-08 00:19:29"
+    }
+  },
+  "backend_process": "ERR:AttributeError",
+  "git_status": "?? -w\n?? \"4\\346\\225\\260\\346\\215\\256\\345\\272\\223-\\345\\267\\262\\345\\241\\253\\345\\206\\231.docx\"\n?? backend/scripts/_add_index.py\n?? backend/scripts/_analyze_vehicle.py\n?? backend/scripts/_explain_active.py\n?? backend/scripts/_probe_index.py\n?? backend/scripts/_probe_two_ports.py\n?? backend/scripts/check_index.py\n?? \"docs/\\347\\255\\224\\350\\276\\251\\345\\211\\215\\346\\265\\213\\350\\257\\225\\344\\270\\216\\344\\277\\256\\345\\244\\215/\"",
+  "git_head": "b2a74ad docs: 璁板綍 main 鍩虹嚎瀵归綈涓庡悎骞跺墠澶嶆牳"
+}

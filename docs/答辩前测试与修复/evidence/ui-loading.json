@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "search_loading",
+      "button": "检索中…",
+      "notice": [
+        "正在搜索站点并生成推荐路线..."
+      ]
+    },
+    {
+      "name": "search_loaded",
+      "button": "检索",
+      "items": 6
+    },
+    {
+      "name": "ai_loading",
+      "button": "发送中",
+      "messages": "你好，我会结合当前行程、路线时间和客载情况给出建议。\n\n哪条路线最快\n\n正在整理行程证据..."
+    },
+    {
+      "name": "ai_loaded",
+      "messages": "你好，我会结合当前行程、路线时间和客载情况给出建议。\n\n哪条路线最快\n\n（加载态测试）已收到问题，正在整理结果。"
+    }
+  ]
+}
