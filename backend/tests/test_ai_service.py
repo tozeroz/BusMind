@@ -3,10 +3,18 @@ from types import SimpleNamespace
 import pytest
 
 from app.schemas.ai_travel import AiMode, AiTravelRequest, AiTravelStatus
-from app.schemas.recommendation import Preference, RecommendRoutesRequest
+from app.schemas.recommendation import (
+    Preference,
+    RecommendRoutesRequest,
+    RouteRecommendation,
+)
 from app.services.ai_service import AiTravelService
 from app.services.ai_service import service as ai_service_module
-from app.services.ai_service.orchestration import ConversationStore
+from app.services.ai_service.orchestration import (
+    ConversationStore,
+    RuleBasedTravelOrchestrator,
+)
+from app.services.ai_service.service import _limit_evidence_routes
 from app.services.eta_service import EtaService
 from app.services.intelligence_gateway import DemoIntelligenceGateway
 from app.services.load_service import PassengerLoadService
@@ -29,6 +37,63 @@ class FakeDeepSeekClient:
 class FailingDeepSeekClient:
     async def chat(self, messages):
         raise DeepSeekError("测试连接失败")
+
+
+class StaticRecommender:
+    def __init__(self, items: list[RouteRecommendation]) -> None:
+        self.items = items
+
+    async def recommend(self, request):
+        return SimpleNamespace(items=list(self.items))
+
+
+def _make_route(
+    index: int,
+    *,
+    eta: float = 5.0,
+    score: float = 80.0,
+) -> RouteRecommendation:
+    return RouteRecommendation.model_validate(
+        {
+            "route_id": f"route_{index}",
+            "line_ids": [index],
+            "segments": [
+                {
+                    "segment_order": 1,
+                    "line_id": index,
+                    "line_name": f"Bus {index}",
+                    "boarding_station_id": 1,
+                    "alighting_station_id": 2,
+                    "ride_time_minutes": 8.0,
+                }
+            ],
+            "boarding_station": {
+                "station_id": 1,
+                "station_name": "起点站",
+                "longitude": 103.8,
+                "latitude": 1.4,
+            },
+            "alighting_station": {
+                "station_id": 2,
+                "station_name": "终点站",
+                "longitude": 103.9,
+                "latitude": 1.5,
+            },
+            "predicted_eta_minutes": eta,
+            "predicted_load": {
+                "predicted_load_level": "seats_available",
+                "predicted_load_rate": 0.35,
+                "load_score": 90,
+            },
+            "walk_time_minutes": 4.0,
+            "ride_time_minutes": 8.0,
+            "total_time_minutes": 8.0 + eta + 4.0,
+            "transfer_count": 0,
+            "experience_score": score,
+            "recommend_types": [],
+            "reason": f"Bus {index} 测试路线",
+        }
+    )
 
 
 def _recommendation_service() -> RecommendationService:
@@ -83,7 +148,14 @@ async def test_ai_service_reports_provider_failure_and_falls_back():
     assert result.fallback is True
     assert result.status == AiTravelStatus.DEGRADED
     assert "建议选择" in result.answer
-    assert any("AI 服务调用失败" in item for item in result.reminders)
+    assert result.related_routes
+    assert result.recommended_route_id == result.related_routes[0].route_id
+    assert result.related_routes[0].segments[0].line_name in result.answer
+    assert result.reminders[-1] == "AI 服务暂不可用，已使用本地结果"
+    assert all(
+        "DeepSeek" not in item and "401" not in item and "http" not in item.lower()
+        for item in result.reminders
+    )
 
 
 @pytest.mark.asyncio
@@ -156,6 +228,7 @@ async def test_ai_service_explains_only_the_selected_context_route():
     assert result.fallback is False
     assert result.used_tools == ["provided_route_context", "deepseek"]
     assert [route.route_id for route in result.related_routes] == [selected.route_id]
+    assert result.recommended_route_id == selected.route_id
     assert '"source":"request_context"' in fake_client.messages[1]["content"]
     assert f'"route_id":"{selected.route_id}"' in fake_client.messages[1]["content"]
 
@@ -279,3 +352,167 @@ def test_default_client_is_built_from_loaded_settings(monkeypatch):
     assert isinstance(client, DeepSeekClient)
     assert client.config.api_key == "sk-test"
     assert client.config.model == "deepseek-v4-flash"
+
+
+@pytest.mark.asyncio
+async def test_suggest_recommends_evidence_zero_and_returns_all_six_routes():
+    routes = [_make_route(index, eta=float(index), score=90.0 - index) for index in range(1, 7)]
+    fake_client = FakeDeepSeekClient()
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=fake_client,
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(question="从站点1到站点2怎么走，想舒适一点")
+    )
+
+    assert result.recommended_route_id == "route_1"
+    assert [route.route_id for route in result.related_routes] == [
+        f"route_{index}" for index in range(1, 7)
+    ]
+    prompt = fake_client.messages[1]["content"]
+    assert '"recommended_route_id":"route_1"' in prompt
+    assert '"primary_route_must_be_evidence_route_zero":true' in prompt
+    assert '"load_score":90' in prompt
+    assert "evidence.routes[0] 是后端首选" in prompt
+
+
+def test_limit_evidence_routes_keeps_recommendation_outside_first_six():
+    routes = [_make_route(index) for index in range(1, 8)]
+
+    limited = _limit_evidence_routes(routes, "route_7")
+
+    assert len(limited) == 6
+    assert "route_7" in {route.route_id for route in limited}
+    assert len({route.route_id for route in limited}) == 6
+
+
+@pytest.mark.asyncio
+async def test_alternative_skips_long_wait_and_does_not_repeat_routes():
+    routes = [
+        _make_route(1, eta=1.0, score=90.0),
+        _make_route(2, eta=38.8, score=89.0),
+        _make_route(3, eta=5.0, score=88.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+    first = await service.answer(AiTravelRequest(question="从站点1到站点2怎么走"))
+    assert first.recommended_route_id == "route_1"
+
+    alternative = await service.answer(
+        AiTravelRequest(question="换一条", conversation_id=first.conversation_id)
+    )
+
+    assert alternative.recommended_route_id == "route_3"
+    assert alternative.related_routes[0].route_id == "route_3"
+    assert all(route.route_id != "route_2" for route in alternative.related_routes)
+    assert alternative.related_routes[0].predicted_eta_minutes <= 20
+
+    second_alternative = await service.answer(
+        AiTravelRequest(question="换一条", conversation_id=first.conversation_id)
+    )
+    assert second_alternative.recommended_route_id == "route_1"
+
+    exhausted = await service.answer(
+        AiTravelRequest(question="换一条", conversation_id=first.conversation_id)
+    )
+    assert exhausted.status == AiTravelStatus.COMPLETED
+    assert exhausted.related_routes == []
+    assert exhausted.recommended_route_id is None
+    assert "没有更合适的备选路线" in exhausted.answer
+
+
+@pytest.mark.asyncio
+async def test_alternative_returns_no_candidate_when_all_are_slow():
+    routes = [
+        _make_route(1, eta=1.0, score=90.0),
+        _make_route(2, eta=31.0, score=90.0),
+        _make_route(3, eta=25.0, score=86.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+    first = await service.answer(AiTravelRequest(question="从站点1到站点2怎么走"))
+
+    alternative = await service.answer(
+        AiTravelRequest(question="换一条", conversation_id=first.conversation_id)
+    )
+
+    assert alternative.status == AiTravelStatus.COMPLETED
+    assert alternative.related_routes == []
+    assert "没有更合适的备选路线" in alternative.answer
+
+
+@pytest.mark.asyncio
+async def test_fallback_uses_recommended_route_instead_of_highest_score():
+    routes = [
+        _make_route(1, score=80.0),
+        _make_route(2, score=99.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FailingDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(question="从站点1到站点2怎么走，想舒适一点")
+    )
+
+    assert result.fallback is True
+    assert result.recommended_route_id == "route_1"
+    assert result.related_routes[0].route_id == "route_1"
+    assert "Bus 1" in result.answer
+    assert "Bus 2" not in result.answer
+
+
+def test_orchestrator_natural_route_requests_enter_suggest():
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    cases = [
+        ("从站点59009到59049", "suggest", "recommend", 59009, 59049),
+        ("从站点59009到59049，想舒适一点", "suggest", "recommend", 59009, 59049),
+        ("从59009到59049最快", "suggest", "recommend", 59009, 59049),
+        ("帮我找一条从59009到59049的路线", "suggest", "recommend", 59009, 59049),
+        ("去59049怎么走", "suggest", "recommend", None, 59049),
+        ("从站点59009怎么走", "suggest", "recommend", 59009, None),
+        ("下一班车多久到", "qa", "answer", None, None),
+    ]
+    for question, mode, action, start, end in cases:
+        resolution = orchestrator.resolve(AiTravelRequest(question=question), None)
+        assert resolution.mode.value == mode, question
+        assert resolution.action == action, question
+        assert resolution.start_station_id == start, question
+        assert resolution.end_station_id == end, question
+
+
+def test_orchestrator_keeps_explicit_qa_mode_and_non_route_questions():
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    explicit = orchestrator.resolve(
+        AiTravelRequest(mode=AiMode.QA, question="从59009到59049"),
+        None,
+    )
+    assert explicit.mode == AiMode.QA
+
+    weather = orchestrator.resolve(
+        AiTravelRequest(question="从59009到59049的天气怎么样"),
+        None,
+    )
+    assert weather.mode == AiMode.QA
+
+
+@pytest.mark.parametrize("text", ["不太挤", "不拥挤", "宽松", "人少", "客流低", "有座"])
+def test_orchestrator_extracts_comfort_synonyms(text):
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    resolution = orchestrator.resolve(AiTravelRequest(question=text), None)
+
+    assert resolution.preference == Preference.COMFORT
