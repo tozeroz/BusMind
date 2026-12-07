@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.core.intelligence_exceptions import BusinessError
 from app.schemas.ai_travel import AiMode, AiTravelRequest, AiTravelStatus
 from app.schemas.recommendation import (
     Preference,
@@ -13,6 +14,8 @@ from app.services.ai_service import service as ai_service_module
 from app.services.ai_service.orchestration import (
     ConversationStore,
     RuleBasedTravelOrchestrator,
+    _extract_preference,
+    _extract_station_id,
 )
 from app.services.ai_service.service import _limit_evidence_routes
 from app.services.eta_service import EtaService
@@ -47,6 +50,11 @@ class StaticRecommender:
     async def recommend(self, request):
         self.calls += 1
         return SimpleNamespace(items=list(self.items))
+
+
+class FailingRecommender:
+    async def recommend(self, request):
+        raise BusinessError(40400, "no route recommendation found", 404)
 
 
 def _make_route(
@@ -424,7 +432,7 @@ async def test_suggest_re_scores_page_context_with_requested_preference():
 
 
 @pytest.mark.asyncio
-async def test_alternative_skips_long_wait_and_does_not_repeat_routes():
+async def test_alternative_skips_long_wait_and_rotates_candidates():
     routes = [
         _make_route(1, eta=1.0, score=90.0),
         _make_route(2, eta=38.8, score=89.0),
@@ -550,3 +558,214 @@ def test_orchestrator_extracts_comfort_synonyms(text):
     resolution = orchestrator.resolve(AiTravelRequest(question=text), None)
 
     assert resolution.preference == Preference.COMFORT
+
+
+def test_explicit_balanced_preference_does_not_match_place_names():
+    assert _extract_preference("从综合市场到 Bugis 怎么走") is None
+    assert _extract_preference("综合一点") == Preference.BALANCED
+    assert _extract_preference("按均衡方案走") == Preference.BALANCED
+
+
+@pytest.mark.asyncio
+async def test_no_alternative_keeps_conversation_preference():
+    routes = [
+        _make_route(1, eta=1.0, score=90.0),
+        _make_route(2, eta=38.8, score=89.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+    first = await service.answer(
+        AiTravelRequest(question="从站点1到站点2，不太挤")
+    )
+    assert service.store.get(first.conversation_id).preference == Preference.COMFORT
+
+    exhausted = await service.answer(
+        AiTravelRequest(question="换一条", conversation_id=first.conversation_id)
+    )
+
+    assert "没有更合适的备选路线" in exhausted.answer
+    assert service.store.get(first.conversation_id).preference == Preference.COMFORT
+
+
+@pytest.mark.asyncio
+async def test_alternative_uses_current_route_id_from_frontend_card():
+    routes = [
+        _make_route(1, eta=1.0, score=90.0),
+        _make_route(2, eta=2.0, score=89.0),
+        _make_route(3, eta=3.0, score=88.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+    first = await service.answer(AiTravelRequest(question="从站点1到站点2怎么走"))
+
+    alternative = await service.answer(
+        AiTravelRequest(
+            question="换一条",
+            conversation_id=first.conversation_id,
+            route_id="route_2",
+        )
+    )
+
+    assert alternative.recommended_route_id != "route_2"
+    assert alternative.recommended_route_id == "route_1"
+
+
+@pytest.mark.asyncio
+async def test_alternative_without_snapshot_skips_first_context_route():
+    routes = [
+        _make_route(1, eta=1.0, score=90.0),
+        _make_route(2, eta=2.0, score=89.0),
+        _make_route(3, eta=3.0, score=88.0),
+    ]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    alternative = await service.answer(
+        AiTravelRequest(
+            question="换一条",
+            context={"items": [route.model_dump(mode="json") for route in routes]},
+        )
+    )
+
+    assert alternative.recommended_route_id == "route_2"
+    assert alternative.related_routes[0].route_id != "route_1"
+
+
+@pytest.mark.asyncio
+async def test_explain_prefers_ai_scored_snapshot_over_page_context():
+    snapshot_route = _make_route(1, score=95.0)
+    stale_context_route = _make_route(1, score=70.0)
+    service = AiTravelService(
+        StaticRecommender([snapshot_route]),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+    first = await service.answer(
+        AiTravelRequest(question="从站点1到站点2怎么走")
+    )
+
+    explained = await service.answer(
+        AiTravelRequest(
+            question="为什么推荐这条路线？",
+            conversation_id=first.conversation_id,
+            route_id="route_1",
+            context={"items": [stale_context_route.model_dump(mode="json")]},
+        )
+    )
+
+    assert explained.recommended_route_id == "route_1"
+    assert explained.related_routes[0].experience_score == 95.0
+
+
+@pytest.mark.asyncio
+async def test_explain_miss_returns_at_most_six_related_routes():
+    routes = [_make_route(index) for index in range(1, 9)]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            mode=AiMode.EXPLAIN,
+            question="为什么推荐这条？",
+            route_id="route_missing",
+            context={"items": [route.model_dump(mode="json") for route in routes]},
+        )
+    )
+
+    assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
+    assert len(result.related_routes) == 6
+
+
+@pytest.mark.asyncio
+async def test_recommend_failure_falls_back_to_page_context():
+    context_route = _make_route(1)
+    service = AiTravelService(
+        FailingRecommender(),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="从站点1到站点2怎么走",
+            start_station_id=1,
+            end_station_id=2,
+            context={"items": [context_route.model_dump(mode="json")]},
+        )
+    )
+
+    assert result.status == AiTravelStatus.COMPLETED
+    assert result.related_routes[0].route_id == "route_1"
+    assert result.used_tools == ["provided_route_context", "deepseek"]
+
+
+@pytest.mark.asyncio
+async def test_recommend_failure_without_context_returns_clarification():
+    service = AiTravelService(
+        FailingRecommender(),
+        client=FakeDeepSeekClient(),
+        store=ConversationStore(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="从站点1到站点2怎么走",
+            start_station_id=1,
+            end_station_id=2,
+        )
+    )
+
+    assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
+    assert result.related_routes == []
+
+
+def test_page_journey_ids_do_not_turn_plain_qa_into_recommendation():
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    plain_qa = orchestrator.resolve(
+        AiTravelRequest(
+            question="下一班车多久到",
+            start_station_id=59009,
+            end_station_id=59049,
+        ),
+        None,
+    )
+    assert plain_qa.mode == AiMode.QA
+
+    route_preference = orchestrator.resolve(
+        AiTravelRequest(
+            question="哪条最快",
+            start_station_id=59009,
+            end_station_id=59049,
+        ),
+        None,
+    )
+    assert route_preference.mode == AiMode.SUGGEST
+    assert route_preference.action == "recommend"
+    assert route_preference.preference == Preference.FASTEST
+
+
+def test_non_route_words_block_suggest_words_and_numeric_false_positives():
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    weather = orchestrator.resolve(
+        AiTravelRequest(question="帮我查一下从59009到59049的天气"),
+        None,
+    )
+    assert weather.mode == AiMode.QA
+
+    assert _extract_station_id("我8点到2号门", is_start=False) is None
+    assert _extract_station_id("下一班车到2号站台要多久", is_start=False) is None
+    assert _extract_station_id("去59049怎么走", is_start=False) == 59049

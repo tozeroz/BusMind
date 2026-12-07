@@ -110,16 +110,22 @@ class RuleBasedTravelOrchestrator:
         else:
             inferred_mode = AiMode.QA
 
+        has_non_route_task = any(word in question for word in self._NON_ROUTE_WORDS)
+        if (
+            request.mode is None
+            and inferred_mode == AiMode.SUGGEST
+            and has_non_route_task
+        ):
+            # "查一下天气" contains 查 but is not a route request.
+            inferred_mode = AiMode.QA
         mode = request.mode or inferred_mode
         if request.mode == AiMode.SUGGEST and action == "answer":
             action = "recommend"
 
-        explicit_start_id = request.start_station_id or _extract_station_id(
-            question, is_start=True
-        )
-        explicit_end_id = request.end_station_id or _extract_station_id(
-            question, is_start=False
-        )
+        question_start_id = _extract_station_id(question, is_start=True)
+        question_end_id = _extract_station_id(question, is_start=False)
+        explicit_start_id = request.start_station_id or question_start_id
+        explicit_end_id = request.end_station_id or question_end_id
         start_station_id = explicit_start_id or (
             snapshot.start_station_id if snapshot else None
         )
@@ -127,35 +133,25 @@ class RuleBasedTravelOrchestrator:
             snapshot.end_station_id if snapshot else None
         )
         extracted_preference = _extract_preference(question)
-        mentions_stations = explicit_start_id is not None or explicit_end_id is not None
-        has_non_route_task = any(word in question for word in self._NON_ROUTE_WORDS)
+        text_mentions_any = (
+            question_start_id is not None or question_end_id is not None
+        )
+        resolved_both = start_station_id is not None and end_station_id is not None
         if (
             request.mode is None
             and mode == AiMode.QA
-            and mentions_stations
-            and start_station_id is not None
-            and end_station_id is not None
+            and resolved_both
             and not has_non_route_task
+            and (text_mentions_any or extracted_preference is not None)
         ):
-            # Natural route requests such as "从 A 到 B" or "帮我找一条路线"
-            # already contain both slots; do not force an unnecessary QA turn.
-            mode = AiMode.SUGGEST
-            action = "recommend"
-        if (
-            request.mode is None
-            and mode == AiMode.QA
-            and snapshot is not None
-            and snapshot.routes
-            and (
-                extracted_preference is not None
-                or "preference" in request.model_fields_set
-            )
-        ):
-            # A preference-only follow-up can act on an existing snapshot.
+            # Natural route requests such as "从 A 到 B" or "哪条最快" already
+            # identify both stations (in text, page context or snapshot).
+            # Plain QA such as "下一班车多久到" must stay QA even though the
+            # page always sends its current journey ids.
             mode = AiMode.SUGGEST
             action = "recommend"
         if mode == AiMode.SUGGEST and action == "answer" and (
-            mentions_stations
+            text_mentions_any
             or extracted_preference is not None
             or "preference" in request.model_fields_set
         ):
@@ -183,13 +179,17 @@ class RuleBasedTravelOrchestrator:
 def _extract_station_id(question: str, *, is_start: bool) -> int | None:
     patterns = (
         (
-            r"(?:起点|起始站|出发站)(?:是|为|站|编号|ID|id|[:：#])?\s*(\d+)",
-            r"从\s*(?:站点|站|#)?\s*(\d+)",
+            r"(?:起点|起始站|出发站)(?:是|为|站|编号|ID|id|[:：#])?\s*(\d+)"
+            r"(?!\s*(?:号|路|点|分钟|个|次|元|楼|层|门|口|站台|人))",
+            r"从\s*(?:站点|站|#)?\s*(\d+)"
+            r"(?!\s*(?:号|路|点|分钟|个|次|元|楼|层|门|口|站台|人))",
         )
         if is_start
         else (
-            r"(?:终点|目的地|到达站)(?:是|为|站|编号|ID|id|[:：#])?\s*(\d+)",
-            r"(?:去|往|到|抵达)\s*(?:站点|站|#)?\s*(\d+)",
+            r"(?:终点|目的地|到达站)(?:是|为|站|编号|ID|id|[:：#])?\s*(\d+)"
+            r"(?!\s*(?:号|路|点|分钟|个|次|元|楼|层|门|口|站台|人))",
+            r"(?:去|往|到|抵达)\s*(?:站点|站|#)?\s*(\d+)"
+            r"(?!\s*(?:号|路|点|分钟|个|次|元|楼|层|门|口|站台|人))",
         )
     )
     for pattern in patterns:
@@ -208,12 +208,25 @@ def _extract_preference(question: str) -> Preference | None:
         (("少走", "少步行"), Preference.LESS_WALKING),
         (("少换乘", "不换乘", "直达"), Preference.LESS_TRANSFER),
         (("最快", "时间最短", "赶时间"), Preference.FASTEST),
-        (("均衡", "综合"), Preference.BALANCED),
     )
     for words, preference in mappings:
         if any(word in question for word in words):
             return preference
+    if _has_explicit_balanced_preference(question):
+        return Preference.BALANCED
     return None
+
+
+def _has_explicit_balanced_preference(question: str) -> bool:
+    # "综合" alone can be part of a place name (e.g. 综合市场), so require an
+    # explicit preference phrase or a sentence boundary.
+    return bool(
+        re.search(
+            r"(?:均衡|综合)(?:一点|一些|优先|就行|方案|的)?"
+            r"(?=$|[，。！？,\s]|走|来|吧|呢)",
+            question,
+        )
+    )
 
 
 def _extract_route_id(question: str) -> str | None:

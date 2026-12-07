@@ -7,7 +7,7 @@
         <small v-if="conversationId">&#x4F1A;&#x8BDD; {{ conversationId.slice(0, 8) }}</small>
       </div>
       <div class="ai-panel-actions">
-        <button class="ghost-button compact-ghost" type="button" @click="$emit('new-chat')">&#x65B0;&#x5EFA;&#x5BF9;&#x8BDD;</button>
+        <button class="ghost-button compact-ghost" type="button" :disabled="loading" @click="$emit('new-chat')">&#x65B0;&#x5EFA;&#x5BF9;&#x8BDD;</button>
         <button class="ghost-button compact-ghost" type="button" @click="$emit('close')">&#x5173;&#x95ED;</button>
       </div>
     </div>

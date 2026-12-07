@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { askAiTravel } from '@/api/ai'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
-import { preferenceFromText } from '../preferenceFromText'
+import { preferenceForTurn } from '../preferenceFromText'
 import { pickRecommendedRoute } from '../routeSelection'
 
 const welcomeMessage = () => ({
@@ -38,18 +38,14 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
 
     try {
       const journey = getJourneyContext?.() || {}
-      const inferredPreference = preferenceFromText(text)
-      const explicitBalanced = /均衡|综合/.test(text)
-      const keepConversationPreference = Boolean(conversationId.value)
-        && inferredPreference === 'balanced'
-        && !explicitBalanced
+      const inferredPreference = preferenceForTurn(text, Boolean(conversationId.value))
       const payload = {
         question: text,
         ...(conversationId.value ? { conversation_id: conversationId.value } : {}),
         ...(isPositiveStationId(journey.startStationId) ? { start_station_id: Number(journey.startStationId) } : {}),
         ...(isPositiveStationId(journey.endStationId) ? { end_station_id: Number(journey.endStationId) } : {}),
         ...(options.routeId ? { route_id: options.routeId } : {}),
-        ...(keepConversationPreference ? {} : { preference: inferredPreference })
+        ...(inferredPreference ? { preference: inferredPreference } : {})
       }
       if (Array.isArray(journey.rawRoutes) && journey.rawRoutes.length) {
         payload.context = {
@@ -89,7 +85,12 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     ? send('\u4e3a\u4ec0\u4e48\u63a8\u8350\u8fd9\u6761\u8def\u7ebf\uff1f', { routeId: currentRoute.value.routeId || currentRoute.value.route_id })
     : null
 
-  const requestNextRoute = () => send('\u6362\u4e00\u6761')
+  const requestNextRoute = () => send(
+    '\u6362\u4e00\u6761',
+    currentRoute.value
+      ? { routeId: currentRoute.value.routeId || currentRoute.value.route_id }
+      : {}
+  )
 
   function newConversation() {
     messages.value = [welcomeMessage()]
