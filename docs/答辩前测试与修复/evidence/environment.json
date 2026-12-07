@@ -1,0 +1,8 @@
+{
+  "driver": "mysql+pymysql",
+  "host": "127.0.0.1",
+  "port": 3307,
+  "database": "busmind",
+  "tcp": "reachable",
+  "select_1": true
+}

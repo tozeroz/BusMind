@@ -1,0 +1,14 @@
+
+> busmind-frontend@0.1.0 test:api-live
+> node tests/live-api-smoke.mjs
+
+file:///E:/%E5%A4%A7%E5%AD%A6/26%E5%B0%8F%E5%AD%A6%E6%9C%9F/code/frontend/tests/live-api-smoke.mjs:20
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status} ${payload?.message || JSON.stringify(payload?.detail)}`)
+                          ^
+
+Error: route recommendation: HTTP 404 no route recommendation found
+    at call (file:///E:/%E5%A4%A7%E5%AD%A6/26%E5%B0%8F%E5%AD%A6%E6%9C%9F/code/frontend/tests/live-api-smoke.mjs:20:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///E:/%E5%A4%A7%E5%AD%A6/26%E5%B0%8F%E5%AD%A6%E6%9C%9F/code/frontend/tests/live-api-smoke.mjs:44:3
+
+Node.js v22.20.0

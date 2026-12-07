@@ -1,0 +1,188 @@
+[
+  {
+    "name": "health",
+    "method": "GET",
+    "path": "/",
+    "http": 200,
+    "seconds": 0.02,
+    "bytes": 50,
+    "code": null,
+    "keys": "NoneType"
+  },
+  {
+    "name": "api_health",
+    "method": "GET",
+    "path": "/api/v1/",
+    "http": 200,
+    "seconds": 0.03,
+    "bytes": 163,
+    "code": 0,
+    "keys": [
+      "status",
+      "version"
+    ],
+    "list_counts": {}
+  },
+  {
+    "name": "stations",
+    "method": "GET",
+    "path": "/api/v1/stations?limit=2",
+    "http": 200,
+    "seconds": 0.09,
+    "bytes": 736,
+    "code": 0,
+    "keys": [
+      "stations",
+      "total"
+    ],
+    "list_counts": {
+      "stations": 2
+    }
+  },
+  {
+    "name": "lines",
+    "method": "GET",
+    "path": "/api/v1/lines?limit=2",
+    "http": 200,
+    "seconds": 0.28,
+    "bytes": 1208,
+    "code": 0,
+    "keys": [
+      "lines",
+      "total"
+    ],
+    "list_counts": {
+      "lines": 2
+    }
+  },
+  {
+    "name": "location",
+    "method": "GET",
+    "path": "/api/v1/locations/search?keyword=Braddell&limit=2",
+    "http": 200,
+    "seconds": 0.16,
+    "bytes": 725,
+    "code": 0,
+    "keys": [
+      "stations",
+      "total"
+    ],
+    "list_counts": {
+      "stations": 2
+    }
+  },
+  {
+    "name": "map_stations",
+    "method": "GET",
+    "path": "/api/v1/map/stations",
+    "http": 200,
+    "seconds": 0.67,
+    "bytes": 1840324,
+    "code": 0,
+    "keys": [
+      "stations",
+      "total"
+    ],
+    "list_counts": {
+      "stations": 5210
+    }
+  },
+  {
+    "name": "map_lines",
+    "method": "GET",
+    "path": "/api/v1/map/lines",
+    "http": 200,
+    "seconds": 2.02,
+    "bytes": 832395,
+    "code": 0,
+    "keys": [
+      "lines",
+      "total"
+    ],
+    "list_counts": {
+      "lines": 805
+    }
+  },
+  {
+    "name": "vehicles",
+    "method": "GET",
+    "path": "/api/v1/vehicles/realtime?limit=2",
+    "http": 200,
+    "seconds": 0.17,
+    "bytes": 84479,
+    "code": 0,
+    "keys": [
+      "vehicles"
+    ],
+    "list_counts": {
+      "vehicles": 100
+    }
+  },
+  {
+    "name": "history",
+    "method": "GET",
+    "path": "/api/v1/history/passenger-flow?granularity=hour",
+    "http": 200,
+    "seconds": 0.78,
+    "bytes": 6902,
+    "code": 0,
+    "keys": [
+      "items",
+      "summary"
+    ],
+    "list_counts": {
+      "items": 24
+    }
+  },
+  {
+    "name": "me_no_token",
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "http": 401,
+    "seconds": 0.01,
+    "bytes": 30,
+    "code": null,
+    "keys": "NoneType"
+  },
+  {
+    "name": "invalid_recommendation",
+    "method": "POST",
+    "path": "/api/v1/recommend-routes",
+    "http": 422,
+    "seconds": 0.02,
+    "bytes": 253,
+    "code": 42200,
+    "keys": "NoneType"
+  },
+  {
+    "name": "ai_clarify",
+    "method": "POST",
+    "path": "/api/v1/ai/travel",
+    "http": 200,
+    "seconds": 0.02,
+    "bytes": 576,
+    "code": 0,
+    "keys": [
+      "answer",
+      "mode",
+      "status",
+      "missing_fields",
+      "used_tools",
+      "related_routes",
+      "reminders",
+      "fallback",
+      "conversation_id",
+      "resolved_slots"
+    ],
+    "status": "needs_clarification",
+    "missing_fields": [
+      "end_station_id"
+    ],
+    "list_counts": {
+      "missing_fields": 1,
+      "used_tools": 0,
+      "related_routes": 0,
+      "reminders": 0
+    }
+  }
+]

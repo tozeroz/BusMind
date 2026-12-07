@@ -1,0 +1,137 @@
+{
+  "checks": [
+    {
+      "name": "search_backend_offline",
+      "notice": [
+        "无法连接后端服务，请确认后端已启动并检查代理配置"
+      ],
+      "body": "智行公交\nBusMind\n个人中心\n退出登录\nMapLibre | Protomaps © OpenStreetMap\n▲\n⟳\n收起\n当前位置\n定位\n目标地点\n检索\n\n无法连接后端服务，请确认后端已启动并检查代理配置\n\n地图快捷操作：左键设为起点 · 右键设为目的地\n\n天气\n29°C 多云\n\n体感偏热，候车注意补水。\n\n穿衣\n轻薄短袖\n\n车厢空调较足，可带薄外套。\n\n出行\n建议提前 8 分钟\n\n乌节方向当前等待较短。\n\n客流\n适中\n\n避开 18:00 后中心区高峰。\n\n后端监听：正常 · v1\n\n网易云播客\n\n出行播放器\n点击播放器开始或暂停\nAI"
+    },
+    {
+      "name": "ai_backend_offline",
+      "messages": "你好，我会结合当前行程、路线时间和客载情况给出建议。\n\n下一班车多久到\n\n无法连接后端服务，请确认后端已启动并检查代理配置"
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"https://music.163.com\" from accessing a cross-origin frame."
+    },
+    {
+      "type": "error",
+      "text": "SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"https://music.163.com\" from accessing a cross-origin frame.\n    at onload (https://s3.music.126.ne"
+    },
+    {
+      "type": "log",
+      "text": "0 0"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: encrypted-media is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "Encrypted Media access has been blocked because of a Feature Policy applied to the current document. See https://crbug.com/414348233 for more details."
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: useProgram: program not valid"
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: getUniformLocation: program not linked"
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: drawArrays: no valid shader program in use"
+    },
+    {
+      "type": "log",
+      "text": "%c /./"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "log",
+      "text": "%c /./"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+E:\大学\26小学期\code\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFF..F....EEEEE.EEEEE....                                                [100%]
+=================================== ERRORS ====================================
+_____________________ ERROR at setup of test_get_station ______________________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 211
+  async def test_get_station(gateway, station_id, expected_name):
+      station = await gateway.get_station(station_id)
+      assert station.station_id == station_id
+      assert station.station_name == expected_name
+      print(f"PASSED: get_station({station_id}) returns '{expected_name}'")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:211
+________________ ERROR at setup of test_get_station_not_found _________________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 217
+  async def test_get_station_not_found(gateway):
+      try:
+          await gateway.get_station(99999)
+          assert False, "Expected ResourceNotFoundError"
+      except ResourceNotFoundError as e:
+          assert "站点不存在" in str(e)
+          print("PASSED: get_station raises ResourceNotFoundError for non-existent station")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:217
+_____________________ ERROR at setup of test_get_vehicle ______________________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 225
+  async def test_get_vehicle(gateway, vehicle_id):
+      vehicle = await gateway.get_vehicle(vehicle_id)
+      assert vehicle.vehicle_id == vehicle_id
+      assert vehicle.line_id == 1
+      assert vehicle.speed_kph == 30.0
+      assert vehicle.onboard_count == 25
+      assert vehicle.capacity == 60
+      print(f"PASSED: get_vehicle({vehicle_id}) returns correct data")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:225
+________________ ERROR at setup of test_get_vehicle_not_found _________________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 234
+  async def test_get_vehicle_not_found(gateway):
+      try:
+          await gateway.get_vehicle(99999)
+          assert False, "Expected ResourceNotFoundError"
+      except ResourceNotFoundError as e:
+          assert "车辆不存在" in str(e)
+          print("PASSED: get_vehicle raises ResourceNotFoundError for non-existent vehicle")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:234
+_________________ ERROR at setup of test_find_nearest_station _________________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 242
+  async def test_find_nearest_station(gateway):
+      nearest = await gateway.find_nearest_station(121.4736, 31.2303)
+      assert nearest.station_id == 1
+      assert nearest.station_name == "东门站"
+      print("PASSED: find_nearest_station returns closest station")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:242
+____________ ERROR at setup of test_get_distance_to_station_meters ____________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 263
+  async def test_get_distance_to_station_meters(gateway):
+      distance = await gateway.get_distance_to_station_meters(101, 3)
+      assert distance > 0
+      print(f"PASSED: get_distance_to_station_meters returns {distance:.1f} meters")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:263
+__________ ERROR at setup of test_get_distance_to_station_not_found ___________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 268
+  async def test_get_distance_to_station_not_found(gateway):
+      try:
+          await gateway.get_distance_to_station_meters(99999, 1)
+          assert False, "Expected ResourceNotFoundError"
+      except ResourceNotFoundError as e:
+          assert "车辆不存在" in str(e)
+          print("PASSED: get_distance_to_station_meters raises error for non-existent vehicle")
+
+      try:
+          await gateway.get_distance_to_station_meters(101, 99999)
+          assert False, "Expected ResourceNotFoundError"
+      except ResourceNotFoundError as e:
+          assert "站点不存在" in str(e)
+          print("PASSED: get_distance_to_station_meters raises error for non-existent station")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:268
+_______________ ERROR at setup of test_get_remaining_stop_count _______________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 283
+  async def test_get_remaining_stop_count(gateway):
+      count = await gateway.get_remaining_stop_count(101, 3)
+      assert count == 2
+      print(f"PASSED: get_remaining_stop_count returns {count}")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:283
+________ ERROR at setup of test_get_remaining_stop_count_same_station _________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 288
+  async def test_get_remaining_stop_count_same_station(gateway):
+      count = await gateway.get_remaining_stop_count(101, 1)
+      assert count >= 1
+      print(f"PASSED: get_remaining_stop_count for current station returns {count}")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:288
+__________ ERROR at setup of test_get_remaining_stop_count_not_found __________
+file E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py, line 293
+  async def test_get_remaining_stop_count_not_found(gateway):
+      try:
+          await gateway.get_remaining_stop_count(99999, 1)
+          assert False, "Expected ResourceNotFoundError"
+      except ResourceNotFoundError as e:
+          assert "车辆不存在" in str(e)
+          print("PASSED: get_remaining_stop_count raises error for non-existent vehicle")
+E       fixture 'gateway' not found
+>       available fixtures: _asyncio_loop_factory, _class_scoped_runner, _function_scoped_runner, _module_scoped_runner, _package_scoped_runner, _session_scoped_runner, anyio_backend, anyio_backend_name, anyio_backend_options, app, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, client_without_deepseek, doctest_namespace, event_loop_policy, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, reset_service_b_state, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, unused_tcp_port, unused_tcp_port_factory, unused_udp_port, unused_udp_port_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+E:\大学\26小学期\code\backend\tests\test_real_gateway_standalone.py:293
+================================== FAILURES ===================================
+______________________ test_eta_with_real_database_async ______________________
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlite3.OperationalError: no such function: HOUR
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_eta_api.py:61: in test_eta_with_real_database_async
+    Base.metadata.create_all(bind=engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1532: in _execute_ddl
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such function: HOUR
+E   [SQL: 
+E   CREATE TABLE passenger_flow_trend (
+E   	flow_record_id INTEGER NOT NULL, 
+E   	target_type VARCHAR(20) NOT NULL, 
+E   	target_id INTEGER NOT NULL, 
+E   	bus_stop_code VARCHAR(30), 
+E   	record_time DATETIME NOT NULL, 
+E   	record_hour INTEGER GENERATED ALWAYS AS (HOUR(record_time)) STORED, 
+E   	day_type VARCHAR(20), 
+E   	tap_in_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	tap_out_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	total_flow INTEGER DEFAULT 0 NOT NULL, 
+E   	flow_level VARCHAR(20), 
+E   	data_source VARCHAR(100), 
+E   	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, 
+E   	PRIMARY KEY (flow_record_id)
+E   )
+E   
+E   ]
+E   (Background on this error at: https://sqlalche.me/e/20/e3q8)
+_________________________ test_eta_with_real_database _________________________
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlite3.OperationalError: no such function: HOUR
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_eta_api.py:164: in test_eta_with_real_database
+    asyncio.run(test_eta_with_real_database_async())
+C:\Users\18170\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py:194: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\18170\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\18170\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:664: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+backend\tests\test_eta_api.py:61: in test_eta_with_real_database_async
+    Base.metadata.create_all(bind=engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1532: in _execute_ddl
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such function: HOUR
+E   [SQL: 
+E   CREATE TABLE passenger_flow_trend (
+E   	flow_record_id INTEGER NOT NULL, 
+E   	target_type VARCHAR(20) NOT NULL, 
+E   	target_id INTEGER NOT NULL, 
+E   	bus_stop_code VARCHAR(30), 
+E   	record_time DATETIME NOT NULL, 
+E   	record_hour INTEGER GENERATED ALWAYS AS (HOUR(record_time)) STORED, 
+E   	day_type VARCHAR(20), 
+E   	tap_in_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	tap_out_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	total_flow INTEGER DEFAULT 0 NOT NULL, 
+E   	flow_level VARCHAR(20), 
+E   	data_source VARCHAR(100), 
+E   	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, 
+E   	PRIMARY KEY (flow_record_id)
+E   )
+E   
+E   ]
+E   (Background on this error at: https://sqlalche.me/e/20/e3q8)
+_________________________ test_eta_with_real_database _________________________
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlite3.OperationalError: no such function: HOUR
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_eta_real_api.py:21: in test_eta_with_real_database
+    Base.metadata.create_all(bind=engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1532: in _execute_ddl
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such function: HOUR
+E   [SQL: 
+E   CREATE TABLE passenger_flow_trend (
+E   	flow_record_id INTEGER NOT NULL, 
+E   	target_type VARCHAR(20) NOT NULL, 
+E   	target_id INTEGER NOT NULL, 
+E   	bus_stop_code VARCHAR(30), 
+E   	record_time DATETIME NOT NULL, 
+E   	record_hour INTEGER GENERATED ALWAYS AS (HOUR(record_time)) STORED, 
+E   	day_type VARCHAR(20), 
+E   	tap_in_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	tap_out_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	total_flow INTEGER DEFAULT 0 NOT NULL, 
+E   	flow_level VARCHAR(20), 
+E   	data_source VARCHAR(100), 
+E   	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, 
+E   	PRIMARY KEY (flow_record_id)
+E   )
+E   
+E   ]
+E   (Background on this error at: https://sqlalche.me/e/20/e3q8)
+_________________________ test_eta_with_real_database _________________________
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlite3.OperationalError: no such function: HOUR
+
+The above exception was the direct cause of the following exception:
+backend\tests\test_eta_real_standalone.py:25: in test_eta_with_real_database
+    Base.metadata.create_all(bind=engine)
+.venv\Lib\site-packages\sqlalchemy\sql\schema.py:5930: in create_all
+    bind._run_ddl_visitor(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:3270: in _run_ddl_visitor
+    conn._run_ddl_visitor(visitorcallable, element, **kwargs)
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2469: in _run_ddl_visitor
+    ).traverse_single(element)
+      ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:985: in visit_metadata
+    self.traverse_single(
+.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:661: in traverse_single
+    return meth(obj, **kw)
+           ^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:1023: in visit_table
+    )._invoke_with(self.connection)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:322: in _invoke_with
+    return bind.execute(self)
+           ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1421: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\ddl.py:188: in _execute_on_connection
+    return connection._execute_ddl(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1532: in _execute_ddl
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1848: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1988: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2365: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1969: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such function: HOUR
+E   [SQL: 
+E   CREATE TABLE passenger_flow_trend (
+E   	flow_record_id INTEGER NOT NULL, 
+E   	target_type VARCHAR(20) NOT NULL, 
+E   	target_id INTEGER NOT NULL, 
+E   	bus_stop_code VARCHAR(30), 
+E   	record_time DATETIME NOT NULL, 
+E   	record_hour INTEGER GENERATED ALWAYS AS (HOUR(record_time)) STORED, 
+E   	day_type VARCHAR(20), 
+E   	tap_in_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	tap_out_volume INTEGER DEFAULT 0 NOT NULL, 
+E   	total_flow INTEGER DEFAULT 0 NOT NULL, 
+E   	flow_level VARCHAR(20), 
+E   	data_source VARCHAR(100), 
+E   	created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, 
+E   	PRIMARY KEY (flow_record_id)
+E   )
+E   
+E   ]
+E   (Background on this error at: https://sqlalche.me/e/20/e3q8)
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  E:\大学\26小学期\code\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend/tests/test_eta_api.py::test_eta_with_real_database_async - sql...
+FAILED backend/tests/test_eta_api.py::test_eta_with_real_database - sqlalchem...
+FAILED backend/tests/test_eta_real_api.py::test_eta_with_real_database - sqla...
+FAILED backend/tests/test_eta_real_standalone.py::test_eta_with_real_database
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_station
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_station_not_found
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_vehicle
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_vehicle_not_found
+ERROR backend/tests/test_real_gateway_standalone.py::test_find_nearest_station
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_distance_to_station_meters
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_distance_to_station_not_found
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_remaining_stop_count
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_remaining_stop_count_same_station
+ERROR backend/tests/test_real_gateway_standalone.py::test_get_remaining_stop_count_not_found
+4 failed, 11 passed, 175 deselected, 1 warning, 10 errors in 1.69s

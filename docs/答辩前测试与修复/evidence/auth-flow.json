@@ -1,0 +1,132 @@
+[
+  {
+    "name": "register_ok",
+    "http": 201,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "username": "diaguser"
+  },
+  {
+    "name": "register_duplicate_username",
+    "http": 409,
+    "code": null,
+    "message": null,
+    "detail": {
+      "code": 40900,
+      "message": "该用户名已被占用，请更换后重试",
+      "data": null,
+      "trace_id": "req_54fb4763d232",
+      "timestamp": "2026-12-08T00:18:36.131124+08:00"
+    }
+  },
+  {
+    "name": "login_ok",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "role": "passenger",
+    "has_token": true
+  },
+  {
+    "name": "login_wrong_password",
+    "http": 400,
+    "code": null,
+    "message": null,
+    "detail": {
+      "code": 40002,
+      "message": "账号或密码错误，请重新输入",
+      "data": null,
+      "trace_id": "req_5eb2b7ceeae8",
+      "timestamp": "2026-12-08T00:18:36.175185+08:00"
+    }
+  },
+  {
+    "name": "me_ok",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "user": {
+      "user_id": 1,
+      "username": "diaguser",
+      "nickname": "诊断用户",
+      "email": "diag@example.com",
+      "role": "passenger",
+      "status": "active",
+      "created_at": "2026-12-07T16:18:36",
+      "updated_at": "2026-12-07T16:18:36",
+      "last_login_at": "2026-12-08T00:18:36.143657"
+    }
+  },
+  {
+    "name": "me_without_token",
+    "http": 401,
+    "code": null,
+    "message": null,
+    "detail": "Not authenticated"
+  },
+  {
+    "name": "favorite_add",
+    "http": 201,
+    "code": 0,
+    "message": "success",
+    "detail": null
+  },
+  {
+    "name": "favorite_list",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "total": 1
+  },
+  {
+    "name": "favorite_delete",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null
+  },
+  {
+    "name": "query_history_empty",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "total": 0
+  },
+  {
+    "name": "admin_scheduler_status",
+    "http": 200,
+    "code": 0,
+    "message": "success",
+    "detail": null,
+    "status_keys": [
+      "enabled",
+      "running",
+      "refresh_running",
+      "interval_seconds",
+      "max_lines",
+      "stops_per_line",
+      "concurrency",
+      "per_job_deadline_seconds",
+      "started_at",
+      "last_tick_started_at",
+      "last_tick_finished_at",
+      "last_tick_jobs",
+      "last_tick_processed",
+      "last_tick_skipped",
+      "last_tick_error",
+      "last_tick_failures"
+    ]
+  },
+  {
+    "name": "admin_endpoint_passenger_forbidden",
+    "http": 403,
+    "code": null,
+    "message": null,
+    "detail": "Admin privileges required"
+  }
+]
