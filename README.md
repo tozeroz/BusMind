@@ -10,6 +10,8 @@ BusMind 是一个面向公交出行体验的推荐系统。项目围绕新加坡
 
 后端负责生成候选路线并补齐业务字段，推荐模型负责对候选路线评分，前端负责展示推荐结果。
 
+新 ECS 已迁移至 Ubuntu 26.04.1 LTS（`47.94.184.66`），数据库恢复与实际接口验收记录见 [数据库恢复报告](docs/ecs-database-recovery-report.md)。SSH 配置和私钥位于个人 `C:\Users\18170\.ssh` 目录，项目内不保存 SSH 私钥。可直接使用 `ssh busmind-linux-ecs` 登录。
+
 ## 目录职责
 
 ```text
@@ -39,7 +41,7 @@ OpenSSH Client
 
 ```powershell
 cd D:\SummerTraining\BusMind
-uv sync
+uv sync --extra algorithm
 ```
 
 之后所有 Python 命令统一使用：
@@ -96,7 +98,7 @@ EMAIL_CODE_RESEND_SECONDS=60
 
 按顺序打开 3 个 PowerShell 窗口。
 
-也可以直接使用统一启动脚本，它会先执行 `uv sync`，再按顺序打开数据库隧道、后端、前端三个窗口：
+也可以直接使用统一启动脚本，它会先执行 `uv sync --extra algorithm`，再按顺序打开数据库隧道、后端、前端三个窗口：
 
 ```powershell
 cd D:\SummerTraining\BusMind
@@ -106,7 +108,7 @@ cd D:\SummerTraining\BusMind
 ### 1. 打开数据库 SSH 隧道
 
 ```powershell
-ssh -N -L 3307:127.0.0.1:3306 training-server-backend
+.\tools\dev\start-db-tunnel.ps1
 ```
 
 这个窗口保持开启，没有输出是正常的。
@@ -123,7 +125,7 @@ Test-NetConnection 127.0.0.1 -Port 3307
 
 ```powershell
 cd D:\SummerTraining\BusMind\backend
-uv run python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+uv run --no-sync python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
 后端文档：
@@ -158,7 +160,7 @@ uv run python --version
 
 ```powershell
 cd D:\SummerTraining\BusMind
-uv run pytest backend\tests
+uv run --extra dev --extra algorithm pytest backend\tests
 ```
 
 运行前端接口契约测试：
@@ -172,7 +174,7 @@ npm run test:api-contract
 
 ```powershell
 cd D:\SummerTraining\BusMind
-uv run python algorithm\model\predictor.py --features algorithm\dataset\recommendation\v1\features.csv --preference balanced --top-routes 1
+uv run --no-sync python algorithm\model\predictor.py --features algorithm\dataset\features\features.csv --preference balanced --top-routes 1
 ```
 
 校验 processed 数据：

@@ -18,16 +18,20 @@ if (-not $databaseUrlLine) {
 }
 
 $databaseUrl = ($databaseUrlLine -replace '^DATABASE_URL=', '').Trim()
+if (($databaseUrl.StartsWith("'") -and $databaseUrl.EndsWith("'")) -or
+    ($databaseUrl.StartsWith('"') -and $databaseUrl.EndsWith('"'))) {
+    $databaseUrl = $databaseUrl.Substring(1, $databaseUrl.Length - 2)
+}
 if ([string]::IsNullOrWhiteSpace($databaseUrl) -or $databaseUrl -match 'CHANGE_ME') {
     throw 'DATABASE_URL in root .env is not configured with real MySQL credentials yet.'
 }
 
 if ($databaseUrl -notmatch '^mysql(\+pymysql)?://') {
-    throw "DATABASE_URL in root .env must be a MySQL URL for this startup flow. Current value: $databaseUrl"
+    throw 'DATABASE_URL in root .env must be a MySQL URL for this startup flow. Value withheld.'
 }
 
-Set-Location $backendRoot
+Set-Location $repoRoot
 Write-Host "Using shared env file: $envPath"
-Write-Host "Using database: $databaseUrl"
+Write-Host 'Using shared database configuration (credentials hidden).'
 Write-Host 'Starting backend on http://127.0.0.1:8001 ...'
-uv run python -m uvicorn app.main:app --reload --reload-dir app --host 127.0.0.1 --port 8001
+uv run --no-sync python tools/run_recovery_backend.py --shared-env --reload --port 8001

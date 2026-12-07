@@ -68,6 +68,37 @@ class TransitRepository:
         """Return the vehicle used to enrich a graph-search candidate."""
         return self._latest_vehicle_for_line(line_id)
 
+    def get_latest_vehicles_for_lines(
+        self, line_ids: tuple[int, ...]
+    ) -> dict[int, BusVehicle]:
+        """Return ``{line_id: latest_vehicle}`` for each requested line.
+
+        Batches the per-line query into a single round-trip so the gateway
+        can enrich every graph candidate without blocking the event loop
+        once per line.
+        """
+
+        if not line_ids:
+            return {}
+        unique_ids = tuple(sorted({int(line_id) for line_id in line_ids}))
+        latest_per_line = (
+            self.db.query(BusVehicle)
+            .filter(BusVehicle.line_id.in_(unique_ids))
+            .filter(BusVehicle.status != "offline")
+            .order_by(
+                BusVehicle.line_id.asc(),
+                desc(BusVehicle.last_updated_at),
+                desc(BusVehicle.updated_at),
+            )
+            .all()
+        )
+        best: dict[int, BusVehicle] = {}
+        for vehicle in latest_per_line:
+            line_id = int(vehicle.line_id)
+            if line_id not in best:
+                best[line_id] = vehicle
+        return best
+
     def get_line(self, line_id: int) -> BusLine | None:
         return self.db.query(BusLine).filter(BusLine.line_id == line_id).first()
 
