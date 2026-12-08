@@ -19,8 +19,12 @@ from app.models.user import QueryHistory, User
 
 EXPECTED_COLUMNS = {
     "user_account": {
-        "user_id", "username", "password_hash", "nickname", "role", "status",
+        "user_id", "username", "password_hash", "nickname", "email", "role", "status",
         "created_at", "updated_at", "last_login_at",
+    },
+    "email_verification_code": {
+        "code_id", "email", "code_hash", "purpose", "expires_at", "used_at",
+        "created_at",
     },
     "user_query_history": {
         "history_id", "user_id", "query_type", "origin_name", "origin_longitude",
@@ -67,7 +71,8 @@ EXPECTED_COLUMNS = {
         "confidence", "data_source", "created_at", "updated_at",
     },
     "passenger_flow_trend": {
-        "flow_record_id", "target_type", "target_id", "bus_stop_code", "record_time", "day_type",
+        "flow_record_id", "target_type", "target_id", "bus_stop_code", "record_time",
+        "record_hour", "day_type",
         "tap_in_volume", "tap_out_volume", "total_flow", "flow_level", "data_source", "created_at",
     },
     "passenger_flow_prediction": {
@@ -138,7 +143,10 @@ def test_legacy_status_inputs_are_normalized_to_database_enums() -> None:
 
 def test_favorite_api_uses_reserved_query_history_records() -> None:
     engine = create_engine("sqlite+pysqlite:///:memory:")
-    Base.metadata.create_all(engine)
+    # Create only the two tables this test touches: full metadata creation hits
+    # the MySQL-only HOUR() generated column that SQLite cannot compile.
+    User.__table__.create(engine)
+    QueryHistory.__table__.create(engine)
     with Session(engine) as session:
         user = User(username="tester", password_hash="hash", role="passenger", status="active")
         session.add(user)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import os
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -17,6 +18,7 @@ from app.api.v1.dependencies import (
 )
 from app.api.v1.intelligence_router import router
 from app.core.exception_handlers import register_intelligence_exception_handlers
+from app.dependencies.auth import get_current_admin_user
 from app.services.ai_service import AiTravelService
 from app.services.intelligence_gateway import (
     DemoIntelligenceGateway,
@@ -24,6 +26,16 @@ from app.services.intelligence_gateway import (
     get_intelligence_gateway,
 )
 from app.services.simulation_service import simulation_state_store
+
+# Test-only administrator used to exercise admin/simulation routes without a
+# real database login.  Auth 401/403 behaviour is covered separately in
+# ``test_auth_error_envelope.py``.
+TEST_ADMIN_USER = SimpleNamespace(
+    user_id=1,
+    username="test-admin",
+    role="admin",
+    status="active",
+)
 
 
 class AiTravelServiceWithoutApiKey(AiTravelService):
@@ -49,6 +61,7 @@ def app() -> FastAPI:
     register_intelligence_exception_handlers(application)
     application.include_router(router, prefix="/api/v1")
     application.dependency_overrides[get_transit_gateway] = get_intelligence_gateway
+    application.dependency_overrides[get_current_admin_user] = lambda: TEST_ADMIN_USER
     return application
 
 

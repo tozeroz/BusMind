@@ -10,6 +10,7 @@ from app.api.v1.dependencies import (
     get_lta_collector_service,
 )
 from app.core.exception_handlers import register_intelligence_exception_handlers
+from app.dependencies.auth import get_current_admin_user
 
 
 class FakeCollector:
@@ -106,4 +107,5 @@ def _client(db: FakeDb) -> TestClient:
     app.dependency_overrides[get_lta_collector_service] = lambda: FakeCollector()
     app.dependency_overrides[get_cache_sync_service] = lambda: FakeSyncService()
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_admin_user] = lambda: object()
     return TestClient(app)

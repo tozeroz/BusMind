@@ -4,7 +4,9 @@ import re
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, field_serializer, field_validator, model_validator
+
+from app.core.time_utils import to_display_datetime
 
 
 class UserRegisterRequest(BaseModel):
@@ -134,6 +136,10 @@ class UserDTO(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @field_serializer("created_at", "updated_at", "last_login_at")
+    def serialize_timestamps(self, value: Optional[datetime], _info) -> Optional[datetime]:
+        return to_display_datetime(value)
+
 
 class UserMeResponse(BaseModel):
     user: UserDTO
@@ -166,6 +172,10 @@ class QueryHistoryDTO(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime, _info) -> datetime:
+        return to_display_datetime(value)
+
 
 class QueryHistoryResponse(BaseModel):
     histories: list[QueryHistoryDTO]
@@ -179,6 +189,10 @@ class UserFavoriteDTO(BaseModel):
     target_id: int
     target_name: str = ""
     created_at: datetime
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime, _info) -> datetime:
+        return to_display_datetime(value)
 
 
 class UserFavoriteRequest(BaseModel):

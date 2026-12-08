@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections import defaultdict
 from dataclasses import dataclass, field
 from threading import RLock
@@ -18,9 +19,12 @@ from algorithm.routing.transit_graph import (
     TransitGraphSearch,
     TransitGraphSnapshot,
 )
+from app.core.config import settings as app_settings
 from app.models.bus_line import BusLine, BusStation, LineStation
 from app.models.bus_vehicle import BusVehicle
 from app.services.intelligence_gateway import CandidateRouteData, RouteSegmentData
+
+logger = logging.getLogger(__name__)
 
 
 class TransitGraphBuilder:
@@ -127,23 +131,59 @@ def _to_backend_candidate(candidate: CandidateRoute) -> CandidateRouteData:
 
 
 class TransitGraphSnapshotCache:
-    def __init__(self, ttl_seconds: int = 600) -> None:
+    def __init__(self, ttl_seconds: int | None = None) -> None:
         self._snapshot: TransitGraphSnapshot | None = None
         self._loaded_at = 0.0
-        self._ttl_seconds = ttl_seconds
+        self._ttl_seconds = (
+            ttl_seconds
+            if ttl_seconds is not None
+            else app_settings.TRANSIT_GRAPH_CACHE_TTL_SECONDS
+        )
         self._lock = RLock()
+
+    @property
+    def ttl_seconds(self) -> int:
+        return self._ttl_seconds
 
     def get(self, db: Session | object) -> TransitGraphSnapshot:
         now = monotonic()
         if self._snapshot is not None and now - self._loaded_at < self._ttl_seconds:
+            logger.debug(
+                "transit_graph cache hit age_seconds=%.1f ttl_seconds=%d",
+                now - self._loaded_at,
+                self._ttl_seconds,
+            )
             return self._snapshot
 
         with self._lock:
             now = monotonic()
             if self._snapshot is None or now - self._loaded_at >= self._ttl_seconds:
+                started = monotonic()
+                logger.info(
+                    "transit_graph snapshot build started (cold=%s ttl_seconds=%d)",
+                    self._snapshot is None,
+                    self._ttl_seconds,
+                )
                 self._snapshot = TransitGraphBuilder(db).build()
                 self._loaded_at = now
+                logger.info(
+                    "transit_graph snapshot build finished in %.1f ms "
+                    "(nodes=%d ride_edges=%d stations=%d lines=%d)",
+                    (monotonic() - started) * 1000,
+                    len(self._snapshot.node_station),
+                    sum(len(edges) for edges in self._snapshot.ride_edges.values()),
+                    len(self._snapshot.station_lookup),
+                    len(self._snapshot.line_names),
+                )
             return self._snapshot
+
+    def refresh(self, db: Session | object) -> TransitGraphSnapshot:
+        """Rebuild the snapshot immediately (used by startup prewarm/scripts)."""
+
+        with self._lock:
+            self._snapshot = None
+            self._loaded_at = 0.0
+        return self.get(db)
 
     def invalidate(self) -> None:
         with self._lock:
@@ -152,6 +192,20 @@ class TransitGraphSnapshotCache:
 
 
 transit_graph_cache = TransitGraphSnapshotCache()
+
+
+def warm_transit_graph_cache() -> TransitGraphSnapshot:
+    """Build the snapshot from a dedicated session.
+
+    Safe to run from a background thread during application startup; database
+    errors are raised to the caller so they can be logged without blocking the
+    server from coming up.
+    """
+
+    from app.db.session import SessionLocal
+
+    with SessionLocal() as db:
+        return transit_graph_cache.refresh(db)
 
 
 @dataclass
@@ -195,5 +249,6 @@ __all__ = [
     "TransitGraphService",
     "TransitGraphSnapshotCache",
     "transit_graph_cache",
+    "warm_transit_graph_cache",
     "InternalCandidate",
 ]

@@ -10,12 +10,16 @@ The checker is read-only. It never creates or alters tables.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 
 from sqlalchemy import Engine, inspect
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.session import engine
 from app.models import Base  # imports every model into shared metadata
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -44,7 +48,13 @@ EXPECTED_VIEW_COLUMNS = {
 def validate_database_schema(bind: Engine = engine) -> list[SchemaIssue]:
     inspector = inspect(bind)
     table_names = set(inspector.get_table_names())
-    view_names = set(inspector.get_view_names())
+    try:
+        view_names: set[str] | None = set(inspector.get_view_names())
+    except SQLAlchemyError as exc:
+        # Restricted MySQL accounts do not always have SHOW VIEW.  A failed
+        # view listing must not turn schema validation into a startup failure.
+        logger.warning("skip view list check: %s", exc)
+        view_names = None
     issues: list[SchemaIssue] = []
 
     for table in Base.metadata.sorted_tables:
@@ -62,10 +72,26 @@ def validate_database_schema(bind: Engine = engine) -> list[SchemaIssue]:
             # Extra columns do not break ORM reads, but are reported so schema drift is visible.
             issues.append(SchemaIssue(table.name, f"extra columns: {', '.join(extra)}"))
 
+    if view_names is None:
+        logger.warning(
+            "skip v_map_station column check: view metadata is not readable by this account "
+            "(missing SHOW VIEW privilege?)"
+        )
+        return issues
+
     if "v_map_station" not in view_names:
         issues.append(SchemaIssue("v_map_station", "missing view"))
     else:
-        actual_view_columns = {column["name"] for column in inspector.get_columns("v_map_station")}
+        try:
+            actual_view_columns = {
+                column["name"] for column in inspector.get_columns("v_map_station")
+            }
+        except SQLAlchemyError as exc:
+            # Reflecting a view issues SHOW CREATE VIEW, which the restricted
+            # application account cannot execute.  Report the skipped check and
+            # keep validating the ORM tables instead of failing startup.
+            logger.warning("skip v_map_station column check: %s", exc)
+            return issues
         missing_view_columns = sorted(EXPECTED_VIEW_COLUMNS - actual_view_columns)
         if missing_view_columns:
             issues.append(

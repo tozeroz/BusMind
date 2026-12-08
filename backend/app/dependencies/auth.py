@@ -13,7 +13,12 @@ from app.core.config import settings
 from app.models.user import User
 
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/users/login")
+# ``auto_error=False`` lets us return the unified error envelope (Chinese
+# message + trace_id) ourselves instead of FastAPI's default ``Not authenticated``.
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/api/v1/users/login",
+    auto_error=False,
+)
 
 
 def get_db():
@@ -44,25 +49,28 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    token: str | None = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
-    credentials_exception = HTTPException(
+    unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
+        detail="登录状态已失效，请重新登录",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    if not token:
+        raise unauthorized
+
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         username = payload.get("sub")
         if not isinstance(username, str) or not username:
-            raise credentials_exception
+            raise unauthorized
     except JWTError as exc:
-        raise credentials_exception from exc
+        raise unauthorized from exc
 
     user = db.query(User).filter(User.username == username).first()
     if user is None or user.status != "active":
-        raise credentials_exception
+        raise unauthorized
     return user
 
 
@@ -72,6 +80,6 @@ async def get_current_admin_user(
     if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin privileges required",
+            detail="需要管理员权限，请使用管理员账号登录",
         )
     return current_user

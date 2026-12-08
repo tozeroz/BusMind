@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 
 from backend.app import main as main_module
 from backend.app.main import app
+from app.dependencies.auth import get_current_admin_user
 
 
 class RecordingRefreshScheduler:
@@ -17,20 +20,29 @@ class RecordingRefreshScheduler:
 
 
 def test_service_b_routes_are_mounted_in_formal_application():
+    app.dependency_overrides[get_current_admin_user] = lambda: SimpleNamespace(
+        user_id=1,
+        username="test-admin",
+        role="admin",
+        status="active",
+    )
     client = TestClient(app)
-    eta = client.get(
-        "/api/v1/eta",
-        params={"vehicle_id": 101, "target_station_id": 3, "line_id": 1},
-    )
-    assert eta.status_code == 200
-    assert eta.json()["code"] == 0
+    try:
+        eta = client.get(
+            "/api/v1/eta",
+            params={"vehicle_id": 101, "target_station_id": 3, "line_id": 1},
+        )
+        assert eta.status_code == 200
+        assert eta.json()["code"] == 0
 
-    update = client.patch(
-        "/api/v1/simulation/vehicle-status/101",
-        json={"speed_kph": 20, "onboard_count": 30},
-    )
-    assert update.status_code == 200
-    assert update.json()["data"]["vehicle_id"] == 101
+        update = client.patch(
+            "/api/v1/simulation/vehicle-status/101",
+            json={"speed_kph": 20, "onboard_count": 30},
+        )
+        assert update.status_code == 200
+        assert update.json()["data"]["vehicle_id"] == 101
+    finally:
+        app.dependency_overrides.pop(get_current_admin_user, None)
 
 
 def test_ai_travel_route_is_mounted_in_formal_application():

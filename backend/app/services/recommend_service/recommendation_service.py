@@ -158,6 +158,13 @@ class RecommendationService:
             model_scores,
         )
 
+        # ``low_load`` is accepted as a request alias but normalized to
+        # ``comfort`` in the response so clients see a single canonical value.
+        response_preference = (
+            Preference.COMFORT
+            if request.preference == Preference.LOW_LOAD
+            else request.preference
+        )
         result = RecommendRoutesResult(
             items=ordered_items,
             best_experience_route_id=selections["best_experience"],
@@ -165,7 +172,7 @@ class RecommendationService:
             least_crowded_route_id=selections["least_crowded"],
             least_walking_route_id=selections["least_walking"],
             least_transfer_route_id=selections["least_transfer"],
-            preference=request.preference,
+            preference=response_preference,
             generated_at=now_local(),
         )
         if request.max_walk_minutes is None:

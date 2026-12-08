@@ -137,7 +137,7 @@ async def register(
 ):
     try:
         user = register_user(db, request)
-        return build_response(0, "success", user.model_dump())
+        return build_response(0, "success", user.model_dump(mode="json"))
     except ValueError as e:
         raw = str(e)
         if raw == "Username already exists":
@@ -171,7 +171,7 @@ async def login(
 ):
     try:
         login_response = login_user(db, request)
-        return build_response(0, "success", login_response.model_dump())
+        return build_response(0, "success", login_response.model_dump(mode="json"))
     except ValueError as e:
         raise HTTPException(
             status_code=400,
@@ -193,7 +193,7 @@ async def get_me(
     db: Session = Depends(get_db)
 ):
     user_info = get_current_user_service(db, current_user)
-    return build_response(0, "success", user_info.model_dump())
+    return build_response(0, "success", user_info.model_dump(mode="json"))
 
 
 @router.post(
@@ -228,7 +228,7 @@ async def update_me(
 ):
     try:
         updated_user = update_user(db, current_user, request)
-        return build_response(0, "success", updated_user.model_dump())
+        return build_response(0, "success", updated_user.model_dump(mode="json"))
     except ValueError as e:
         raise HTTPException(
             status_code=400,
@@ -252,7 +252,7 @@ async def get_query_history(
     db: Session = Depends(get_db)
 ):
     history_response = get_user_history(db, current_user.user_id, page, limit)
-    return build_response(0, "success", history_response.model_dump())
+    return build_response(0, "success", history_response.model_dump(mode="json"))
 
 
 @router.get(
@@ -272,7 +272,7 @@ async def get_favorites(
     db: Session = Depends(get_db)
 ):
     favorites_response = get_user_favorites(db, current_user.user_id, page, limit)
-    return build_response(0, "success", favorites_response.model_dump())
+    return build_response(0, "success", favorites_response.model_dump(mode="json"))
 
 
 @router.post(
@@ -294,7 +294,7 @@ async def add_favorite(
 ):
     try:
         favorite = add_user_favorite(db, current_user.user_id, request)
-        return build_response(0, "success", favorite.model_dump())
+        return build_response(0, "success", favorite.model_dump(mode="json"))
     except ValueError as e:
         if str(e) == "Favorite already exists":
             raise HTTPException(

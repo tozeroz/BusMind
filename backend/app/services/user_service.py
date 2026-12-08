@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.time_utils import utc_now_naive
 from app.dependencies.auth import create_access_token, get_password_hash, verify_password
 from app.models.user import EmailVerificationCode, QueryHistory, User
 from app.schemas.user_schema import (
@@ -56,7 +57,7 @@ def send_register_email_code(db: Session, email: str) -> None:
             EmailVerificationCode.email == email,
             EmailVerificationCode.purpose == "register",
             EmailVerificationCode.created_at
-            >= datetime.now() - timedelta(seconds=rate_limit_window),
+            >= utc_now_naive() - timedelta(seconds=rate_limit_window),
         )
         .first()
     )
@@ -68,7 +69,7 @@ def send_register_email_code(db: Session, email: str) -> None:
     plain_code = send_verification_code(email)
 
     code_hash = hashlib.sha256(plain_code.encode()).hexdigest()
-    expires_at = datetime.now() + timedelta(minutes=settings.EMAIL_CODE_EXPIRE_MINUTES)
+    expires_at = utc_now_naive() + timedelta(minutes=settings.EMAIL_CODE_EXPIRE_MINUTES)
 
     record = EmailVerificationCode(
         email=email,
@@ -139,7 +140,7 @@ def register_user(db: Session, request: UserRegisterRequest) -> UserDTO:
     )
     if not latest_code:
         raise ValueError("No verification code found for this email")
-    if latest_code.expires_at < datetime.now():
+    if latest_code.expires_at < utc_now_naive():
         raise ValueError("Verification code has expired")
 
     code_hash = hashlib.sha256(request.verification_code.encode()).hexdigest()
@@ -156,7 +157,7 @@ def register_user(db: Session, request: UserRegisterRequest) -> UserDTO:
     )
     db.add(new_user)
 
-    latest_code.used_at = datetime.now()
+    latest_code.used_at = utc_now_naive()
 
     db.commit()
     db.refresh(new_user)
@@ -170,7 +171,7 @@ def login_user(db: Session, request: UserLoginRequest) -> LoginResponse:
     if user.status != "active":
         raise ValueError("User account is disabled")
 
-    user.last_login_at = datetime.now()
+    user.last_login_at = utc_now_naive()
     db.commit()
     db.refresh(user)
 

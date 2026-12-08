@@ -6,6 +6,8 @@ from sqlalchemy import create_engine, Column, DateTime, DECIMAL, ForeignKey, Int
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.sql import func
 
+import pytest
+
 # Create a separate Base for testing to avoid conflicts
 Base = declarative_base()
 
@@ -208,6 +210,63 @@ class RealIntelligenceGateway:
         return 2 * earth_radius * asin(sqrt(value))
 
 # Test functions
+@pytest.fixture()
+def gateway():
+    """In-memory gateway with the fixture rows these tests expect.
+
+    The file was originally a standalone script (``python test_...py``); the
+    fixture keeps it runnable under pytest, which now collects async tests
+    because ``asyncio_mode = "auto"`` is enabled.
+    """
+
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+    )
+    Base.metadata.create_all(bind=engine)
+    db = sessionmaker(autocommit=False, autoflush=False, bind=engine)()
+    db.add(BusStation(station_id=1, station_name="东门站", station_code="STA001", latitude=31.2304, longitude=121.4737))
+    db.add(BusStation(station_id=2, station_name="图书馆站", station_code="STA002", latitude=31.2310, longitude=121.4740))
+    db.add(BusStation(station_id=3, station_name="教学楼站", station_code="STA003", latitude=31.2320, longitude=121.4750))
+    db.add(BusLine(line_id=1, line_name="测试线路1", line_code="TST001"))
+    db.add(BusVehicle(
+        vehicle_id=101,
+        vehicle_code="VH001",
+        line_id=1,
+        current_station_id=1,
+        next_station_id=2,
+        current_latitude=31.2305,
+        current_longitude=121.4738,
+        speed_kmh=30.0,
+        onboard_count=25,
+        capacity=60,
+    ))
+    db.add(LineStation(id="LS001", line_id=1, order_index=1, station_id=1))
+    db.add(LineStation(id="LS002", line_id=1, order_index=2, station_id=2))
+    db.add(LineStation(id="LS003", line_id=1, order_index=3, station_id=3))
+    db.commit()
+    try:
+        yield RealIntelligenceGateway(db)
+    finally:
+        db.close()
+        engine.dispose()
+
+
+@pytest.fixture()
+def station_id() -> int:
+    return 1
+
+
+@pytest.fixture()
+def expected_name() -> str:
+    return "东门站"
+
+
+@pytest.fixture()
+def vehicle_id() -> int:
+    return 101
+
+
 async def test_get_station(gateway, station_id, expected_name):
     station = await gateway.get_station(station_id)
     assert station.station_id == station_id

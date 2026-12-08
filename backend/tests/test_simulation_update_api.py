@@ -110,7 +110,12 @@ def test_eta_update_can_derive_minutes_from_arrival_time(client):
     assert 5.0 <= response.json()["data"]["payload"]["predicted_eta_minutes"] <= 6.1
 
 
-def test_lta_refresh_reports_missing_account_key(client):
+def test_lta_refresh_reports_missing_account_key(client, monkeypatch):
+    # The shared .env may contain a real LTA key on a developer machine; force
+    # the "not configured" dependency so this test stays offline and stable.
+    import app.api.v1.dependencies as dependencies
+
+    monkeypatch.setattr(dependencies, "get_lta_client", lambda: None)
     response = client.post(
         "/api/v1/simulation/lta-bus-arrival/refresh",
         json={
@@ -121,6 +126,7 @@ def test_lta_refresh_reports_missing_account_key(client):
             "station_id": 3,
         },
     )
+
     assert response.status_code == 503
     assert response.json()["code"] == 50320
 

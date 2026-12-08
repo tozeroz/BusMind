@@ -17,7 +17,13 @@ from app.services.scheduler_service import (
 
 def _build_session() -> sessionmaker:
     engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
+    # Only the tables used by the anchor selector are created: the full ORM
+    # metadata contains MySQL-only generated columns (HOUR) unsupported by
+    # SQLite, which is tracked separately (P1-07 / tyy).
+    Base.metadata.create_all(
+        engine,
+        tables=[BusStation.__table__, BusLine.__table__, LineStation.__table__],
+    )
     return sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
