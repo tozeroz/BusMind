@@ -128,6 +128,7 @@ def test_lta_refresh_reports_missing_account_key(admin_client, monkeypatch):
             "station_id": 3,
         },
     )
+
     assert response.status_code == 503
     assert response.json()["code"] == 50320
 

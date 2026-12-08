@@ -44,6 +44,13 @@ dev = [
 [tool.uv]
 package = false
 
+[tool.pytest.ini_options]
+# Async tests are common in this repo; ``auto`` avoids "async def functions are
+# not natively supported" errors without decorating every test.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["backend/tests"]
+
 [tool.uv.sources]
 torch = { index = "pytorch-cu124" }
 torchvision = { index = "pytorch-cu124" }
@@ -57,9 +64,3 @@ explicit = true
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple/"
 default = true
-
-
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
-testpaths = ["backend/tests"]

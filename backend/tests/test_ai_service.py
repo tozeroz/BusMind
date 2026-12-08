@@ -769,3 +769,22 @@ def test_non_route_words_block_suggest_words_and_numeric_false_positives():
     assert _extract_station_id("我8点到2号门", is_start=False) is None
     assert _extract_station_id("下一班车到2号站台要多久", is_start=False) is None
     assert _extract_station_id("去59049怎么走", is_start=False) == 59049
+
+
+@pytest.mark.asyncio
+async def test_ai_service_resolves_free_text_station_names():
+    service = AiTravelService(
+        _recommendation_service(),
+        client=FakeDeepSeekClient(),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(question="从东门站到创新中心站怎么走")
+    )
+
+    assert result.status == AiTravelStatus.COMPLETED
+    assert result.fallback is False
+    assert result.resolved_slots["start_station_id"] == 1
+    assert result.resolved_slots["end_station_id"] == 12
+    assert result.recommended_route_id
+    assert result.related_routes

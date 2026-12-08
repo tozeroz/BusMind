@@ -10,6 +10,7 @@ from __future__ import annotations
 from math import asin, cos, radians, sin, sqrt
 from typing import Optional
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.intelligence_exceptions import ResourceNotFoundError
@@ -41,6 +42,34 @@ class RealIntelligenceGateway:
             longitude=float(station.longitude) if station.longitude else 0.0,
             latitude=float(station.latitude) if station.latitude else 0.0,
         )
+
+    async def search_stations(self, keyword: str, limit: int = 8) -> list[StationData]:
+        """Search stations by partial name or stop code."""
+        keyword = (keyword or "").strip()
+        if not keyword:
+            return []
+        pattern = f"%{keyword}%"
+        stations = (
+            self._db.query(BusStation)
+            .filter(
+                or_(
+                    BusStation.station_name.ilike(pattern),
+                    BusStation.station_code.ilike(pattern),
+                )
+            )
+            .order_by(BusStation.station_name.asc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            StationData(
+                station_id=int(station.station_id),
+                station_name=station.station_name,
+                longitude=float(station.longitude) if station.longitude else 0.0,
+                latitude=float(station.latitude) if station.latitude else 0.0,
+            )
+            for station in stations
+        ]
 
     async def get_vehicle(self, vehicle_id: int) -> VehicleData:
         """Get vehicle data by vehicle ID from database."""

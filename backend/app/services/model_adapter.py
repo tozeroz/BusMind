@@ -27,6 +27,16 @@ class OptionalPredictor:
             self._callable = None
         return self._callable
 
+    def warm(self) -> bool:
+        """Import the predictor module without running a prediction.
+
+        Model artifacts are loaded at import time, so calling this during
+        startup moves the first-request cost (~10-20 s for XGBoost) off the
+        user's critical path.
+        """
+
+        return self._resolve() is not None
+
     async def predict(self, features: dict[str, Any]) -> Any | None:
         predictor = self._resolve()
         if predictor is None:

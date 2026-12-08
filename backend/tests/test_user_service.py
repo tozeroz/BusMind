@@ -106,10 +106,13 @@ def test_verification_code_wrong(db_session):
 def test_email_duplicate(db_session):
     _create_verification_code(db_session, "dup@example.com", "123456")
     _create_verification_code(db_session, "dup@example.com", "654321")
-    register_request = _register_request("userA", email="dup@example.com", code="123456")
+    # Registration always consumes the newest unused code, so the first
+    # account must use the second code; the duplicate email check then fires
+    # before code validation.
+    register_request = _register_request("userA", email="dup@example.com", code="654321")
     register_user(db_session, register_request)
     
-    register_request2 = _register_request("userB", email="dup@example.com", code="654321")
+    register_request2 = _register_request("userB", email="dup@example.com", code="123456")
     with pytest.raises(ValueError, match="Email already registered"):
         register_user(db_session, register_request2)
 

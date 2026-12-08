@@ -27,6 +27,9 @@ export const getCachedBusArrival = (params) =>
 export const getTrafficHeatmap = (params) =>
   request.get('/map/traffic-heatmap', { params, timeout: 60000 })
 
+export const postTrafficHeatmap = (data) =>
+  request.post('/map/traffic-heatmap', data, { timeout: 60000 })
+
 export async function getMapLines(params = {}) {
   try {
     return await request.get('/map/lines', { params, timeout: 12000 })

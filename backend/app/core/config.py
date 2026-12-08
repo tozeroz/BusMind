@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     AUTO_CREATE_TABLES: bool = False
     VALIDATE_DB_SCHEMA_ON_STARTUP: bool = False
 
+    # The transit graph snapshot is cheap to keep warm (~1 s rebuild) but the
+    # first recommendation also loads ETA/load/route model artifacts.  Keep the
+    # graph across long demo sessions and prewarm both in the background after
+    # startup (never blocking the event loop).
+    TRANSIT_GRAPH_CACHE_TTL_SECONDS: int = 1800
+    WARM_TRANSIT_GRAPH_ON_STARTUP: bool = True
+
     model_config = SettingsConfigDict(
         env_file=ENV_FILES,
         env_file_encoding="utf-8",

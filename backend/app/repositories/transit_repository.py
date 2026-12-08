@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from math import asin, cos, radians, sin, sqrt
 
-from sqlalchemy import desc, func, select, text
+from sqlalchemy import desc, func, or_, select, text
 from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
@@ -60,6 +60,31 @@ class TransitRepository:
 
     def get_station(self, station_id: int) -> BusStation | None:
         return self.db.query(BusStation).filter(BusStation.station_id == station_id).first()
+
+    def search_stations(self, keyword: str, limit: int = 8) -> list[BusStation]:
+        """Find stations by partial station name or stop code.
+
+        Used by the AI assistant to turn free-text station names into ids.
+        Ranking (exact -> prefix -> contains) is done by the caller because it
+        needs locale-aware normalization.
+        """
+
+        keyword = (keyword or "").strip()
+        if not keyword:
+            return []
+        pattern = f"%{keyword}%"
+        return (
+            self.db.query(BusStation)
+            .filter(
+                or_(
+                    BusStation.station_name.ilike(pattern),
+                    BusStation.station_code.ilike(pattern),
+                )
+            )
+            .order_by(BusStation.station_name.asc())
+            .limit(limit)
+            .all()
+        )
 
     def get_vehicle(self, vehicle_id: int) -> BusVehicle | None:
         return self.db.query(BusVehicle).filter(BusVehicle.vehicle_id == vehicle_id).first()

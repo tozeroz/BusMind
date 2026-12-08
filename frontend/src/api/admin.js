@@ -6,6 +6,9 @@
  */
 import request from './request'
 
+export const getBusArrivalSchedulerStatus = () =>
+  request.get('/admin/lta/bus-arrival/scheduler-status')
+
 export const refreshAdminLtaBusArrival = (data) =>
   request.post('/admin/lta/bus-arrival/refresh', data)
 

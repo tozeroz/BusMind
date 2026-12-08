@@ -93,6 +93,8 @@ class LoadStatusData:
 class IntelligenceDataGateway(Protocol):
     async def get_station(self, station_id: int) -> StationData: ...
 
+    async def search_stations(self, keyword: str, limit: int = 8) -> list[StationData]: ...
+
     async def get_vehicle(self, vehicle_id: int) -> VehicleData: ...
 
     async def get_distance_to_station_meters(
@@ -167,6 +169,18 @@ class DemoIntelligenceGateway:
                 f"站点不存在：station_id={station_id}"
             )
         return station
+
+    async def search_stations(self, keyword: str, limit: int = 8) -> list[StationData]:
+        keyword = (keyword or "").strip().casefold()
+        if not keyword:
+            return []
+        matches = [
+            station
+            for station in self._stations.values()
+            if keyword in station.station_name.casefold()
+            or keyword == str(station.station_id)
+        ]
+        return matches[:limit]
 
     async def get_vehicle(self, vehicle_id: int) -> VehicleData:
         vehicle = self._vehicles.get(vehicle_id)

@@ -107,3 +107,19 @@ def test_ai_conversation_keeps_partial_slots_across_requests(client_without_deep
     assert second["resolved_slots"]["start_station_id"] == 1
     assert second["resolved_slots"]["end_station_id"] == 12
     assert second["related_routes"]
+
+
+def test_ai_automatic_mode_resolves_station_names(client_without_deepseek):
+    response = client_without_deepseek.post(
+        "/api/v1/ai/travel",
+        json={"question": "从东门站到创新中心站怎么走"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["status"] in {"completed", "degraded"}
+    assert data["resolved_slots"]["start_station_id"] == 1
+    assert data["resolved_slots"]["end_station_id"] == 12
+    assert data["related_routes"]
+    assert data["answer"]
+

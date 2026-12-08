@@ -112,6 +112,20 @@ def test_recommend_routes_same_station(client):
     assert response.json()["code"] == 40003
 
 
+def test_low_load_alias_is_normalized_to_comfort_in_response(client):
+    response = client.post(
+        "/api/v1/recommend-routes",
+        json={
+            "start_station_id": 1,
+            "end_station_id": 12,
+            "preference": "low_load",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["preference"] == "comfort"
+
+
 def test_recommend_routes_real_data_regression():
     """Regression test: verify route recommendation works with real database data.
     

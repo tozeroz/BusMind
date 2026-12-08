@@ -97,6 +97,8 @@ class RuleBasedTravelOrchestrator:
         self,
         request: AiTravelRequest,
         snapshot: ConversationSnapshot | None,
+        *,
+        has_named_station_pair: bool = False,
     ) -> IntentResolution:
         question = request.question or ""
         action = "answer"
@@ -142,7 +144,11 @@ class RuleBasedTravelOrchestrator:
             and mode == AiMode.QA
             and resolved_both
             and not has_non_route_task
-            and (text_mentions_any or extracted_preference is not None)
+            and (
+                text_mentions_any
+                or extracted_preference is not None
+                or has_named_station_pair
+            )
         ):
             # Natural route requests such as "从 A 到 B" or "哪条最快" already
             # identify both stations (in text, page context or snapshot).

@@ -1,6 +1,7 @@
 from sqlalchemy import Column, DateTime, DECIMAL, ForeignKey, String, TEXT, text
 from sqlalchemy.sql import func
 
+from app.core.time_utils import utc_now_naive
 from app.db.base import BIGINT_COMPAT, Base
 
 
@@ -16,8 +17,19 @@ class User(Base):
     email = Column(String(100), unique=True, nullable=True, index=True)
     role = Column(String(20), nullable=False, default="passenger", server_default=text("'passenger'"), index=True)
     status = Column(String(20), nullable=False, default="active", server_default=text("'active'"), index=True)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
-    updated_at = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    created_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now_naive,
+        server_default=func.now(),
+    )
+    updated_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now_naive,
+        onupdate=utc_now_naive,
+        server_default=func.now(),
+    )
     last_login_at = Column(DateTime, nullable=True)
 
 
@@ -32,7 +44,12 @@ class EmailVerificationCode(Base):
     purpose = Column(String(30), nullable=False, default="register", server_default=text("'register'"), index=True)
     expires_at = Column(DateTime, nullable=False)
     used_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    created_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now_naive,
+        server_default=func.now(),
+    )
 
 
 class QueryHistory(Base):
@@ -57,7 +74,12 @@ class QueryHistory(Base):
     selected_route_id = Column(BIGINT_COMPAT, nullable=True)
     query_content = Column(TEXT, nullable=True)
     result_summary = Column(TEXT, nullable=True)
-    created_at = Column(DateTime, nullable=False, server_default=func.now())
+    created_at = Column(
+        DateTime,
+        nullable=False,
+        default=utc_now_naive,
+        server_default=func.now(),
+    )
 
     @property
     def query_params(self) -> str | None:
