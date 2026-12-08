@@ -57,5 +57,11 @@ class Settings(BaseSettings):
         "http://localhost:5173",
     ]
 
+    # Optional data.gov.sg API key. Public endpoints work without a key for
+    # development; a key raises the rate limit in production.
+    DATA_GOV_SG_API_KEY: str = ""
+    WEATHER_CACHE_TTL_SECONDS: float = 600
+    WEATHER_TIMEOUT_SECONDS: float = 6
+
 
 settings = Settings()
