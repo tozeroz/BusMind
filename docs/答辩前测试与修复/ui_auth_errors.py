@@ -94,6 +94,16 @@ with sync_playwright() as p:
     page4.on("response", lambda r: report["api"].append(
         {"url": r.url.split("?")[0], "status": r.status})
         if "/api/" in r.url else None)
+
+    # 登录态首页不再出现线路/客流/车辆死链（P1-05 方案 B）
+    page4.goto("http://127.0.0.1:5173/home", wait_until="domcontentloaded")
+    page4.wait_for_timeout(1800)
+    check("dead_route_links_on_home", {
+        "count": page4.locator(
+            'a[href^="/lines"], a[href^="/passenger-flow"], a[href^="/vehicles"]'
+        ).count(),
+    })
+
     page4.goto("http://127.0.0.1:5173/profile", wait_until="domcontentloaded")
     page4.wait_for_timeout(4000)
     check("profile_with_placeholder_token", {

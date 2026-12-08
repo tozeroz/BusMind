@@ -39,16 +39,20 @@
       "url": "http://127.0.0.1:5173/login?redirect=/admin"
     },
     {
+      "name": "dead_route_links_on_home",
+      "count": 0
+    },
+    {
       "name": "profile_with_placeholder_token",
       "url": "http://127.0.0.1:5173/profile",
-      "body": "个人中心\nProfile\n返回首页\n退出登录\n乘\n\n个人中心\n\n乘客\n今日出行偏好\n舒适优先\n\n系统会优先推荐客流较低、步行较少的路线。\n\n登录已失效，请重新登录。\n\n账号信息\n\n基础资料\n编辑\n账号\ndemo_client\n手机号\n邮箱\n所在城市\n\n线路收藏\n\n收藏线路\n0 条\n还没有收藏线路\n\n在首页选中一条线路后，点击“收藏线路”即可保存到这里。\n\n历史信息\n\n查询记录\n0 条\n暂无历史记录\n\n完成路线检索或使用 AI 出行助手后，后端生成的记录会显示在这里。",
+      "body": "个人中心\nProfile\n返回首页\n退出登录\n\n个人中心\n\n登录已失效\n\n登录已失效，请重新登录。\n\n重新登录",
       "api": [
         {
-          "url": "http://127.0.0.1:5173/api/v1/users/me",
+          "url": "http://127.0.0.1:5173/api/v1/users/me/favorites",
           "status": 401
         },
         {
-          "url": "http://127.0.0.1:5173/api/v1/users/me/favorites",
+          "url": "http://127.0.0.1:5173/api/v1/users/me",
           "status": 401
         },
         {
@@ -64,9 +68,9 @@
     {
       "name": "search_no_route_message",
       "notice": [
-        "No route recommendation found"
+        "未找到可用路线，请更换起终点或稍后重试"
       ],
-      "body": "智行公交\nBusMind\n个人中心\n退出登录\nMapLibre | Protomaps © OpenStreetMap\n▲\n⟳\n收起\n当前位置\n定位\n目标地点\n检索\n\nNo route recommendation found\n\n地图快捷操作：左键设为起点 · 右键设为目的地\n\n天气\n29°C 多云\n\n体感偏热，候车注意补水。\n\n穿衣\n轻薄短袖\n\n车厢空调较足，可带薄外套。\n\n出行\n建议提前 8 分钟\n\n乌节方向当前等待较短。\n\n客流\n适中\n\n避开 18:00 后中心区高峰。\n\n后端监听：正常 · v1\n\n网易云播客\n\n出行播放器\n点击播放器开始或暂停\nAI"
+      "body": "智行公交\nBusMind\n个人中心\n退出登录\nMapLibre | Protomaps © OpenStreetMap\n▲\n⟳\n收起\n当前位置\n定位\n目标地点\n检索\n\n未找到可用路线，请更换起终点或稍后重试\n\n地图快捷操作：左键设为起点 · 右键设为目的地\n\n天气\n28.1°C 多云\n\n未来2小时多云 · 23:04 更新\n\n查看详情 →\n穿衣\n轻薄短袖\n\n根据当前气温推导，车厢空调较足可带薄外套。\n\n出行\n当前适合出行\n\n根据 NEA 当前预报推导。\n\n客流\n地图查看\n\n客流数据来自后端/地图，点击站点查看实时详情。\n\n后端监听：正常 · v1\n\n网易云播客\n\n出行播放器\n点击播放器开始或暂停\nAI"
     }
   ],
   "api": [
@@ -75,19 +79,19 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/request.js",
-      "status": 200
-    },
-    {
       "url": "http://127.0.0.1:5173/src/api/response.js",
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/intelligence.js",
+      "url": "http://127.0.0.1:5173/src/api/request.js",
       "status": 200
     },
     {
       "url": "http://127.0.0.1:5173/src/api/location.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/intelligence.js",
       "status": 200
     },
     {
@@ -99,11 +103,15 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/transit.js",
+      "url": "http://127.0.0.1:5173/src/api/history.js",
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/history.js",
+      "url": "http://127.0.0.1:5173/src/api/weather.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/transit.js",
       "status": 200
     },
     {
@@ -127,11 +135,11 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/request.js",
+      "url": "http://127.0.0.1:5173/src/api/response.js",
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/response.js",
+      "url": "http://127.0.0.1:5173/src/api/request.js",
       "status": 200
     },
     {
@@ -151,7 +159,7 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/recommendation.js",
+      "url": "http://127.0.0.1:5173/src/api/health.js",
       "status": 200
     },
     {
@@ -159,7 +167,7 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/src/api/health.js",
+      "url": "http://127.0.0.1:5173/src/api/weather.js",
       "status": 200
     },
     {
@@ -167,19 +175,27 @@
       "status": 200
     },
     {
+      "url": "http://127.0.0.1:5173/src/api/recommendation.js",
+      "status": 200
+    },
+    {
       "url": "http://127.0.0.1:5173/src/api/ai.js",
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/api/v1/users/me",
-      "status": 401
+      "url": "http://127.0.0.1:5173/api/v1/",
+      "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/api/v1/users/me/favorites",
-      "status": 401
+      "url": "http://127.0.0.1:5173/api/v1/weather/overview",
+      "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/api/v1/users/me/query-history",
+      "url": "http://127.0.0.1:5173/api/v1/map/stations",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/users/me/refresh-arrivals",
       "status": 401
     },
     {
@@ -223,6 +239,10 @@
       "status": 304
     },
     {
+      "url": "http://127.0.0.1:5173/src/api/weather.js",
+      "status": 304
+    },
+    {
       "url": "http://127.0.0.1:5173/src/api/vehicle.js",
       "status": 304
     },
@@ -231,7 +251,75 @@
       "status": 304
     },
     {
+      "url": "http://127.0.0.1:5173/api/v1/users/me/favorites",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/users/me",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/users/me/query-history",
+      "status": 401
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/user.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/request.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/response.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/location.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/intelligence.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/map.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/history.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/health.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/transit.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/weather.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/vehicle.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/recommendation.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/src/api/ai.js",
+      "status": 200
+    },
+    {
       "url": "http://127.0.0.1:5173/api/v1/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/weather/overview",
       "status": 200
     },
     {
@@ -239,16 +327,8 @@
       "status": 200
     },
     {
-      "url": "http://127.0.0.1:5173/api/v1/map/lines",
-      "status": 200
-    },
-    {
       "url": "http://127.0.0.1:5173/api/v1/users/me/refresh-arrivals",
       "status": 401
-    },
-    {
-      "url": "http://127.0.0.1:5173/api/v1/map/road-segments",
-      "status": 200
     },
     {
       "url": "http://127.0.0.1:5173/api/v1/",
