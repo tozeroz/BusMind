@@ -278,11 +278,11 @@ class MySQLTransitGateway:
         )
         if value is not None:
             return value
-        return await self.fallback.get_route_congestion_score(
-            line_id,
-            start_station_id,
-            end_station_id,
-        )
+        # No traffic match for this real route: returning the demo gateway's
+        # congestion value would make it look up demo station ids and raise
+        # "station not found" for real stations.  None lets the experience
+        # service use its documented default instead.
+        return None
 
     async def get_candidate_routes(
             self,
