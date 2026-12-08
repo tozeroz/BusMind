@@ -97,7 +97,19 @@ export const buildWeatherSummary = (overview, { loading = false, error = '' } = 
 }
 
 export const buildWeatherAdvice = (overview) => {
-  const current = overview?.current || {}
+  if (!overview || overview.available === false || !overview.current) {
+    return {
+      wear: {
+        value: '待天气数据',
+        tip: '获取天气后再生成穿衣建议。'
+      },
+      travel: {
+        value: '待天气数据',
+        tip: '天气数据暂不可用，暂不生成出行建议。'
+      }
+    }
+  }
+  const current = overview.current || {}
   const temperature = Number(current.temperature_c)
   const rainy = isRainy(current.forecast)
   const uv = Number(overview?.uv?.value)

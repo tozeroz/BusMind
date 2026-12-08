@@ -47,6 +47,7 @@ assert.deepEqual(
 
 const advice = buildWeatherAdvice(overview)
 assert.equal(advice.travel.value, '注意防晒')
+assert.equal(buildWeatherAdvice(null).wear.value, '待天气数据')
 
 const rainyAdvice = buildWeatherAdvice({
   ...overview,
