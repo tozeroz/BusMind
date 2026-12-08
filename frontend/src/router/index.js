@@ -14,6 +14,8 @@ import ProfileView from '@/views/profile/ProfileView.vue'
 import { getAuthToken, getStoredUser } from '@/api/user'
 
 const routes = [
+  // P1-05：答辩只演示首页、个人中心与 AI 浮窗。线路/客流/车辆/独立 AI
+  // 页面未注册，对应 views 已删除，避免出现可点击的死链。
   { path: '/', redirect: '/login' },
   { path: '/login', component: LoginView, meta: { guestOnly: true } },
   { path: '/register', component: RegisterView, meta: { guestOnly: true } },

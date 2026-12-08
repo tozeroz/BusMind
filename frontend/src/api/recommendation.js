@@ -138,38 +138,62 @@ export async function getRouteRecommendations(options, config = {}) {
 const isNoRouteError = (error) =>
   error?.response?.status === 404 || Number(error?.code) === 40400
 
+export const NO_ROUTE_MESSAGE = '未找到可用路线，请更换起终点或稍后重试'
+
+function createNoRouteError() {
+  const error = new Error(NO_ROUTE_MESSAGE)
+  error.code = 40400
+  error.response = { status: 404, data: { code: 40400, message: NO_ROUTE_MESSAGE } }
+  return error
+}
+
+const directOnlyResult = (result) => {
+  const directItems = result.items.filter((route) => Number(route.transfer_count) === 0)
+  if (!directItems.length) return null
+  return {
+    ...result,
+    items: directItems,
+    optimal: buildOptimalRoutes(directItems, result)
+  }
+}
+
 /**
- * 优先执行零换乘直达检索，避免相邻站点也进入大范围换乘候选枚举。
+ * 先执行零换乘直达检索，避免相邻站点也进入大范围换乘候选枚举。
  * 仅当后端明确表示没有直达路线时，才回退到调用方允许的换乘范围。
  */
 export async function getProgressiveRouteRecommendations(options, config = {}) {
-  const transferOptions = {
-    ...options,
-    allowTransfer: options.allowTransfer ?? options.allow_transfer ?? true,
-    maxTransferCount: options.maxTransferCount ?? options.max_transfer_count ?? 2
-  }
+  const allowTransfer = options.allowTransfer ?? options.allow_transfer ?? true
+  const requestedMaxTransfer = Number(options.maxTransferCount ?? options.max_transfer_count ?? 2)
+  const transferLimit = Number.isInteger(requestedMaxTransfer) && requestedMaxTransfer > 0
+    ? requestedMaxTransfer
+    : 2
 
   try {
-    const result = await getRouteRecommendations(transferOptions, config)
-    const directItems = transferOptions.allowTransfer
-      ? result.items.filter((route) => Number(route.transfer_count) === 0)
-      : []
-
-    if (directItems.length) {
-      return {
-        result: {
-          ...result,
-          items: directItems,
-          optimal: buildOptimalRoutes(directItems, result)
-        },
-        searchMode: 'direct'
-      }
-    }
-
-    return { result, searchMode: transferOptions.allowTransfer ? 'transfer' : 'direct' }
+    const directResult = await getRouteRecommendations({
+      ...options,
+      allowTransfer: false,
+      maxTransferCount: 0
+    }, config)
+    const direct = directOnlyResult(directResult)
+    if (direct) return { result: direct, searchMode: 'direct' }
   } catch (error) {
     if (!isNoRouteError(error)) throw error
   }
 
-  throw new Error('No route recommendation found')
+  if (!allowTransfer) throw createNoRouteError()
+
+  try {
+    const transferResult = await getRouteRecommendations({
+      ...options,
+      allowTransfer: true,
+      maxTransferCount: transferLimit
+    }, config)
+    if (transferResult.items.length) {
+      return { result: transferResult, searchMode: 'transfer' }
+    }
+  } catch (error) {
+    if (!isNoRouteError(error)) throw error
+  }
+
+  throw createNoRouteError()
 }

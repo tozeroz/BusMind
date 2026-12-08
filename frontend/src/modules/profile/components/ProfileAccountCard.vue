@@ -18,10 +18,10 @@
       <button class="profile-primary-button" type="submit" :disabled="saving">{{ saving ? '保存中…' : '保存资料' }}</button>
     </form>
     <dl v-else class="profile-fact-list">
-      <div><dt>账号</dt><dd>{{ user.username || 'demo_client' }}</dd></div>
-      <div><dt>手机号</dt><dd>{{ form.phone }}</dd></div>
-      <div><dt>邮箱</dt><dd>{{ form.email }}</dd></div>
-      <div><dt>所在城市</dt><dd>{{ form.city }}</dd></div>
+      <div><dt>账号</dt><dd>{{ user.username || '—' }}</dd></div>
+      <div><dt>手机号</dt><dd>{{ form.phone || '未填写' }}</dd></div>
+      <div><dt>邮箱</dt><dd>{{ form.email || '未填写' }}</dd></div>
+      <div><dt>所在城市</dt><dd>{{ form.city || '未填写' }}</dd></div>
     </dl>
   </section>
 </template>

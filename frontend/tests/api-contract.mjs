@@ -98,10 +98,10 @@ if (backend) {
   // Offline fallback: keep a count guard so deleting operations cannot pass.
   assert.equal(
     API_OPERATION_CONTRACT.length,
-    79,
-    '缺少 openapi-operations.json 时，契约条数必须与当前后端 OpenAPI（79）一致'
+    80,
+    '缺少 openapi-operations.json 时，契约条数必须与当前后端 OpenAPI（80）一致'
   )
-  console.log('API contract count OK: 79 operations (OpenAPI unavailable, fixture missing)')
+  console.log('API contract count OK: 80 operations (OpenAPI unavailable, fixture missing)')
 }
 
 const apiSources = await Promise.all(

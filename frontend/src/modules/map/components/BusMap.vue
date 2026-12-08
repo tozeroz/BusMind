@@ -7,6 +7,11 @@
 <template>
   <div class="bus-map-wrapper">
     <div ref="mapContainer" class="bus-map"></div>
+    <div v-if="isMapLoading" class="map-loading-overlay" role="status" aria-live="polite">
+      <span class="map-loading-spinner" aria-hidden="true"></span>
+      <strong>地图加载中</strong>
+      <p>{{ mapLoadingText }}</p>
+    </div>
     <div v-if="isTrafficHeatmapVisible" class="traffic-heatmap-legend" aria-label="交通拥堵热力图图例">
       <strong>道路拥堵</strong>
       <span><i class="is-free"></i>畅通</span>
@@ -32,6 +37,8 @@ const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-rout
 
 const mapContainer = ref(null)
 const isTrafficHeatmapVisible = ref(false)
+const isMapLoading = ref(true)
+const mapLoadingText = ref('正在加载地图站点数据…')
 let map = null
 let pmtilesProtocol = null
 let busStops = []
@@ -43,7 +50,6 @@ let busRoutesGeoJSON = {
   type: 'FeatureCollection',
   features: []
 }
-let visibleLineIds = new Set()
 let busRoutesLoaded = false
 let routesLoadPromise = null
 let isStopBoundsFitted = false
@@ -58,10 +64,12 @@ const emptyFeatureCollection = {
 
 const mapDataCache = globalThis.__busmindMapDataCache || {
   stops: null,
-  routes: null,
+  lines: null,
   stopsPromise: null,
-  routesPromise: null
+  linesPromise: null
 }
+if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'lines')) mapDataCache.lines = null
+if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'linesPromise')) mapDataCache.linesPromise = null
 globalThis.__busmindMapDataCache = mapDataCache
 
 const routeRed = '#e11d2e'
@@ -857,17 +865,52 @@ function bindRouteLayerEvents() {
   })
 }
 
-function focusRouteById(routeId, options = {}) {
-  const feature = findRouteFeature(routeId)
-  if (!feature || !map || !map.getSource('routes-path')) return null
+function focusRoutesByIds(routeIds, options = {}) {
+  const ids = [...new Set(
+    (Array.isArray(routeIds) ? routeIds : [routeIds])
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  )]
+  const features = ids.map((id) => findRouteFeature(id)).filter(Boolean)
+  if (!features.length || !map || !map.getSource('routes-path')) return null
 
-  highlightRoute(feature, options)
-  scheduleFocusOnCoordinates(feature.geometry.coordinates, 14)
+  hideTrafficHeatmap()
+  const preservedStopId = options.preserveStopId ?? null
+  const preservedStopFeature = preservedStopId !== null
+    ? findStopFeature(preservedStopId)
+    : null
+
+  selectedStopForRoutes = null
+  setSelectedStopState(preservedStopId)
+  setStopsDimmed(true)
+
+  const coordinates = features.flatMap((feature) => feature.geometry.coordinates)
+  const routeStops = new Map()
+  features.forEach((feature) => {
+    routeStopFeatures(feature.geometry.coordinates).forEach((stopFeature) => {
+      routeStops.set(String(stopFeature.properties.stop_id), stopFeature)
+    })
+  })
+
+  setSourceData('routes', emptyFeatureCollection)
+  setSourceData('routes-path', createFeatureCollection(features))
+  setSourceData('stops-highlight', createFeatureCollection([...routeStops.values()]))
+  setSourceData(
+    'stops-highlight-selected',
+    preservedStopFeature ? createFeatureCollection([preservedStopFeature]) : emptyFeatureCollection
+  )
+
+  scheduleFocusOnCoordinates(coordinates, features.length > 1 ? 13.6 : 14)
 
   return {
-    ...feature.properties,
-    coordinates: feature.geometry.coordinates
+    ...features[0].properties,
+    coordinates,
+    line_ids: features.map((feature) => feature.properties.line_id)
   }
+}
+
+function focusRouteById(routeId, options = {}) {
+  return focusRoutesByIds([routeId], options)
 }
 
 function focusStopByName(name) {
@@ -1005,93 +1048,113 @@ function mergeSegmentCoordinates(segments) {
     }, [])
 }
 
-async function loadRouteGeometryFallback(lines) {
-  try {
-    const lineIds = lines.map((line) => line.line_id).filter(Boolean).join(',')
-    const segmentResponse = await runWithRetry(() => getRoadSegments(lineIds ? { line_ids: lineIds } : undefined), 2)
-    const segments = segmentResponse?.data?.segments || []
-    const segmentsByLine = new Map()
+function lineHasPath(line) {
+  return Array.isArray(line?.path_coordinates) && line.path_coordinates.length >= 2
+}
 
-    segments.forEach((segment) => {
-      const key = Number(segment.line_id)
-      if (!segmentsByLine.has(key)) segmentsByLine.set(key, [])
-      segmentsByLine.get(key).push(segment)
-    })
-
-    const data = createFeatureCollection(
-      lines
-        .map((line) => {
-          if (Array.isArray(line.path_coordinates) && line.path_coordinates.length >= 2) return line
-          return { ...line, path_coordinates: mergeSegmentCoordinates(segmentsByLine.get(Number(line.line_id)) || []) }
-        })
-        .filter((line) => Array.isArray(line.path_coordinates) && line.path_coordinates.length >= 2)
-        .map(lineToFeature)
-    )
-
-    if (!data.features.length) return null
-
-    mapDataCache.routes = data
-    busRoutesGeoJSON = data
-    if (selectedStopForRoutes && areRoutesVisible) {
-      highlightStopReachableRoutes(selectedStopForRoutes)
-    } else if (areRoutesVisible) {
-      setSourceData('routes', busRoutesGeoJSON)
-    }
-    return data
-  } catch (error) {
-    console.warn('map road segments fallback failed', error?.message)
-    return null
+function upsertRouteFeatures(features) {
+  if (!features.length) return
+  const byLineId = new Map(busRoutesGeoJSON.features.map((feature) => [Number(feature.id), feature]))
+  features.forEach((feature) => byLineId.set(Number(feature.id), feature))
+  busRoutesGeoJSON = createFeatureCollection([...byLineId.values()])
+  if (areRoutesVisible) {
+    if (selectedStopForRoutes) highlightStopReachableRoutes(selectedStopForRoutes)
+    else setSourceData('routes', busRoutesGeoJSON)
   }
 }
 
-async function getCachedMapRoutes() {
-  if (mapDataCache.routes) return mapDataCache.routes
-  if (!mapDataCache.routesPromise) {
-    mapDataCache.routesPromise = runWithRetry(() => getMapLines())
-      .then((lineResponse) => {
-        const lines = lineResponse?.data?.lines || []
-        const selectedLines = visibleLineIds.size
-          ? lines.filter((line) => visibleLineIds.has(Number(line.line_id)))
-          : lines
-        const completeLines = selectedLines.filter(
-          (line) => Array.isArray(line.path_coordinates) && line.path_coordinates.length >= 2
-        )
-        const data = createFeatureCollection(completeLines.map(lineToFeature))
-        const hasIncompleteLines = completeLines.length < selectedLines.length
+/**
+ * 只为缺少 path_coordinates 的线路请求道路分段。
+ * 旧实现把全部 805 条线路一起传给 /map/road-segments，导致首屏多拉约 14 MB。
+ */
+async function loadGeometryForLines(lines) {
+  const missingLines = lines.filter((line) => !lineHasPath(line))
+  const lineIds = missingLines.map((line) => line.line_id).filter(Boolean)
+  if (!lineIds.length) return []
 
-        if (data.features.length) {
-          mapDataCache.routes = data
-          if (hasIncompleteLines) void loadRouteGeometryFallback(selectedLines)
-          return data
-        }
+  const response = await runWithRetry(
+    () => getRoadSegments({ line_ids: lineIds.join(',') }),
+    2
+  )
+  const segments = response?.data?.segments || []
+  const segmentsByLine = new Map()
+  segments.forEach((segment) => {
+    const key = Number(segment.line_id)
+    if (!segmentsByLine.has(key)) segmentsByLine.set(key, [])
+    segmentsByLine.get(key).push(segment)
+  })
 
-        if (hasIncompleteLines) return loadRouteGeometryFallback(selectedLines)
-        return null
+  const features = missingLines
+    .map((line) => ({
+      ...line,
+      path_coordinates: mergeSegmentCoordinates(segmentsByLine.get(Number(line.line_id)) || [])
+    }))
+    .filter(lineHasPath)
+    .map(lineToFeature)
+
+  upsertRouteFeatures(features)
+  return features
+}
+
+async function getCachedMapLines() {
+  if (mapDataCache.lines) return mapDataCache.lines
+  if (!mapDataCache.linesPromise) {
+    mapDataCache.linesPromise = runWithRetry(() => getMapLines())
+      .then((response) => {
+        const lines = response?.data?.lines || []
+        mapDataCache.lines = lines
+        return lines
       })
       .finally(() => {
-        mapDataCache.routesPromise = null
+        mapDataCache.linesPromise = null
       })
   }
-  return mapDataCache.routesPromise
+  return mapDataCache.linesPromise
 }
+
+/**
+ * 按需补齐指定线路的几何数据。
+ * 首屏不再构建 805 条线路的平滑几何，只加载线路目录；
+ * 选中站点/路线时才为相关线路生成 feature，缺失 path 的线路才请求 road-segments。
+ */
+async function ensureLineGeometry(lineIds = []) {
+  const ids = [...new Set(
+    (Array.isArray(lineIds) ? lineIds : [lineIds])
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  )]
+  if (!ids.length) return []
+
+  await loadRealBusRoutes()
+  const lines = (mapDataCache.lines || []).filter((line) => ids.includes(Number(line.line_id)))
+  const completeLines = lines.filter(
+    (line) => lineHasPath(line) && !findRouteFeature(line.line_id)
+  )
+  if (completeLines.length) upsertRouteFeatures(completeLines.map(lineToFeature))
+
+  const missingLines = lines.filter(
+    (line) => !lineHasPath(line) && !findRouteFeature(line.line_id)
+  )
+  if (missingLines.length) {
+    try {
+      await loadGeometryForLines(missingLines)
+    } catch (error) {
+      console.warn('map route geometry load failed', error?.message)
+    }
+  }
+  return ids.map((id) => findRouteFeature(id)).filter(Boolean)
+}
+
 async function loadRealBusRoutes() {
   if (busRoutesLoaded) return
   if (routesLoadPromise) return routesLoadPromise
 
   routesLoadPromise = (async () => {
     try {
-      const data = await getCachedMapRoutes()
-      if (!data) return
-      busRoutesGeoJSON = data
+      await getCachedMapLines()
       busRoutesLoaded = true
-      // 初始不显示路线，等待后续调用 showStationRoutes 或 showAllRoutes 再显示
-      // if (selectedStopForRoutes) {
-      //   highlightStopReachableRoutes(selectedStopForRoutes)
-      // } else if (map && map.getSource('routes')) {
-      //   setSourceData('routes', busRoutesGeoJSON)
-      // }
     } catch (error) {
-      console.warn('map routes load failed', error?.message)
+      console.warn('map lines load failed', error?.message)
       emit('load-error', '地图线路加载失败，请检查后端和数据库。')
     } finally {
       routesLoadPromise = null
@@ -1112,14 +1175,20 @@ onMounted(() => {
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
 
-  const initialDataPromise = Promise.allSettled([
-    loadRealBusStops(),
-    loadRealBusRoutes()
-  ])
+  const initialDataPromise = (async () => {
+    await loadRealBusStops()
+    mapLoadingText.value = '正在渲染地图…'
+    // Give MapLibre one frame to draw the station layer before hiding the hint.
+    await new Promise((resolve) => window.setTimeout(resolve, 300))
+  })()
 
-  initialDataPromise.then(() => {
-    if (map) emit('initial-data-loaded')
-  })
+  initialDataPromise
+    .then(() => {
+      if (map) emit('initial-data-loaded')
+    })
+    .finally(() => {
+      isMapLoading.value = false
+    })
 
   map.on('load', () => {
     addRouteSources()
@@ -1163,17 +1232,28 @@ onBeforeUnmount(() => {
 
 async function reloadMapData() {
   mapDataCache.stops = null
-  mapDataCache.routes = null
+  mapDataCache.lines = null
   mapDataCache.stopsPromise = null
-  mapDataCache.routesPromise = null
+  mapDataCache.linesPromise = null
   routesLoadPromise = null
   busRoutesLoaded = false
+  busRoutesGeoJSON = emptyFeatureCollection
   isStopBoundsFitted = false
   areRoutesVisible = false
-  await Promise.allSettled([
-    loadRealBusStops(),
-    loadRealBusRoutes()
-  ])
+  selectedStopForRoutes = null
+  if (map && map.getSource('routes')) {
+    setSourceData('routes', emptyFeatureCollection)
+    setSourceData('routes-path', emptyFeatureCollection)
+  }
+  isMapLoading.value = true
+  mapLoadingText.value = '正在重新加载地图数据…'
+  try {
+    await loadRealBusStops()
+    mapLoadingText.value = '正在重新加载线路数据…'
+    await loadRealBusRoutes()
+  } finally {
+    isMapLoading.value = false
+  }
 }
 
 function showStationRoutes(stop) {
@@ -1275,6 +1355,8 @@ function hideTrafficHeatmap() {
 defineExpose({
   clearSelection,
   focusRouteById,
+  focusRoutesByIds,
+  ensureLineGeometry,
   focusStopByName,
   reloadMapData,
   showStationRoutes,
@@ -1297,6 +1379,50 @@ defineExpose({
 .bus-map {
   width: 100%;
   height: 100%;
+}
+
+.map-loading-overlay {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 220px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 14px;
+  padding: 18px 24px;
+  color: #123353;
+  text-align: center;
+  background: rgba(248, 252, 255, 0.92);
+  box-shadow: 0 16px 44px rgba(12, 38, 70, 0.24);
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.map-loading-overlay strong {
+  font-size: 15px;
+}
+
+.map-loading-overlay p {
+  margin: 0;
+  color: #47647f;
+  font-size: 12px;
+}
+
+.map-loading-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid rgba(47, 128, 237, 0.22);
+  border-top-color: #2f80ed;
+  border-radius: 50%;
+  animation: map-loading-spin 0.8s linear infinite;
+}
+
+@keyframes map-loading-spin {
+  to { transform: rotate(360deg); }
 }
 
 .traffic-heatmap-legend {

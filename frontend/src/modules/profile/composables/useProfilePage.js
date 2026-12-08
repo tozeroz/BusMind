@@ -5,7 +5,9 @@
  * 实现功能：为个人中心页面组件提供统一的数据加载、资料保存和收藏管理能力。
  */
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import {
+  clearAuthToken,
   deleteUserFavorite,
   getCurrentUser,
   getUserFavorites,
@@ -14,42 +16,44 @@ import {
   updateCurrentUser
 } from '@/api/user'
 import { getApiErrorMessage } from '@/api/response'
-import { getLocalQueryHistory, mergeQueryHistory } from '@/modules/profile/utils/localQueryHistory'
+import { clearLocalQueryHistory, getLocalQueryHistory, mergeQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
 export function useProfilePage() {
+  const router = useRouter()
   const user = reactive({})
   const favorites = ref([])
   const histories = ref([])
   const loading = ref(false)
   const saving = ref(false)
   const editing = ref(false)
+  const authExpired = ref(false)
   const message = ref('')
   const profileForm = reactive({ nickname: '', phone: '', email: '', city: '' })
-  const preference = reactive({ comfort: 88, speed: 72, walking: 64 })
 
   const displayName = computed(() => user.nickname || user.username || '乘客')
   const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())
   const roleText = computed(() => user.role === 'admin' ? '管理员' : '客户端用户')
-  const favoriteCount = computed(() => favorites.value.length)
-  const queryCount = computed(() => histories.value.length)
-  const averageWait = computed(() => {
-    const values = histories.value.map((item) => Number(item.eta_minutes)).filter(Number.isFinite)
-    if (!values.length) return '6.5'
-    return (values.reduce((sum, item) => sum + item, 0) / values.length).toFixed(1)
-  })
 
   function syncForm() {
     Object.assign(profileForm, {
       nickname: user.nickname || user.username || '',
-      phone: user.phone || user.mobile || '138****2026',
-      email: user.email || 'client@busmind.cn',
-      city: user.city || 'Singapore'
+      phone: user.phone || user.mobile || '',
+      email: user.email || '',
+      city: user.city || ''
     })
+  }
+
+  function clearUserData() {
+    favorites.value = []
+    histories.value = []
+    Object.keys(user).forEach((key) => delete user[key])
+    clearLocalQueryHistory()
   }
 
   async function loadProfile() {
     loading.value = true
     message.value = ''
+    authExpired.value = false
     try {
       const [userResponse, favoritesResponse, historyResponse] = await Promise.all([
         getCurrentUser(),
@@ -61,12 +65,22 @@ export function useProfilePage() {
       histories.value = mergeQueryHistory(historyResponse.data?.histories || [], getLocalQueryHistory())
       syncForm()
     } catch (error) {
-      message.value = error?.response?.status === 401
-        ? '登录已失效，请重新登录。'
-        : getApiErrorMessage(error, '个人数据加载失败')
+      if (error?.response?.status === 401) {
+        // 登录态失效时不再展示任何用户数据，只保留重新登录引导。
+        clearAuthToken()
+        clearUserData()
+        authExpired.value = true
+        message.value = '登录已失效，请重新登录。'
+        return
+      }
+      message.value = getApiErrorMessage(error, '个人数据加载失败')
     } finally {
       loading.value = false
     }
+  }
+
+  function goToLogin() {
+    router.push({ path: '/login', query: { redirect: '/profile' } })
   }
 
   async function saveProfile() {
@@ -103,8 +117,8 @@ export function useProfilePage() {
   onMounted(loadProfile)
 
   return {
-    user, favorites, histories, loading, saving, editing, message, profileForm, preference,
-    displayName, avatarText, roleText, favoriteCount, queryCount, averageWait,
-    loadProfile, saveProfile, cancelEdit, removeFavorite
+    user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
+    displayName, avatarText, roleText,
+    loadProfile, goToLogin, saveProfile, cancelEdit, removeFavorite
   }
 }

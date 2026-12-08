@@ -8,20 +8,28 @@
   <div class="profile-page-shell">
 <main class="profile-scroll-area">
       <div class="profile-content">
-        <ProfileHero :display-name="displayName" :avatar-text="avatarText" :role-text="roleText" />
-        <p v-if="message" class="profile-message" role="status">{{ message }}</p>
-        <div v-if="loading" class="profile-loading">正在加载个人数据…</div>
-        <div v-else class="profile-dashboard-grid">
-          <div class="profile-column">
-            <ProfileAccountCard :user="user" :form="profileForm" :editing="editing" :saving="saving" @edit="editing=true" @cancel="cancelEdit" @save="saveProfile" />
+        <section v-if="authExpired" class="profile-auth-expired" role="status">
+          <p class="profile-kicker">个人中心</p>
+          <h1>登录已失效</h1>
+          <p>{{ message || '登录已失效，请重新登录。' }}</p>
+          <button class="profile-primary-button" type="button" @click="goToLogin">重新登录</button>
+        </section>
+        <template v-else>
+          <ProfileHero :display-name="displayName" :avatar-text="avatarText" :role-text="roleText" />
+          <p v-if="message" class="profile-message" role="status">{{ message }}</p>
+          <div v-if="loading" class="profile-loading">正在加载个人数据…</div>
+          <div v-else class="profile-dashboard-grid">
+            <div class="profile-column">
+              <ProfileAccountCard :user="user" :form="profileForm" :editing="editing" :saving="saving" @edit="editing=true" @cancel="cancelEdit" @save="saveProfile" />
+            </div>
+            <div class="profile-column">
+              <FavoriteRoutesCard :favorites="favorites" @remove="removeFavorite" />
+            </div>
+            <div class="profile-column">
+              <RecentActivityCard :histories="histories" />
+            </div>
           </div>
-          <div class="profile-column">
-            <FavoriteRoutesCard :favorites="favorites" @remove="removeFavorite" />
-          </div>
-          <div class="profile-column">
-            <RecentActivityCard :histories="histories" />
-          </div>
-        </div>
+        </template>
       </div>
     </main>
   </div>
@@ -35,9 +43,9 @@ import FavoriteRoutesCard from './FavoriteLinesCard.vue'
 import RecentActivityCard from './QueryHistoryCard.vue'
 
 const {
-  user, favorites, histories, loading, saving, editing, message, profileForm,
+  user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
   displayName, avatarText, roleText,
-  saveProfile, cancelEdit, removeFavorite
+  goToLogin, saveProfile, cancelEdit, removeFavorite
 } = useProfilePage()
 </script>
 
@@ -55,6 +63,10 @@ const {
 .profile-column { display:grid; min-width:0; }
 .profile-message,.profile-loading { margin:0 0 16px; border:1px solid rgba(255,255,255,.28); border-radius:10px; padding:12px 16px; background:rgba(52,91,130,.55); backdrop-filter:blur(16px); }
 .profile-loading { min-height:180px; display:grid; place-items:center; font-weight:700; }
+.profile-auth-expired { max-width:560px; margin:6vh auto 0; display:grid; justify-items:start; gap:14px; border:1px solid rgba(255,255,255,.25); border-radius:11px; padding:clamp(26px,3vw,44px); background:rgba(106,145,187,.54); backdrop-filter:blur(20px); box-shadow:0 18px 46px rgba(12,38,70,.16); }
+.profile-auth-expired h1 { margin:0; font-size:36px; line-height:1.1; }
+.profile-auth-expired p:not(.profile-kicker) { margin:0 0 6px; color:rgba(255,255,255,.78); font-size:17px; line-height:1.6; }
+.profile-auth-expired .profile-primary-button { display:inline-grid; min-height:44px; place-items:center; border:1px solid rgba(255,255,255,.28); border-radius:999px; padding:0 22px; color:#fff; font-size:15px; font-weight:700; background:rgba(255,255,255,.22); cursor:pointer; }
 :deep(.profile-hero),:deep(.profile-card) { border:1px solid rgba(255,255,255,.25); border-radius:11px; background:rgba(106,145,187,.54); backdrop-filter:blur(20px); box-shadow:0 18px 46px rgba(12,38,70,.16); }
 :deep(.profile-hero) { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,420px); align-items:center; gap:clamp(22px,1.6vw,32px); min-height:clamp(140px,14vh,168px); margin-bottom:clamp(20px,1.7vw,26px); padding:clamp(18px,1.45vw,28px) clamp(22px,1.8vw,36px); background:rgba(106,145,187,.54); }
 :deep(.profile-identity) { display:flex; align-items:center; gap:22px; min-width:0; }
