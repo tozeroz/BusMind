@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta, timezone
 
 
-def test_vehicle_status_update_changes_following_load_input(client):
-    update = client.patch(
+def test_vehicle_status_update_changes_following_load_input(admin_client):
+    update = admin_client.patch(
         "/api/v1/simulation/vehicle-status/101",
         json={
             "longitude": 116.4001,
@@ -19,7 +19,7 @@ def test_vehicle_status_update_changes_following_load_input(client):
     assert data["onboard_count"] == 50
     assert data["status"] == "delayed"
 
-    load = client.post(
+    load = admin_client.post(
         "/api/v1/passenger-load-prediction",
         json={"line_id": 1, "station_id": 3, "vehicle_id": 101},
     )
@@ -27,8 +27,8 @@ def test_vehicle_status_update_changes_following_load_input(client):
     assert load.json()["data"]["predicted_onboard_count"] >= 48
 
 
-def test_manual_eta_prediction_update_is_consumed_by_eta_api(client):
-    update = client.post(
+def test_manual_eta_prediction_update_is_consumed_by_eta_api(admin_client):
+    update = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "eta",
@@ -44,7 +44,7 @@ def test_manual_eta_prediction_update_is_consumed_by_eta_api(client):
     assert update.status_code == 200
     assert update.json()["data"]["storage_key"] == "eta:101:3:1"
 
-    eta = client.get(
+    eta = admin_client.get(
         "/api/v1/eta",
         params={"vehicle_id": 101, "target_station_id": 3, "line_id": 1},
     )
@@ -55,8 +55,8 @@ def test_manual_eta_prediction_update_is_consumed_by_eta_api(client):
     assert data["factors"]["source"] == "simulation"
 
 
-def test_manual_load_prediction_update_is_consumed_by_load_api(client):
-    update = client.post(
+def test_manual_load_prediction_update_is_consumed_by_load_api(admin_client):
+    update = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "passenger_load",
@@ -73,7 +73,7 @@ def test_manual_load_prediction_update_is_consumed_by_load_api(client):
     )
     assert update.status_code == 200
 
-    load = client.post(
+    load = admin_client.post(
         "/api/v1/passenger-load-prediction",
         json={"line_id": 1, "station_id": 3, "vehicle_id": 101},
     )
@@ -85,8 +85,8 @@ def test_manual_load_prediction_update_is_consumed_by_load_api(client):
     assert data["model_version"] == "load_demo_refresh_v2"
 
 
-def test_prediction_update_validates_required_fields(client):
-    response = client.post(
+def test_prediction_update_validates_required_fields(admin_client):
+    response = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={"prediction_type": "eta", "vehicle_id": 101},
     )
@@ -94,9 +94,9 @@ def test_prediction_update_validates_required_fields(client):
     assert response.json()["code"] == 42200
 
 
-def test_eta_update_can_derive_minutes_from_arrival_time(client):
+def test_eta_update_can_derive_minutes_from_arrival_time(admin_client):
     arrival = datetime.now(timezone.utc) + timedelta(minutes=6)
-    response = client.post(
+    response = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "eta",
@@ -110,13 +110,15 @@ def test_eta_update_can_derive_minutes_from_arrival_time(client):
     assert 5.0 <= response.json()["data"]["payload"]["predicted_eta_minutes"] <= 6.1
 
 
-def test_lta_refresh_reports_missing_account_key(client, monkeypatch):
-    # The shared .env may contain a real LTA key on a developer machine; force
-    # the "not configured" dependency so this test stays offline and stable.
-    import app.api.v1.dependencies as dependencies
+def test_lta_refresh_reports_missing_account_key(admin_client, monkeypatch):
+    # Isolate this regression test from the developer's local .env / process
+    # environment. The test must exercise the no-key branch even when a real
+    # LTA_ACCOUNT_KEY is configured on the machine running pytest.
+    from app.api.v1 import dependencies
 
     monkeypatch.setattr(dependencies, "get_lta_client", lambda: None)
-    response = client.post(
+
+    response = admin_client.post(
         "/api/v1/simulation/lta-bus-arrival/refresh",
         json={
             "bus_stop_code": "83139",
@@ -131,8 +133,8 @@ def test_lta_refresh_reports_missing_account_key(client, monkeypatch):
     assert response.json()["code"] == 50320
 
 
-def test_eta_update_requires_line_id_for_database_mapping(client):
-    response = client.post(
+def test_eta_update_requires_line_id_for_database_mapping(admin_client):
+    response = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "eta",
@@ -145,8 +147,8 @@ def test_eta_update_requires_line_id_for_database_mapping(client):
     assert response.json()["code"] == 42200
 
 
-def test_load_update_supports_database_nullable_station_and_overcrowded(client):
-    update = client.post(
+def test_load_update_supports_database_nullable_station_and_overcrowded(admin_client):
+    update = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "passenger_load",
@@ -168,7 +170,7 @@ def test_load_update_supports_database_nullable_station_and_overcrowded(client):
     assert payload["onboard_count"] == 67
     assert payload["load_score"] == 38.0
 
-    load = client.post(
+    load = admin_client.post(
         "/api/v1/passenger-load-prediction",
         json={"line_id": 1, "station_id": 3, "vehicle_id": 101},
     )
@@ -178,8 +180,8 @@ def test_load_update_supports_database_nullable_station_and_overcrowded(client):
     assert data["predicted_load_rate"] == 1.12
 
 
-def test_load_update_requires_vehicle_id_for_database_mapping(client):
-    response = client.post(
+def test_load_update_requires_vehicle_id_for_database_mapping(admin_client):
+    response = admin_client.post(
         "/api/v1/simulation/prediction-results",
         json={
             "prediction_type": "passenger_load",
@@ -190,3 +192,16 @@ def test_load_update_requires_vehicle_id_for_database_mapping(client):
     )
     assert response.status_code == 422
     assert response.json()["code"] == 42200
+
+
+def test_simulation_update_requires_admin(anonymous_client, passenger_client):
+    payload = {"speed_kph": 20, "onboard_count": 30}
+
+    anonymous_response = anonymous_client.patch("/api/v1/simulation/vehicle-status/101", json=payload)
+    passenger_response = passenger_client.patch(
+        "/api/v1/simulation/vehicle-status/101",
+        json=payload,
+    )
+
+    assert anonymous_response.status_code == 401
+    assert passenger_response.status_code == 403

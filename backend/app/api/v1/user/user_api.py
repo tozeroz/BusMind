@@ -83,7 +83,8 @@ def _email_error_message(exc: Exception) -> str:
         200: {"description": "Code sent"},
         400: {"description": "Invalid email or email already registered"},
         429: {"description": "Send too frequently"},
-        500: {"description": "Email service unavailable"},
+        500: {"description": "Email delivery failed"},
+        503: {"description": "Email service is not configured"},
     }
 )
 async def send_register_code(
@@ -112,6 +113,11 @@ async def send_register_code(
         raise HTTPException(
             status_code=400,
             detail=build_response(40001, _USER_ERROR_MESSAGES.get(raw, raw)).model_dump(),
+        )
+    except EmailServiceConfigError as e:
+        raise HTTPException(
+            status_code=503,
+            detail=build_response(50301, _email_error_message(e)).model_dump(),
         )
     except EmailServiceError as e:
         raise HTTPException(

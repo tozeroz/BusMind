@@ -2,6 +2,8 @@
 
 import asyncio
 from dataclasses import dataclass
+
+import pytest
 from sqlalchemy import create_engine, Column, DateTime, DECIMAL, ForeignKey, Integer, String, text
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.sql import func
@@ -208,6 +210,66 @@ class RealIntelligenceGateway:
         delta_lat = lat_2 - lat_1
         value = sin(delta_lat / 2) ** 2 + cos(lat_1) * cos(lat_2) * sin(delta_lon / 2) ** 2
         return 2 * earth_radius * asin(sqrt(value))
+
+@pytest.fixture(scope="module")
+def gateway():
+    """Build an isolated, seeded gateway for the standalone adapter tests."""
+    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=engine)
+    db = sessionmaker(autocommit=False, autoflush=False, bind=engine)()
+
+    db.add_all(
+        [
+            BusStation(station_id=1, station_name="东门站", station_code="STA001", latitude=31.2304, longitude=121.4737),
+            BusStation(station_id=2, station_name="图书馆站", station_code="STA002", latitude=31.2310, longitude=121.4740),
+            BusStation(station_id=3, station_name="教学楼站", station_code="STA003", latitude=31.2320, longitude=121.4750),
+        ]
+    )
+    db.add(BusLine(line_id=1, line_name="测试线路1", line_code="TST001"))
+    db.add(
+        BusVehicle(
+            vehicle_id=101,
+            vehicle_code="VH001",
+            line_id=1,
+            current_station_id=1,
+            next_station_id=2,
+            current_latitude=31.2305,
+            current_longitude=121.4738,
+            speed_kmh=30.0,
+            onboard_count=25,
+            capacity=60,
+        )
+    )
+    db.add_all(
+        [
+            LineStation(id="LS001", line_id=1, order_index=1, station_id=1),
+            LineStation(id="LS002", line_id=1, order_index=2, station_id=2),
+            LineStation(id="LS003", line_id=1, order_index=3, station_id=3),
+        ]
+    )
+    db.commit()
+
+    try:
+        yield RealIntelligenceGateway(db)
+    finally:
+        db.close()
+        engine.dispose()
+
+
+@pytest.fixture(scope="module")
+def station_id():
+    return 1
+
+
+@pytest.fixture(scope="module")
+def expected_name():
+    return "东门站"
+
+
+@pytest.fixture(scope="module")
+def vehicle_id():
+    return 101
+
 
 # Test functions
 @pytest.fixture()

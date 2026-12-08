@@ -1,10 +1,11 @@
-from types import SimpleNamespace
-
 from fastapi.testclient import TestClient
 
 from backend.app import main as main_module
 from backend.app.main import app
-from app.dependencies.auth import get_current_admin_user
+from app.api.v1.dependencies import get_transit_gateway
+from app.dependencies.auth import get_current_user
+from app.models.user import User
+from app.services.intelligence_gateway import get_intelligence_gateway
 
 
 class RecordingRefreshScheduler:
@@ -20,29 +21,33 @@ class RecordingRefreshScheduler:
 
 
 def test_service_b_routes_are_mounted_in_formal_application():
-    app.dependency_overrides[get_current_admin_user] = lambda: SimpleNamespace(
-        user_id=1,
-        username="test-admin",
+    admin = User(
+        user_id=9_900_003,
+        username="pytest_main_admin",
+        password_hash="not-used-in-this-test",
         role="admin",
         status="active",
     )
-    client = TestClient(app)
+    app.dependency_overrides[get_transit_gateway] = get_intelligence_gateway
+    app.dependency_overrides[get_current_user] = lambda: admin
     try:
-        eta = client.get(
-            "/api/v1/eta",
-            params={"vehicle_id": 101, "target_station_id": 3, "line_id": 1},
-        )
-        assert eta.status_code == 200
-        assert eta.json()["code"] == 0
+        with TestClient(app) as client:
+            eta = client.get(
+                "/api/v1/eta",
+                params={"vehicle_id": 101, "target_station_id": 3, "line_id": 1},
+            )
+            assert eta.status_code == 200
+            assert eta.json()["code"] == 0
 
-        update = client.patch(
-            "/api/v1/simulation/vehicle-status/101",
-            json={"speed_kph": 20, "onboard_count": 30},
-        )
-        assert update.status_code == 200
-        assert update.json()["data"]["vehicle_id"] == 101
+            update = client.patch(
+                "/api/v1/simulation/vehicle-status/101",
+                json={"speed_kph": 20, "onboard_count": 30},
+            )
+            assert update.status_code == 200
+            assert update.json()["data"]["vehicle_id"] == 101
     finally:
-        app.dependency_overrides.pop(get_current_admin_user, None)
+        app.dependency_overrides.pop(get_transit_gateway, None)
+        app.dependency_overrides.pop(get_current_user, None)
 
 
 def test_ai_travel_route_is_mounted_in_formal_application():

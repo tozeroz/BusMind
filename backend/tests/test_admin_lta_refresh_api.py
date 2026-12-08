@@ -10,7 +10,8 @@ from app.api.v1.dependencies import (
     get_lta_collector_service,
 )
 from app.core.exception_handlers import register_intelligence_exception_handlers
-from app.dependencies.auth import get_current_admin_user
+from app.dependencies.auth import get_current_user
+from app.models.user import User
 
 
 class FakeCollector:
@@ -66,7 +67,7 @@ class _Result:
 
 def test_admin_bus_arrival_refresh_triggers_collector_and_sync():
     db = FakeDb()
-    client = _client(db)
+    client = _client(db, role="admin")
 
     response = client.post(
         "/admin/lta/bus-arrival/refresh",
@@ -84,7 +85,7 @@ def test_admin_bus_arrival_refresh_triggers_collector_and_sync():
 
 def test_admin_traffic_speed_bands_refresh_triggers_collector_and_sync():
     db = FakeDb()
-    client = _client(db)
+    client = _client(db, role="admin")
 
     response = client.post(
         "/admin/lta/traffic-speed-bands/refresh",
@@ -100,12 +101,38 @@ def test_admin_traffic_speed_bands_refresh_triggers_collector_and_sync():
     assert db.committed is True
 
 
-def _client(db: FakeDb) -> TestClient:
+def _client(db: FakeDb, role: str | None = None) -> TestClient:
     app = FastAPI()
     register_intelligence_exception_handlers(app)
     app.include_router(router)
     app.dependency_overrides[get_lta_collector_service] = lambda: FakeCollector()
     app.dependency_overrides[get_cache_sync_service] = lambda: FakeSyncService()
     app.dependency_overrides[get_db] = lambda: db
-    app.dependency_overrides[get_current_admin_user] = lambda: object()
+    if role is not None:
+        user = User(
+            user_id=1,
+            username=f"pytest_{role}",
+            password_hash="not-used-in-this-test",
+            role=role,
+            status="active",
+        )
+        app.dependency_overrides[get_current_user] = lambda: user
     return TestClient(app)
+
+
+def test_admin_refresh_requires_authentication():
+    client = _client(FakeDb())
+    response = client.post(
+        "/admin/lta/bus-arrival/refresh",
+        json={"bus_stop_code": "83139", "service_no": "15", "sync_to_db": True},
+    )
+    assert response.status_code == 401
+
+
+def test_admin_refresh_forbids_passenger():
+    client = _client(FakeDb(), role="passenger")
+    response = client.post(
+        "/admin/lta/bus-arrival/refresh",
+        json={"bus_stop_code": "83139", "service_no": "15", "sync_to_db": True},
+    )
+    assert response.status_code == 403

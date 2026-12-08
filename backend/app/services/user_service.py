@@ -135,7 +135,12 @@ def register_user(db: Session, request: UserRegisterRequest) -> UserDTO:
             EmailVerificationCode.purpose == "register",
             EmailVerificationCode.used_at.is_(None),
         )
-        .order_by(EmailVerificationCode.created_at.desc())
+        # Windows clock resolution can place two codes in the same microsecond;
+        # code_id is a stable tie-breaker so the newest code always wins.
+        .order_by(
+            EmailVerificationCode.created_at.desc(),
+            EmailVerificationCode.code_id.desc(),
+        )
         .first()
     )
     if not latest_code:

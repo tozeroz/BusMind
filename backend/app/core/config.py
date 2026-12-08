@@ -49,11 +49,20 @@ class Settings(BaseSettings):
     # Obtain it from QQ Mail → Settings → Account → POP3/SMTP service.
     QQ_MAIL_HOST: str = "smtp.qq.com"
     QQ_MAIL_PORT: int = 465
+    QQ_MAIL_USE_SSL: bool = True
+    QQ_MAIL_TIMEOUT_SECONDS: int = 10
     QQ_MAIL_USERNAME: str = ""
     QQ_MAIL_AUTH_CODE: str = ""
     QQ_MAIL_FROM_NAME: str = "BusMind"
     EMAIL_CODE_EXPIRE_MINUTES: int = 5
     EMAIL_CODE_RESEND_SECONDS: int = 60
+
+    # Explicit CORS allowlist. Add the deployed frontend origin through the
+    # CORS_ALLOW_ORIGINS environment variable; do not use a wildcard.
+    CORS_ALLOW_ORIGINS: list[str] = [
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+    ]
 
 
 settings = Settings()
