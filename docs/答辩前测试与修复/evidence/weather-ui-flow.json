@@ -91,8 +91,8 @@
           "stale": false,
           "message": null
         },
-        "trace_id": "req_weather_20261208223302_7664c187",
-        "timestamp": "2026-12-08T22:33:02.053110+08:00"
+        "trace_id": "req_weather_20261208223706_3b0ecc7c",
+        "timestamp": "2026-12-08T22:37:06.321841+08:00"
       }
     },
     {
@@ -164,8 +164,8 @@
           "stale": false,
           "message": null
         },
-        "trace_id": "req_weather_20261208223314_98005554",
-        "timestamp": "2026-12-08T22:33:14.084024+08:00"
+        "trace_id": "req_weather_20261208223719_54f7ae11",
+        "timestamp": "2026-12-08T22:37:19.939665+08:00"
       }
     }
   ],
@@ -219,26 +219,6 @@
       "text": "The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
     },
     {
-      "type": "log",
-      "text": "%c /./"
-    },
-    {
-      "type": "error",
-      "text": "Permissions policy violation: accelerometer is not allowed in this document."
-    },
-    {
-      "type": "warning",
-      "text": "The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
-    },
-    {
-      "type": "error",
-      "text": "Permissions policy violation: accelerometer is not allowed in this document."
-    },
-    {
-      "type": "warning",
-      "text": "The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
-    },
-    {
       "type": "error",
       "text": "Permissions policy violation: encrypted-media is not allowed in this document."
     },
@@ -263,36 +243,7 @@
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
     }
   ],
-  "failed": [
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://127.0.0.1:5173/tiles/singapore.pmtiles",
-      "failure": "net::ERR_ABORTED"
-    }
-  ],
+  "failed": [],
   "panel_text": "NEA 实时天气\n\nYishun\n数据更新 22:24\n刷新\n×\n27.9°C\n多云\nCloudy\n未来 2 小时 · 有效至 00:00\n今日气温\n25–34°C\nNEA 24 小时预报\n湿度\n60–95%\n今日相对湿度\n风\nNE 5–15 km/h\n今日风力\n降雨\n0.0 mm\n最近气象站 5 分钟\nPSI\n45 · 良好\n24 小时 PSI\nPM2.5\n15 µg/m³\n1 小时\nUV\n0 · 低\n最近发布\n24 小时预报\n北部区域\n夜间\n多云\n18:00–06:00\n上午\n局部多云\n06:00–12:00\n下午\n雷阵雨\n12:00–18:00\n数据来源：NEA / data.gov.sg。2 小时预报按区域，气温为最近气象站读数，PSI/PM2.5/UV 为最近一次官方发布；穿衣/出行建议由系统根据天气推导。",
   "passed": true
 }
