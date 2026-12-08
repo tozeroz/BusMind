@@ -1,0 +1,249 @@
+{
+  "steps": [
+    {
+      "name": "home_loaded",
+      "url": "http://127.0.0.1:5173/home"
+    },
+    {
+      "name": "weather_card_visible",
+      "text": "天气\n27.9°C 多云\n\n未来2小时多云 · 22:24 更新\n\n查看详情 →",
+      "tag": "BUTTON"
+    },
+    {
+      "name": "weather_panel_visible",
+      "text": "NEA 实时天气\n\nYishun\n数据更新 22:24\n刷新\n×\n27.9°C\n多云\nCloudy\n未来 2 小时 · 有效至 00:00\n今日气温\n25–34°C\nNEA 24 小时预报\n湿度\n60–95%\n今日相对湿度\n风\nNE 5–15 km/h\n今日风力\n降雨\n0.0 mm\n最近气象站 5 分钟\nPSI\n45 · 良好\n24 小时 PSI\nPM2.5\n15 µg/m³\n1 小时\nUV\n0 · 低\n最近发布\n24 小时预报\n北部区域\n夜间\n多云\n18:00–06:00\n上午\n局部多云\n06:00–12:00\n下午\n雷阵雨\n12:00–18:00\n数据来源：NEA / data.gov.sg。2 小时预报按区域，气温为最近气象站读数，PSI/PM2.5/UV 为最近一次官方发布；穿衣/出行建议由系统根据天气推导。",
+      "temperature": "27.9°C",
+      "periods": 3,
+      "metrics": 7
+    },
+    {
+      "name": "weather_panel_closed",
+      "card_visible": true
+    }
+  ],
+  "weather_api": [
+    {
+      "url": "http://127.0.0.1:5173/api/v1/weather/overview",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "available": true,
+          "location": {
+            "area": "Yishun",
+            "latitude": 1.418,
+            "longitude": 103.839
+          },
+          "current": {
+            "temperature_c": 27.9,
+            "forecast": "Cloudy",
+            "forecast_zh": "多云",
+            "observed_at": "2026-12-08T22:24:00+08:00",
+            "valid_until": "2026-12-09T00:00:00+08:00"
+          },
+          "today": {
+            "temperature_high_c": 34.0,
+            "temperature_low_c": 25.0,
+            "humidity_high": 95.0,
+            "humidity_low": 60.0,
+            "wind_direction": "NE",
+            "wind_speed_high_kmh": 15.0,
+            "wind_speed_low_kmh": 5.0
+          },
+          "rainfall_mm": 0.0,
+          "air_quality": {
+            "region": "north",
+            "psi_24h": 45.0,
+            "psi_level": "良好",
+            "pm25_1h": 15.0
+          },
+          "uv": {
+            "value": 0.0,
+            "level": "低"
+          },
+          "forecast_24h": [
+            {
+              "label": "夜间",
+              "forecast": "Cloudy",
+              "forecast_zh": "多云",
+              "start": "2026-12-08T18:00:00+08:00",
+              "end": "2026-12-09T06:00:00+08:00"
+            },
+            {
+              "label": "上午",
+              "forecast": "Partly Cloudy (Day)",
+              "forecast_zh": "局部多云",
+              "start": "2026-12-09T06:00:00+08:00",
+              "end": "2026-12-09T12:00:00+08:00"
+            },
+            {
+              "label": "下午",
+              "forecast": "Thundery Showers",
+              "forecast_zh": "雷阵雨",
+              "start": "2026-12-09T12:00:00+08:00",
+              "end": "2026-12-09T18:00:00+08:00"
+            }
+          ],
+          "source": "NEA/data.gov.sg",
+          "observed_at": "2026-12-08T22:24:00+08:00",
+          "cached": true,
+          "stale": false,
+          "message": null
+        },
+        "trace_id": "req_weather_20261208223706_3b0ecc7c",
+        "timestamp": "2026-12-08T22:37:06.321841+08:00"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/v1/weather/overview",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "message": "success",
+        "data": {
+          "available": true,
+          "location": {
+            "area": "Yishun",
+            "latitude": 1.418,
+            "longitude": 103.839
+          },
+          "current": {
+            "temperature_c": 27.9,
+            "forecast": "Cloudy",
+            "forecast_zh": "多云",
+            "observed_at": "2026-12-08T22:24:00+08:00",
+            "valid_until": "2026-12-09T00:00:00+08:00"
+          },
+          "today": {
+            "temperature_high_c": 34.0,
+            "temperature_low_c": 25.0,
+            "humidity_high": 95.0,
+            "humidity_low": 60.0,
+            "wind_direction": "NE",
+            "wind_speed_high_kmh": 15.0,
+            "wind_speed_low_kmh": 5.0
+          },
+          "rainfall_mm": 0.0,
+          "air_quality": {
+            "region": "north",
+            "psi_24h": 45.0,
+            "psi_level": "良好",
+            "pm25_1h": 15.0
+          },
+          "uv": {
+            "value": 0.0,
+            "level": "低"
+          },
+          "forecast_24h": [
+            {
+              "label": "夜间",
+              "forecast": "Cloudy",
+              "forecast_zh": "多云",
+              "start": "2026-12-08T18:00:00+08:00",
+              "end": "2026-12-09T06:00:00+08:00"
+            },
+            {
+              "label": "上午",
+              "forecast": "Partly Cloudy (Day)",
+              "forecast_zh": "局部多云",
+              "start": "2026-12-09T06:00:00+08:00",
+              "end": "2026-12-09T12:00:00+08:00"
+            },
+            {
+              "label": "下午",
+              "forecast": "Thundery Showers",
+              "forecast_zh": "雷阵雨",
+              "start": "2026-12-09T12:00:00+08:00",
+              "end": "2026-12-09T18:00:00+08:00"
+            }
+          ],
+          "source": "NEA/data.gov.sg",
+          "observed_at": "2026-12-08T22:24:00+08:00",
+          "cached": true,
+          "stale": false,
+          "message": null
+        },
+        "trace_id": "req_weather_20261208223719_54f7ae11",
+        "timestamp": "2026-12-08T22:37:19.939665+08:00"
+      }
+    }
+  ],
+  "console": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting..."
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"https://music.163.com\" from accessing a cross-origin frame."
+    },
+    {
+      "type": "error",
+      "text": "SecurityError: Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"https://music.163.com\" from accessing a cross-origin frame.\n    at onload (https://s3.music.126.net/web/s/core_bed3a891fcb580c670f4f4c1580f79b0.js?bed3a891fcb580c670f4f4c1580f79b0:95:3576)\n    at bU"
+    },
+    {
+      "type": "log",
+      "text": "0 0"
+    },
+    {
+      "type": "log",
+      "text": "%c /./"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The deviceorientation events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: accelerometer is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "The devicemotion events are blocked by permissions policy. See https://github.com/w3c/webappsec-permissions-policy/blob/master/features.md#sensor-features"
+    },
+    {
+      "type": "error",
+      "text": "Permissions policy violation: encrypted-media is not allowed in this document."
+    },
+    {
+      "type": "warning",
+      "text": "Encrypted Media access has been blocked because of a Feature Policy applied to the current document. See https://crbug.com/414348233 for more details."
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: useProgram: program not valid"
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: getUniformLocation: program not linked"
+    },
+    {
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: drawArrays: no valid shader program in use"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "failed": [],
+  "panel_text": "NEA 实时天气\n\nYishun\n数据更新 22:24\n刷新\n×\n27.9°C\n多云\nCloudy\n未来 2 小时 · 有效至 00:00\n今日气温\n25–34°C\nNEA 24 小时预报\n湿度\n60–95%\n今日相对湿度\n风\nNE 5–15 km/h\n今日风力\n降雨\n0.0 mm\n最近气象站 5 分钟\nPSI\n45 · 良好\n24 小时 PSI\nPM2.5\n15 µg/m³\n1 小时\nUV\n0 · 低\n最近发布\n24 小时预报\n北部区域\n夜间\n多云\n18:00–06:00\n上午\n局部多云\n06:00–12:00\n下午\n雷阵雨\n12:00–18:00\n数据来源：NEA / data.gov.sg。2 小时预报按区域，气温为最近气象站读数，PSI/PM2.5/UV 为最近一次官方发布；穿衣/出行建议由系统根据天气推导。",
+  "passed": true
+}

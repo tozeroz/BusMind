@@ -124,15 +124,20 @@
             </form>
 
             <div class="home-waterfall-cards">
-              <article
+              <component
+                :is="item.clickable ? 'button' : 'article'"
                 v-for="item in localTips"
                 :key="item.label"
-                :class="['life-card', item.tone]"
+                :type="item.clickable ? 'button' : undefined"
+                :class="['life-card', item.tone, { 'life-card-action': item.clickable }]"
+                :aria-label="item.clickable ? '查看新加坡实时天气' : undefined"
+                @click="item.clickable && openWeatherPanel()"
               >
                 <span>{{ item.label }}</span>
                 <strong>{{ item.value }}</strong>
                 <p>{{ item.tip }}</p>
-              </article>
+                <small v-if="item.clickable" class="life-card-link">查看详情 →</small>
+              </component>
             </div>
           </template>
 
@@ -263,6 +268,15 @@
       @drag-start="startFloatDrag"
       @toggle="toggleAiChat"
     />
+
+    <WeatherDetailPanel
+      :open="isWeatherOpen"
+      :loading="weatherLoading"
+      :error="weatherError"
+      :overview="weatherOverview"
+      @close="isWeatherOpen = false"
+      @refresh="refreshWeather"
+    />
   </section>
 </template>
 
@@ -273,6 +287,7 @@ import RouteResultsPopup from '@/modules/home/components/RouteResultsPopup.vue'
 import SelectedRouteDetailCard from '@/modules/home/components/SelectedRouteDetailCard.vue'
 import SelectedLineDetailCard from '@/modules/home/components/LineSelectionDetailCard.vue'
 import SelectedStationDetailCard from '@/modules/home/components/SelectedStationDetailCard.vue'
+import WeatherDetailPanel from '@/modules/home/components/WeatherDetailPanel.vue'
 import AiAssistantPanel from '@/modules/ai-assistant/components/AiAssistantPanel.vue'
 import AiAssistantTrigger from '@/modules/ai-assistant/components/AiAssistantTrigger.vue'
 import { useAiTravelConversation } from '@/modules/ai-assistant/composables/useAiTravelConversation'
@@ -283,7 +298,9 @@ import { getProgressiveRouteRecommendations, RECOMMENDATION_PREFERENCES } from '
 import { getPassengerFlowTrend } from '@/api/history'
 import { getLineDetail, getStationDetail } from '@/api/transit'
 import { getApiHealth } from '@/api/health'
+import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
+import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 import { triggerArrivalRefresh } from '@/api/user'
 import { addLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
@@ -330,7 +347,9 @@ const selectedInfo = reactive({
   routesList: [],
   stationCode: '',
   busStopCode: '',
-  stationStatus: ''
+  stationStatus: '',
+  latitude: null,
+  longitude: null
 })
 const floatPosition = reactive({ x: window.innerWidth - 112, y: window.innerHeight - 120 })
 const dragState = reactive({
@@ -342,12 +361,46 @@ const dragState = reactive({
   startY: 0
 })
 
-const localTips = [
-  { label: '天气', value: '29°C 多云', tip: '体感偏热，候车注意补水。', tone: 'weather' },
-  { label: '穿衣', value: '轻薄短袖', tip: '车厢空调较足，可带薄外套。', tone: 'wear' },
-  { label: '出行', value: '建议提前 8 分钟', tip: '乌节方向当前等待较短。', tone: 'travel' },
-  { label: '客流', value: '适中', tip: '避开 18:00 后中心区高峰。', tone: 'flow' }
-]
+const DEFAULT_WEATHER_LOCATION = Object.freeze({ latitude: 1.418, longitude: 103.839 })
+const weatherOverview = ref(null)
+const weatherLoading = ref(false)
+const weatherError = ref('')
+const isWeatherOpen = ref(false)
+let weatherRefreshTimer = null
+let weatherRequestSequence = 0
+
+const weatherSummary = computed(() => buildWeatherSummary(weatherOverview.value, {
+  loading: weatherLoading.value,
+  error: weatherError.value
+}))
+const weatherAdvice = computed(() => buildWeatherAdvice(weatherOverview.value))
+const localTips = computed(() => [
+  {
+    label: '天气',
+    value: weatherSummary.value.value,
+    tip: weatherSummary.value.tip,
+    tone: 'weather',
+    clickable: true
+  },
+  {
+    label: '穿衣',
+    value: weatherAdvice.value.wear.value,
+    tip: weatherAdvice.value.wear.tip,
+    tone: 'wear'
+  },
+  {
+    label: '出行',
+    value: weatherAdvice.value.travel.value,
+    tip: weatherAdvice.value.travel.tip,
+    tone: 'travel'
+  },
+  {
+    label: '客流',
+    value: selectedInfo.crowd || '地图查看',
+    tip: '客流数据来自后端/地图，点击站点查看实时详情。',
+    tone: 'flow'
+  }
+])
 
 const routeOptions = ref([])
 const selectedRecommendedRoute = ref(null)
@@ -379,13 +432,57 @@ const panelSubtitle = computed(() => {
   return '点击展开搜索'
 })
 
-const weatherTone = computed(() => {
-  const weather = localTips.find((item) => item.label === '天气')?.value || ''
-  if (weather.includes('雨')) return 'rainy'
-  if (weather.includes('晴')) return 'sunny'
-  if (weather.includes('云')) return 'cloudy'
-  return 'mild'
+const weatherTone = computed(() => weatherSummary.value.tone)
+
+const finiteCoordinate = (value) => {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+const weatherRequestLocation = () => ({
+  latitude: selectedInfo.latitude ?? DEFAULT_WEATHER_LOCATION.latitude,
+  longitude: selectedInfo.longitude ?? DEFAULT_WEATHER_LOCATION.longitude
 })
+
+const loadWeather = async () => {
+  if (weatherLoading.value) return
+  const requestSequence = ++weatherRequestSequence
+  weatherLoading.value = true
+  if (!weatherOverview.value) weatherError.value = ''
+  try {
+    const response = await getWeatherOverview(weatherRequestLocation())
+    const data = unwrapData(response, null)
+    if (requestSequence !== weatherRequestSequence) return
+    if (!data) {
+      weatherError.value = '天气数据暂不可用'
+      return
+    }
+    weatherOverview.value = data
+    weatherError.value = data.available === false
+      ? (data.message || '天气数据暂不可用')
+      : ''
+  } catch (error) {
+    if (requestSequence !== weatherRequestSequence) return
+    weatherError.value = getApiErrorMessage(error, '天气数据暂不可用')
+    if (weatherOverview.value) {
+      weatherOverview.value = {
+        ...weatherOverview.value,
+        stale: true,
+        message: '天气服务暂不可用，显示上次数据'
+      }
+    }
+  } finally {
+    if (requestSequence === weatherRequestSequence) weatherLoading.value = false
+  }
+}
+
+const openWeatherPanel = () => {
+  isWeatherOpen.value = true
+  // Follow the latest selected station; the backend caches each area query.
+  loadWeather()
+}
+
+const refreshWeather = () => loadWeather()
 
 const chartCaption = computed(() => {
   if (selectedInfo.flowSource === 'backend') {
@@ -861,6 +958,8 @@ const resetPanel = () => {
   selectedInfo.stationCode = ''
   selectedInfo.busStopCode = ''
   selectedInfo.stationStatus = ''
+  selectedInfo.latitude = null
+  selectedInfo.longitude = null
   isStationDetailOpen.value = false
   isRoutesExpanded.value = false
   busMapRef.value?.hideRoutes()
@@ -896,6 +995,8 @@ const selectStation = (stop) => {
   selectedInfo.stationCode = stop.station_code || stop.bus_stop_code || ''
   selectedInfo.busStopCode = stop.bus_stop_code || stop.station_code || ''
   selectedInfo.stationStatus = stop.status || 'active'
+  selectedInfo.latitude = finiteCoordinate(stop.lat ?? stop.latitude)
+  selectedInfo.longitude = finiteCoordinate(stop.lng ?? stop.longitude)
   loadSelectedStationDetail(stop)
   loadSelectedStationRoutes()
   loadStationFlowChart(stop)
@@ -1129,6 +1230,10 @@ const closeStationDetail = () => {
 onMounted(() => {
   checkBackendHealth()
   backendHealthTimer = window.setInterval(checkBackendHealth, backendHealthIntervalMs)
+  loadWeather()
+  weatherRefreshTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') loadWeather()
+  }, 10 * 60 * 1000)
 })
 
 onBeforeUnmount(() => {
@@ -1137,5 +1242,6 @@ onBeforeUnmount(() => {
     if (timer) window.clearTimeout(timer)
   })
   if (backendHealthTimer) window.clearInterval(backendHealthTimer)
+  if (weatherRefreshTimer) window.clearInterval(weatherRefreshTimer)
 })
 </script>

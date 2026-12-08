@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:api-contract": "node tests/api-contract.mjs",
     "test:api-live": "node tests/live-api-smoke.mjs",
-    "test:ai-assistant": "node tests/ai-assistant.mjs"
+    "test:ai-assistant": "node tests/ai-assistant.mjs",
+    "test:weather-display": "node tests/weather-display.mjs"
   },
   "dependencies": {
     "@protomaps/basemaps": "^5.4.1",

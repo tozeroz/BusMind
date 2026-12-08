@@ -1187,6 +1187,32 @@ label {
   line-height: 1.5;
 }
 
+.life-card-action {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.life-card-action:hover {
+  border-color: rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.life-card-action:focus-visible {
+  outline: 2px solid rgba(255, 209, 156, 0.9);
+  outline-offset: 2px;
+}
+
+.life-card-link {
+  color: rgba(255, 224, 186, 0.9);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .life-card.weather {
   background: rgba(70, 132, 180, 0.2);
 }

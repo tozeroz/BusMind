@@ -1,0 +1,63 @@
+{
+  "available": true,
+  "location": {
+    "area": "Yishun",
+    "latitude": 1.418,
+    "longitude": 103.839
+  },
+  "current": {
+    "temperature_c": 27.9,
+    "forecast": "Cloudy",
+    "forecast_zh": "多云",
+    "observed_at": "2026-12-08T22:24:00+08:00",
+    "valid_until": "2026-12-09T00:00:00+08:00"
+  },
+  "today": {
+    "temperature_high_c": 34.0,
+    "temperature_low_c": 25.0,
+    "humidity_high": 95.0,
+    "humidity_low": 60.0,
+    "wind_direction": "NE",
+    "wind_speed_high_kmh": 15.0,
+    "wind_speed_low_kmh": 5.0
+  },
+  "rainfall_mm": 0.0,
+  "air_quality": {
+    "region": "north",
+    "psi_24h": 45.0,
+    "psi_level": "良好",
+    "pm25_1h": 15.0
+  },
+  "uv": {
+    "value": 0.0,
+    "level": "低"
+  },
+  "forecast_24h": [
+    {
+      "label": "夜间",
+      "forecast": "Cloudy",
+      "forecast_zh": "多云",
+      "start": "2026-12-08T18:00:00+08:00",
+      "end": "2026-12-09T06:00:00+08:00"
+    },
+    {
+      "label": "上午",
+      "forecast": "Partly Cloudy (Day)",
+      "forecast_zh": "局部多云",
+      "start": "2026-12-09T06:00:00+08:00",
+      "end": "2026-12-09T12:00:00+08:00"
+    },
+    {
+      "label": "下午",
+      "forecast": "Thundery Showers",
+      "forecast_zh": "雷阵雨",
+      "start": "2026-12-09T12:00:00+08:00",
+      "end": "2026-12-09T18:00:00+08:00"
+    }
+  ],
+  "source": "NEA/data.gov.sg",
+  "observed_at": "2026-12-08T22:24:00+08:00",
+  "cached": false,
+  "stale": false,
+  "message": null
+}

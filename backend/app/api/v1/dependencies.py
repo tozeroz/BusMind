@@ -6,6 +6,7 @@ from fastapi import Depends
 from fastapi.params import Depends as DependsMarker
 from sqlalchemy.orm import Session
 
+from app.core.config import settings as app_settings
 from app.core.intelligence_settings import settings
 from app.db.session import SessionLocal
 from app.services.ai_service import AiTravelService
@@ -25,6 +26,7 @@ from app.services.simulation_service import (
     SimulationService,
     simulation_state_store,
 )
+from app.services.weather_service import WeatherService
 
 
 def get_db() -> Generator[Session, None, None]:
@@ -80,6 +82,21 @@ def get_ai_service(
     if isinstance(recommendation_service, DependsMarker):
         recommendation_service = get_recommendation_service()
     return AiTravelService(recommendation_service)
+
+
+_weather_service: WeatherService | None = None
+
+
+def get_weather_service() -> WeatherService:
+    """Return a process-wide weather service so its TTL cache is shared."""
+    global _weather_service
+    if _weather_service is None:
+        _weather_service = WeatherService(
+            api_key=app_settings.DATA_GOV_SG_API_KEY or None,
+            cache_ttl_seconds=app_settings.WEATHER_CACHE_TTL_SECONDS,
+            timeout_seconds=app_settings.WEATHER_TIMEOUT_SECONDS,
+        )
+    return _weather_service
 
 
 def get_lta_client() -> LtaDataMallClient | None:
