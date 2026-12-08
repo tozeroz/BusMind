@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import logging
 import sys
 from pathlib import Path
@@ -26,6 +27,13 @@ from app.services.ai_service.orchestration import (
     RuleBasedTravelOrchestrator,
     conversation_store,
 )
+from app.services.ai_service.station_resolution import (
+    StationNameClarification,
+    build_ambiguous_answer,
+    build_not_found_answer,
+    extract_station_name_plan,
+    resolve_station_name,
+)
 from llm.prompts.travel_assistant import SYSTEM_PROMPT, build_user_prompt
 from llm.providers.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 
@@ -51,6 +59,29 @@ class AiTravelService:
             snapshot.conversation_id if snapshot is not None else self.store.create_id()
         )
         resolution = self.orchestrator.resolve(request, snapshot)
+        if request.mode is None and (
+            request.start_station_id is None or request.end_station_id is None
+        ):
+            before_ids = (request.start_station_id, request.end_station_id)
+            request, named_pair, name_clarification = await self._resolve_named_stations(
+                request
+            )
+            if name_clarification is not None:
+                return self._clarification_result(
+                    request.model_copy(update={"mode": AiMode.SUGGEST}),
+                    [name_clarification.missing_field],
+                    name_clarification.answer,
+                    conversation_id=conversation_id,
+                    resolved_slots={},
+                )
+            if (request.start_station_id, request.end_station_id) != before_ids:
+                # Re-run intent resolution now that names have ids; this also
+                # upgrades "从 A 到 B" from QA to SUGGEST/recommend.
+                resolution = self.orchestrator.resolve(
+                    request,
+                    snapshot,
+                    has_named_station_pair=named_pair,
+                )
         effective_request = request.model_copy(
             update={
                 "mode": resolution.mode,
@@ -309,6 +340,68 @@ class AiTravelService:
             conversation_id=conversation_id,
             resolved_slots=resolved_slots,
         )
+
+    async def _resolve_named_stations(
+        self,
+        request: AiTravelRequest,
+    ) -> tuple[AiTravelRequest, bool, StationNameClarification | None]:
+        """Resolve free-text station names into ids before intent parsing.
+
+        Returns ``(request, has_pair, clarification)``.  A clarification means
+        the name was unknown or matched several stations; the caller returns it
+        without calling the recommendation service or the model.
+        """
+
+        plan = extract_station_name_plan(request.question)
+        if plan.start_name is None and plan.end_name is None:
+            return request, False, None
+
+        gateway = getattr(self.recommendation_service, "gateway", None)
+        search_stations = getattr(gateway, "search_stations", None)
+        if search_stations is None:
+            return request, False, None
+
+        updates: dict[str, int] = {}
+        for side, name, id_field in (
+            ("start", plan.start_name, "start_station_id"),
+            ("end", plan.end_name, "end_station_id"),
+        ):
+            if name is None or getattr(request, id_field) is not None:
+                continue
+
+            try:
+                candidates = search_stations(name, 8)
+                if inspect.isawaitable(candidates):
+                    candidates = await candidates
+            except Exception as exc:  # pragma: no cover - depends on live database
+                logger.warning("station name search failed for %r: %s", name, exc)
+                return request, False, None
+
+            match = resolve_station_name(name, candidates or [])
+            if match.kind == "resolved" and match.station is not None:
+                updates[id_field] = match.station.station_id
+                continue
+
+            missing_field = f"{side}_station_name"
+            if match.kind == "ambiguous":
+                return request, False, StationNameClarification(
+                    missing_field,
+                    build_ambiguous_answer(name, match.candidates),
+                )
+            return request, False, StationNameClarification(
+                missing_field,
+                build_not_found_answer(name),
+            )
+
+        if not updates:
+            return request, False, None
+
+        updated = request.model_copy(update=updates)
+        has_pair = (
+            updated.start_station_id is not None
+            and updated.end_station_id is not None
+        )
+        return updated, has_pair, None
 
     def _clarification_result(
         self,

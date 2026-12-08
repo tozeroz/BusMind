@@ -56,6 +56,22 @@ class MySQLTransitGateway:
             latitude=float(station.latitude),
         )
 
+    async def search_stations(self, keyword: str, limit: int = 8) -> list[StationData]:
+        stations = await self._run_with_lock(
+            self.repository.search_stations,
+            keyword,
+            limit,
+        )
+        return [
+            StationData(
+                station_id=int(station.station_id),
+                station_name=str(station.station_name),
+                longitude=float(station.longitude),
+                latitude=float(station.latitude),
+            )
+            for station in stations
+        ]
+
     async def get_vehicle(self, vehicle_id: int) -> VehicleData:
         vehicle = await self._run_with_lock(self.repository.get_vehicle, vehicle_id)
         if vehicle is None:
