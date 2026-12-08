@@ -54,6 +54,8 @@ async def main() -> None:
         "used_tools": first.used_tools,
         "route_count": len(first.related_routes),
         "route_ids": [r.route_id for r in first.related_routes],
+        "recommended_route_id": first.recommended_route_id,
+        "recommended_first_line": first.related_routes[0].segments[0].line_name,
         "answer": first.answer,
         "reminders": first.reminders,
         "recommender_calls": recommender.calls,
@@ -73,6 +75,8 @@ async def main() -> None:
         "used_tools": no_key.used_tools,
         "route_count": len(no_key.related_routes),
         "route_ids": [r.route_id for r in no_key.related_routes],
+        "recommended_route_id": no_key.recommended_route_id,
+        "recommended_first_line": no_key.related_routes[0].segments[0].line_name,
         "answer": no_key.answer,
         "reminders": no_key.reminders,
         "top_route_id": routes[0].route_id,
@@ -100,9 +104,35 @@ async def main() -> None:
                  "route_count": len(explained.related_routes),
                  "answer": explained.answer, "reminders": explained.reminders})
 
-    print(json.dumps(rows, ensure_ascii=False, indent=2))
+    failures: list[str] = []
+    for row in rows:
+        if not row["name"].startswith("suggest"):
+            continue
+        if row["route_count"] != 6:
+            failures.append(
+                f"{row['name']}: related_routes={row['route_count']}，应返回全部 6 条"
+            )
+        if row["recommended_route_id"] != row["top_route_id"]:
+            failures.append(
+                f"{row['name']}: recommended_route_id 不是按偏好排序的第一条"
+            )
+        if row["recommended_route_id"] not in row["route_ids"]:
+            failures.append(f"{row['name']}: 推荐路线不在 related_routes 中")
+        if row["recommended_first_line"] not in row["answer"]:
+            failures.append(f"{row['name']}: 本地答案未使用推荐路线")
+        if any(
+            marker in item
+            for item in row["reminders"]
+            for marker in ("DeepSeek", "模拟", "超时", "401", "HTTP")
+        ):
+            failures.append(f"{row['name']}: fallback 提醒泄漏 provider 细节")
+
+    print(json.dumps({"passed": not failures, "failures": failures},
+                     ensure_ascii=False, indent=2))
     (HERE / "evidence/ai-fallback.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    if failures:
+        raise SystemExit(1)
 
 
 asyncio.run(main())

@@ -1,21 +1,14 @@
 import { ref } from 'vue'
 import { askAiTravel } from '@/api/ai'
-import { RECOMMENDATION_PREFERENCES } from '@/api/recommendation'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
+import { preferenceForTurn } from '../preferenceFromText'
+import { pickRecommendedRoute } from '../routeSelection'
 
 const welcomeMessage = () => ({
   id: Date.now(),
   role: 'assistant',
   content: '\u4f60\u597d\uff0c\u6211\u4f1a\u7ed3\u5408\u5f53\u524d\u884c\u7a0b\u3001\u8def\u7ebf\u65f6\u95f4\u548c\u5ba2\u8f7d\u60c5\u51b5\u7ed9\u51fa\u5efa\u8bae\u3002'
 })
-
-const preferenceFromText = (text) => {
-  if (/\u5c11\u8d70|\u6b65\u884c/.test(text)) return RECOMMENDATION_PREFERENCES.LESS_WALKING
-  if (/\u5c11\u6362|\u6362\u4e58/.test(text)) return RECOMMENDATION_PREFERENCES.LESS_TRANSFER
-  if (/\u6700\u5feb|\u5feb\u4e00\u70b9/.test(text)) return RECOMMENDATION_PREFERENCES.FASTEST
-  if (/\u8212\u9002|\u4e0d\u6324|\u5ba2\u6d41\u4f4e/.test(text)) return RECOMMENDATION_PREFERENCES.COMFORT
-  return RECOMMENDATION_PREFERENCES.BALANCED
-}
 
 const isPositiveStationId = (value) => Number.isInteger(Number(value)) && Number(value) > 0
 
@@ -45,13 +38,14 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
 
     try {
       const journey = getJourneyContext?.() || {}
+      const inferredPreference = preferenceForTurn(text, Boolean(conversationId.value))
       const payload = {
         question: text,
         ...(conversationId.value ? { conversation_id: conversationId.value } : {}),
         ...(isPositiveStationId(journey.startStationId) ? { start_station_id: Number(journey.startStationId) } : {}),
         ...(isPositiveStationId(journey.endStationId) ? { end_station_id: Number(journey.endStationId) } : {}),
         ...(options.routeId ? { route_id: options.routeId } : {}),
-        preference: preferenceFromText(text)
+        ...(inferredPreference ? { preference: inferredPreference } : {})
       }
       if (Array.isArray(journey.rawRoutes) && journey.rawRoutes.length) {
         payload.context = {
@@ -73,7 +67,7 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
       const degradedText = fallback.value ? '\n\n\u5f53\u524d AI \u670d\u52a1\u5df2\u964d\u7ea7\uff0c\u4ee5\u540e\u7aef\u672c\u5730\u6a21\u677f\u56de\u7b54\u3002' : ''
       updateReply(replyId, `${data.answer || '\u540e\u7aef\u672a\u8fd4\u56de\u56de\u7b54\u3002'}${reminderText}${degradedText}`)
 
-      const relatedRoute = Array.isArray(data.related_routes) ? data.related_routes[0] : null
+      const relatedRoute = pickRecommendedRoute(data)
       if (relatedRoute) currentRoute.value = normalizeRoute(relatedRoute)
       return data
     } catch (error) {
@@ -91,7 +85,12 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     ? send('\u4e3a\u4ec0\u4e48\u63a8\u8350\u8fd9\u6761\u8def\u7ebf\uff1f', { routeId: currentRoute.value.routeId || currentRoute.value.route_id })
     : null
 
-  const requestNextRoute = () => send('\u6362\u4e00\u6761')
+  const requestNextRoute = () => send(
+    '\u6362\u4e00\u6761',
+    currentRoute.value
+      ? { routeId: currentRoute.value.routeId || currentRoute.value.route_id }
+      : {}
+  )
 
   function newConversation() {
     messages.value = [welcomeMessage()]

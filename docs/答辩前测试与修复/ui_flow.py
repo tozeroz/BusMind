@@ -116,7 +116,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(1000)
     try:
         page.wait_for_function(
-            "() => !document.querySelector('.ai-composer button.primary-button')?.disabled",
+            "() => !document.querySelector('.ai-composer button.primary-button')"
+            "?.textContent.includes('\u53d1\u9001\u4e2d')",
             timeout=120000)
     except Exception:
         pass

@@ -71,6 +71,7 @@ class AiTravelResult(StrictModel):
     missing_fields: list[str] = Field(default_factory=list)
     used_tools: list[str]
     related_routes: list[RouteRecommendation]
+    recommended_route_id: str | None = None
     reminders: list[str]
     fallback: bool
     conversation_id: str

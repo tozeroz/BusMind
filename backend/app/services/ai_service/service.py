@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from app.core.intelligence_exceptions import BusinessError
 from app.core.intelligence_settings import settings
 from app.schemas.ai_travel import (
     AiMode,
@@ -61,10 +62,24 @@ class AiTravelService:
         )
         resolved_slots = _resolved_slots(resolution)
         routes = _extract_routes_from_context(request.context)
+        context_routes = list(routes)
         used_tools: list[str] = []
         evidence_source = "request_context" if routes else "none"
+        alternative_pool: list[RouteRecommendation] | None = None
 
         if (
+            snapshot is not None
+            and snapshot.routes
+            and (
+                resolution.action == "alternative"
+                or resolution.mode == AiMode.EXPLAIN
+            )
+        ):
+            # Multi-turn explain/alternative should use the AI-scored snapshot,
+            # not the page's older search context, so metrics match the card.
+            routes = list(snapshot.routes)
+            evidence_source = "conversation_snapshot"
+        elif (
             not routes
             and snapshot is not None
             and snapshot.routes
@@ -82,12 +97,34 @@ class AiTravelService:
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
-            selected = _select_alternative_route(routes, snapshot, resolution.route_index)
+            alternative_pool = list(routes)
+            selected = _select_alternative_route(
+                routes,
+                snapshot,
+                resolution.route_index,
+                current_route_id=resolution.route_id,
+            )
+            if selected is None:
+                return self._no_alternative_result(
+                    effective_request,
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                    snapshot=snapshot,
+                )
             routes = [selected]
             used_tools = ["conversation_snapshot"]
             evidence_source = "conversation_snapshot"
 
-        elif resolution.mode == AiMode.SUGGEST and not routes:
+        elif resolution.mode == AiMode.SUGGEST and (
+            not routes
+            or (
+                resolution.action == "recommend"
+                and effective_request.start_station_id is not None
+                and effective_request.end_station_id is not None
+            )
+        ):
+            # A fresh route request must be re-scored with the requested
+            # preference; page-provided context is in the previous sort order.
             missing_fields = _missing_station_fields(effective_request)
             if missing_fields:
                 return self._clarification_result(
@@ -97,21 +134,45 @@ class AiTravelService:
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
-            recommendation = await self.recommendation_service.recommend(
-                RecommendRoutesRequest(
-                    start_station_id=effective_request.start_station_id,
-                    end_station_id=effective_request.end_station_id,
-                    preference=effective_request.preference,
+            try:
+                recommendation = await self.recommendation_service.recommend(
+                    RecommendRoutesRequest(
+                        start_station_id=effective_request.start_station_id,
+                        end_station_id=effective_request.end_station_id,
+                        preference=effective_request.preference,
+                    )
                 )
-            )
-            routes = recommendation.items
-            used_tools = [
-                "eta",
-                "passenger_load_prediction",
-                "travel_experience_evaluate",
-                "recommend_routes",
-            ]
-            evidence_source = "recommendation_service"
+            except BusinessError as exc:
+                logger.warning("Recommendation failed; falling back to context: %s", exc)
+                fallback_routes = context_routes or (
+                    list(snapshot.routes) if snapshot is not None else []
+                )
+                if not fallback_routes:
+                    return self._clarification_result(
+                        effective_request,
+                        ["start_station_id", "end_station_id"],
+                        "暂时没有找到可用路线，请更换起终点或稍后重试。",
+                        conversation_id=conversation_id,
+                        resolved_slots=resolved_slots,
+                    )
+                routes = list(fallback_routes)
+                used_tools = [
+                    "provided_route_context"
+                    if context_routes
+                    else "conversation_snapshot"
+                ]
+                evidence_source = (
+                    "request_context" if context_routes else "conversation_snapshot"
+                )
+            else:
+                routes = recommendation.items
+                used_tools = [
+                    "eta",
+                    "passenger_load_prediction",
+                    "travel_experience_evaluate",
+                    "recommend_routes",
+                ]
+                evidence_source = "recommendation_service"
         elif routes:
             used_tools = [
                 "conversation_snapshot"
@@ -141,7 +202,7 @@ class AiTravelService:
                     effective_request,
                     ["route_id"],
                     "当前推荐结果中没有找到指定路线，请重新选择一条候选路线后再询问。",
-                    related_routes=routes[:5],
+                    related_routes=_limit_evidence_routes(routes, None),
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
@@ -160,21 +221,33 @@ class AiTravelService:
                 resolved_slots=resolved_slots,
             )
 
+        recommended_route_id = routes[0].route_id if routes else None
+        routes = _limit_evidence_routes(routes, recommended_route_id)
         evidence_context = _build_evidence_context(
             effective_request,
             routes,
             source=evidence_source,
+            recommended_route_id=recommended_route_id,
         )
         reminders = self._build_reminders(routes)
 
-        selected_route_id = routes[0].route_id if routes else None
+        selected_route_id = recommended_route_id
         snapshot_routes = (
-            list(snapshot.routes)
+            alternative_pool
+            if alternative_pool is not None
+            else list(snapshot.routes)
             if snapshot is not None
             and snapshot.routes
             and evidence_source == "conversation_snapshot"
             else list(routes)
         )
+        alternative_history = (
+            []
+            if evidence_source == "recommendation_service"
+            else list(snapshot.alternative_history) if snapshot is not None else []
+        )
+        if resolution.action == "alternative" and recommended_route_id:
+            alternative_history.append(recommended_route_id)
         self.store.save(
             ConversationSnapshot(
                 conversation_id=conversation_id,
@@ -183,6 +256,7 @@ class AiTravelService:
                 end_station_id=effective_request.end_station_id,
                 preference=effective_request.preference,
                 selected_route_id=selected_route_id,
+                alternative_history=alternative_history,
             )
         )
 
@@ -206,24 +280,30 @@ class AiTravelService:
                     mode=resolution.mode,
                     status=AiTravelStatus.COMPLETED,
                     used_tools=[*used_tools, "deepseek"],
-                    related_routes=routes[:5],
+                    related_routes=routes,
+                    recommended_route_id=recommended_route_id,
                     reminders=reminders,
                     fallback=False,
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
             except DeepSeekError as exc:
-                # Do not expose credentials or raw request data.  The exception
-                # contains only a bounded provider error message.
+                # Provider details stay in server logs; the user-facing reminder
+                # must not leak credentials, URLs or HTTP error bodies.
                 logger.warning("DeepSeek call failed; using local fallback: %s", exc)
-                reminders.append(f"AI 服务调用失败，已使用本地结果：{exc}")
+                reminders.append("AI 服务暂不可用，已使用本地结果")
 
         return AiTravelResult(
-            answer=self._fallback_answer(effective_request, routes),
+            answer=self._fallback_answer(
+                effective_request,
+                routes,
+                recommended_route_id=recommended_route_id,
+            ),
             mode=resolution.mode,
             status=AiTravelStatus.DEGRADED,
             used_tools=used_tools,
-            related_routes=routes[:5],
+            related_routes=routes,
+            recommended_route_id=recommended_route_id,
             reminders=reminders,
             fallback=True,
             conversation_id=conversation_id,
@@ -257,6 +337,9 @@ class AiTravelService:
                     if current and current.selected_route_id
                     else (routes[0].route_id if routes else None)
                 ),
+                alternative_history=(
+                    list(current.alternative_history) if current is not None else []
+                ),
             )
         )
         return AiTravelResult(
@@ -266,6 +349,61 @@ class AiTravelService:
             missing_fields=missing_fields,
             used_tools=[],
             related_routes=routes,
+            reminders=[],
+            fallback=False,
+            conversation_id=conversation_id,
+            resolved_slots=resolved_slots,
+        )
+
+    def _no_alternative_result(
+        self,
+        request: AiTravelRequest,
+        *,
+        conversation_id: str,
+        resolved_slots: dict[str, Any],
+        snapshot: ConversationSnapshot | None,
+    ) -> AiTravelResult:
+        current_id = snapshot.selected_route_id if snapshot else None
+        current_route = next(
+            (
+                route
+                for route in (snapshot.routes if snapshot else [])
+                if route.route_id == current_id
+            ),
+            None,
+        )
+        current_text = (
+            "当前推荐仍是 "
+            + " → ".join(segment.line_name for segment in current_route.segments)
+            + "。"
+            if current_route is not None
+            else ""
+        )
+        self.store.save(
+            ConversationSnapshot(
+                conversation_id=conversation_id,
+                routes=list(snapshot.routes) if snapshot else [],
+                start_station_id=request.start_station_id,
+                end_station_id=request.end_station_id,
+                preference=request.preference,
+                selected_route_id=current_id,
+                alternative_history=(
+                    list(snapshot.alternative_history) if snapshot else []
+                ),
+            )
+        )
+        return AiTravelResult(
+            answer=(
+                "没有更合适的备选路线。"
+                + current_text
+                + "其余候选要么已经看过，要么等车时间或体验分不理想，"
+                "继续等待当前方案会更稳妥。"
+            ),
+            mode=request.mode,
+            status=AiTravelStatus.COMPLETED,
+            used_tools=["conversation_snapshot"],
+            related_routes=[],
+            recommended_route_id=None,
             reminders=[],
             fallback=False,
             conversation_id=conversation_id,
@@ -292,6 +430,8 @@ class AiTravelService:
     def _fallback_answer(
         request: AiTravelRequest,
         routes: list[RouteRecommendation],
+        *,
+        recommended_route_id: str | None,
     ) -> str:
         if not routes:
             if request.mode == AiMode.QA:
@@ -300,7 +440,15 @@ class AiTravelService:
                 return "未找到该路线的结构化结果，暂时无法解释。请把 recommend-routes 的返回结果放入 context。"
             return "暂未获得候选路线，请检查起终点或数据服务后重试。"
 
-        best = max(routes, key=lambda item: item.experience_score)
+        best = next(
+            (
+                route
+                for route in routes
+                if recommended_route_id is not None
+                and route.route_id == recommended_route_id
+            ),
+            routes[0],
+        )
         line_names = " → ".join(segment.line_name for segment in best.segments)
         load_text = {
             "seats_available": "预计有座位",
@@ -338,6 +486,7 @@ def _routes_to_evidence(routes: list[RouteRecommendation]) -> list[dict[str, Any
             "predicted_eta_minutes": route.predicted_eta_minutes,
             "predicted_load_level": route.predicted_load.predicted_load_level.value,
             "predicted_load_rate": route.predicted_load.predicted_load_rate,
+            "load_score": route.predicted_load.load_score,
             "walk_time_minutes": route.walk_time_minutes,
             "transfer_count": route.transfer_count,
             "total_time_minutes": route.total_time_minutes,
@@ -354,6 +503,7 @@ def _build_evidence_context(
     routes: list[RouteRecommendation],
     *,
     source: str,
+    recommended_route_id: str | None,
 ) -> dict[str, Any]:
     return {
         "contract_version": "1.0",
@@ -366,13 +516,20 @@ def _build_evidence_context(
         },
         "evidence": {
             "source": source,
+            "recommended_route_id": recommended_route_id,
             "routes": _routes_to_evidence(routes),
+            "data_notes": {
+                "load_is_prediction": True,
+                "history_is_aggregated": True,
+                "traffic_may_be_stale": True,
+            },
         },
         "missing_information": [],
         "constraints": {
             "route_facts_are_authoritative": True,
             "model_must_not_recalculate_metrics": True,
             "model_must_not_invent_realtime_data": True,
+            "primary_route_must_be_evidence_route_zero": True,
         },
     }
 
@@ -396,24 +553,86 @@ def _resolved_slots(resolution: IntentResolution) -> dict[str, Any]:
     }
 
 
+_ALTERNATIVE_MAX_ETA_MINUTES = 20.0
+_ALTERNATIVE_SCORE_MARGIN = 8.0
+_MAX_RELATED_ROUTES = 6
+
+
 def _select_alternative_route(
     routes: list[RouteRecommendation],
     snapshot: ConversationSnapshot | None,
     requested_index: int | None,
-) -> RouteRecommendation:
-    if requested_index is not None and requested_index < len(routes):
+    *,
+    current_route_id: str | None = None,
+) -> RouteRecommendation | None:
+    if requested_index is not None and 0 <= requested_index < len(routes):
         return routes[requested_index]
-    if snapshot is None or snapshot.selected_route_id is None:
-        return routes[1] if len(routes) > 1 else routes[0]
-    current_index = next(
-        (
-            index
-            for index, route in enumerate(routes)
-            if route.route_id == snapshot.selected_route_id
-        ),
-        -1,
+    if not routes:
+        return None
+
+    current_id = current_route_id or (
+        snapshot.selected_route_id if snapshot else None
     )
-    return routes[(current_index + 1) % len(routes)]
+    if current_id is None and routes:
+        # Cold start / backend restart: the page's current card is the first
+        # context route, so never offer it again as the "alternative".
+        current_id = routes[0].route_id
+    seen = set(snapshot.alternative_history) if snapshot else set()
+    candidates = [
+        route
+        for route in routes
+        if route.route_id != current_id and route.route_id not in seen
+    ]
+    if not candidates:
+        return None
+
+    best_score = max(route.experience_score for route in routes)
+    qualified = [
+        route
+        for route in candidates
+        if route.predicted_eta_minutes <= _ALTERNATIVE_MAX_ETA_MINUTES
+        and route.experience_score >= best_score - _ALTERNATIVE_SCORE_MARGIN
+    ]
+    if not qualified:
+        return None
+    # Prefer the best experience score, then the shortest wait.  The route id
+    # keeps the rotation deterministic when scores tie.
+    return max(
+        qualified,
+        key=lambda route: (
+            route.experience_score,
+            -route.predicted_eta_minutes,
+            route.route_id,
+        ),
+    )
+
+
+def _limit_evidence_routes(
+    routes: list[RouteRecommendation],
+    recommended_route_id: str | None,
+) -> list[RouteRecommendation]:
+    """Return every evidence route up to 6, always keeping the recommendation."""
+    unique: list[RouteRecommendation] = []
+    seen: set[str] = set()
+    for route in routes:
+        if route.route_id in seen:
+            continue
+        seen.add(route.route_id)
+        unique.append(route)
+    if len(unique) <= _MAX_RELATED_ROUTES:
+        return unique
+
+    limited = unique[:_MAX_RELATED_ROUTES]
+    if recommended_route_id is not None and all(
+        route.route_id != recommended_route_id for route in limited
+    ):
+        recommended = next(
+            (route for route in unique if route.route_id == recommended_route_id),
+            None,
+        )
+        if recommended is not None:
+            limited[-1] = recommended
+    return limited
 
 
 def _extract_routes_from_context(
