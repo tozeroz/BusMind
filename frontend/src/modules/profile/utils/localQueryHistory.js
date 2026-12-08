@@ -28,6 +28,14 @@ export function addLocalQueryHistory(record, storage = localStorage) {
   return history
 }
 
+export function clearLocalQueryHistory(storage = localStorage) {
+  try {
+    storage.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage may be unavailable in private mode; nothing else to clear.
+  }
+}
+
 export function mergeQueryHistory(serverHistory = [], localHistory = getLocalQueryHistory()) {
   return [...serverHistory, ...localHistory]
     .sort((left, right) => new Date(right.created_at || 0) - new Date(left.created_at || 0))

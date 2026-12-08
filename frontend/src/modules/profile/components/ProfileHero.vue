@@ -15,8 +15,8 @@
     </div>
     <aside class="today-preference">
       <span>今日出行偏好</span>
-      <strong>舒适优先</strong>
-      <p>系统会优先推荐客流较低、步行较少的路线。</p>
+      <strong>未设置</strong>
+      <p>普通检索使用综合推荐；可在 AI 助手中说明“最快 / 少走路 / 不太挤”。</p>
     </aside>
   </section>
 </template>
