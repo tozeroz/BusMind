@@ -1,4 +1,4 @@
-"""Contract utilities for the frozen recommendation feature dataset."""
+"""候选路线冻结特征的数据契约工具。"""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def parse_json_list(value: Any) -> list[str]:
     parsed = _load_json(value, default=[])
     if isinstance(parsed, list):
         return [str(item).strip() for item in parsed if str(item).strip()]
-    # Compatibility for old pipe-delimited temporary files.
+    # 兼容早期临时文件中使用竖线分隔的列表格式。
     return [item for item in str(value or "").split("|") if item]
 
 

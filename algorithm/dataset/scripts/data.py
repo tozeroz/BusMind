@@ -1,4 +1,4 @@
-"""Shared data loaders for recommendation training datasets."""
+"""候选线路评分数据集的数据读取工具。"""
 
 from __future__ import annotations
 
