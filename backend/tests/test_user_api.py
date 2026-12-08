@@ -122,7 +122,8 @@ def test_send_register_email_code_config_error(client, monkeypatch):
 
     assert response.status_code == 503
     data = response.json()
-    assert "QQ SMTP not configured" in data["detail"]["message"]
+    assert data["detail"]["code"] == 50301
+    assert "邮件服务尚未配置" in data["detail"]["message"]
 
 
 def test_register_password_mismatch(client):
@@ -153,7 +154,7 @@ def test_register_email_duplicate(client, test_user):
     )
     assert response.status_code == 409
     data = response.json()
-    assert "already registered" in data["detail"]["message"]
+    assert "该邮箱已被注册" in data["detail"]["message"]
 
 
 def test_register_bad_code(client):
@@ -170,7 +171,7 @@ def test_register_bad_code(client):
     )
     assert response.status_code == 400
     data = response.json()
-    assert "Invalid verification code" in data["detail"]["message"]
+    assert "验证码不正确" in data["detail"]["message"]
 
 
 def _login_token(client, test_user):

@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app.db.schema_check import validate_database_schema
 from app.models import Base
+from app.models.history import PassengerFlowTrend
 from app.schemas.bus_schema import BusLineCreateRequest
 from app.schemas.vehicle_schema import VehicleCreateRequest
 from app.schemas.user_schema import UserFavoriteRequest
@@ -19,8 +22,11 @@ from app.models.user import QueryHistory, User
 
 EXPECTED_COLUMNS = {
     "user_account": {
-        "user_id", "username", "password_hash", "nickname", "role", "status",
+        "user_id", "username", "password_hash", "nickname", "email", "role", "status",
         "created_at", "updated_at", "last_login_at",
+    },
+    "email_verification_code": {
+        "code_id", "email", "code_hash", "purpose", "expires_at", "used_at", "created_at",
     },
     "user_query_history": {
         "history_id", "user_id", "query_type", "origin_name", "origin_longitude",
@@ -67,7 +73,7 @@ EXPECTED_COLUMNS = {
         "confidence", "data_source", "created_at", "updated_at",
     },
     "passenger_flow_trend": {
-        "flow_record_id", "target_type", "target_id", "bus_stop_code", "record_time", "day_type",
+        "flow_record_id", "target_type", "target_id", "bus_stop_code", "record_time", "record_hour", "day_type",
         "tap_in_volume", "tap_out_volume", "total_flow", "flow_level", "data_source", "created_at",
     },
     "passenger_flow_prediction": {
@@ -169,3 +175,22 @@ def test_favorite_api_uses_reserved_query_history_records() -> None:
         assert favorites.total == 1
         assert histories.total == 1
         assert histories.histories[0].query_type == "route_search"
+
+
+def test_sqlite_generated_record_hour_matches_mysql_hour_expression() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        record = PassengerFlowTrend(
+            target_type="station",
+            target_id=1,
+            record_time=datetime(2026, 12, 8, 17, 42, 0),
+            tap_in_volume=10,
+            tap_out_volume=5,
+            total_flow=15,
+        )
+        session.add(record)
+        session.flush()
+        session.refresh(record)
+        assert record.record_hour == 17
+    engine.dispose()
