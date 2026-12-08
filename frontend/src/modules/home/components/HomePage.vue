@@ -211,20 +211,20 @@
           <iframe
             class="netease-cloud-player"
             title="网易云音乐播客播放器"
-            src="https://music.163.com/outchain/player?type=3&id=3087083007&auto=1&height=66"
+            src="https://music.163.com/outchain/player?type=3&id=3087083007&auto=0&height=66"
             frameborder="0"
-            allow="autoplay"
+            allow="encrypted-media; fullscreen"
           ></iframe>
         </aside>
       </Transition>
       <Transition name="side-card">
         <SelectedRouteDetailCard
-          v-if="selectedRecommendedRoute"
+          v-if="selectedRecommendedRoute && !isAiChatOpen"
           :route="selectedRecommendedRoute"
           @close="selectedRecommendedRoute = null"
         />
         <SelectedLineDetailCard
-          v-else-if="selectedLineDetail"
+          v-else-if="selectedLineDetail && !isAiChatOpen"
           :line="selectedLineDetail"
           :station-id="selectedLineStation.id"
           :station-name="selectedLineStation.name"
@@ -234,7 +234,7 @@
           @close="closeSelectedLineDetail"
         />
         <SelectedStationDetailCard
-          v-else-if="isStationDetailOpen"
+          v-else-if="isStationDetailOpen && !isAiChatOpen"
           :station="selectedInfo"
           :is-routes-expanded="isRoutesExpanded"
           @close="closeStationDetail"
@@ -328,7 +328,7 @@ const backendHealth = reactive({
 })
 const backendHealthIntervalMs = 5000
 const backendHealthTimeoutMs = 6000
-const backendHealthOfflineThreshold = 2
+const backendHealthOfflineThreshold = 1
 let backendHealthRequestPending = false
 let backendHealthTimer = null
 const panelMode = ref('search')
@@ -345,6 +345,7 @@ const selectedInfo = reactive({
   flowSource: 'local',
   flowSummary: '',
   routesList: [],
+  lineIds: [],
   stationCode: '',
   busStopCode: '',
   stationStatus: '',
@@ -774,7 +775,7 @@ const searchRoutes = async () => {
     return
   }
 
-  notice.value = '正在搜索站点并生成推荐路线...'
+  notice.value = '正在检索路线，首次查询可能需要几秒…'
   isSearching.value = true
   backendHealth.state = backendHealth.lastOnlineLabel ? 'online' : 'checking'
   backendHealth.label = '\u540e\u7aef\u76d1\u542c\uff1a\u6b63\u5728\u5904\u7406\u68c0\u7d22'
@@ -855,9 +856,6 @@ const checkBackendHealth = async () => {
     if (backendHealth.consecutiveFailures >= backendHealthOfflineThreshold) {
       backendHealth.state = 'offline'
       backendHealth.label = '\u540e\u7aef\u76d1\u542c\uff1a\u672a\u8fde\u63a5'
-    } else if (backendHealth.lastOnlineLabel) {
-      backendHealth.state = 'online'
-      backendHealth.label = backendHealth.lastOnlineLabel
     } else {
       backendHealth.state = 'checking'
       backendHealth.label = '\u540e\u7aef\u76d1\u542c\uff1a\u91cd\u8bd5\u4e2d'
@@ -930,7 +928,10 @@ const loadSelectedStationDetail = async (stop) => {
   }
 }
 
-const loadSelectedStationRoutes = () => {
+const loadSelectedStationRoutes = async () => {
+  if (selectedInfo.lineIds.length) {
+    await busMapRef.value?.ensureLineGeometry?.(selectedInfo.lineIds)
+  }
   const routes = busMapRef.value?.getStopRoutes(selectedInfo.id) || []
   selectedInfo.routesList = routes.map(route => ({
     ...route.properties,
@@ -955,6 +956,7 @@ const resetPanel = () => {
   selectedInfo.flowSource = 'local'
   selectedInfo.flowSummary = ''
   selectedInfo.routesList = []
+  selectedInfo.lineIds = []
   selectedInfo.stationCode = ''
   selectedInfo.busStopCode = ''
   selectedInfo.stationStatus = ''
@@ -992,6 +994,7 @@ const selectStation = (stop) => {
   selectedInfo.flowSource = 'local'
   selectedInfo.flowSummary = ''
   selectedInfo.routesList = []
+  selectedInfo.lineIds = Array.isArray(stop.line_ids) ? [...stop.line_ids] : []
   selectedInfo.stationCode = stop.station_code || stop.bus_stop_code || ''
   selectedInfo.busStopCode = stop.bus_stop_code || stop.station_code || ''
   selectedInfo.stationStatus = stop.status || 'active'
@@ -1044,7 +1047,7 @@ const selectRoad = (route) => {
   selectedInfo.name = route.line_name || route.title
   selectedInfo.crowd = route.load || loadLevelText(route.crowd_level || route.load_code)
   selectedInfo.status = route.status || (selectedInfo.crowd === '拥挤' ? '建议关注' : '运行正常')
-  selectedInfo.eta = route.eta || route.eta_minutes ? `约 ${route.eta || route.eta_minutes} 分钟` : '约 8 分钟'
+  selectedInfo.eta = route.eta || route.eta_minutes ? `约 ${route.eta || route.eta_minutes} 分钟` : '暂无实时到站'
   selectedInfo.routes = ''
   selectedInfo.chart = normalizeChart(route.chart)
 }
@@ -1053,9 +1056,9 @@ const selectMapRoute = (route) => {
   selectRoad(route)
 }
 
-const handleShowRoutes = () => {
+const handleShowRoutes = async () => {
   if (!selectedInfo.id) return
-  loadSelectedStationRoutes()
+  await loadSelectedStationRoutes()
   busMapRef.value?.showStationRoutes({ stop_id: selectedInfo.id, stop_name: selectedInfo.name })
 }
 
@@ -1169,25 +1172,56 @@ const handleSelectRoute = (route) => {
   panelMode.value = 'search'
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
-  busMapRef.value?.focusRouteById(route.line_id || route.id, { preserveStopId: stationId })
-  busMapRef.value?.hideTrafficHeatmap()
   loadLineFromSelectedStation(route, stationId, stationName)
   notice.value = `\u6b63\u5728\u8bfb\u53d6 ${route.line_name || route.title || '\u5f53\u524d\u7ebf\u8def'} \u8be6\u60c5`
+  const lineId = route.line_id || route.id
+  const mapApi = busMapRef.value
+  if (mapApi?.ensureLineGeometry) {
+    mapApi.ensureLineGeometry([lineId])
+      .then(() => {
+        busMapRef.value?.focusRouteById(lineId, { preserveStopId: stationId })
+        busMapRef.value?.hideTrafficHeatmap()
+      })
+      .catch(() => {})
+  } else {
+    mapApi?.focusRouteById?.(lineId, { preserveStopId: stationId })
+  }
 }
 
 const applyRecommendedRoute = (route) => {
   clearStationEtaRefreshTimer()
   selectedLineDetail.value = null
   isStationDetailOpen.value = false
-  const focusedRoute = busMapRef.value?.focusRouteById(route.id || route.line_id)
   selectedRecommendedRoute.value = {
-    ...(focusedRoute || {}),
     ...route,
-    id: route.id || focusedRoute?.line_id,
-    title: route.title || focusedRoute?.line_name || '推荐路线',
+    id: route.id || route.line_id,
+    title: route.title || '推荐路线',
     journeyTitle: `${query.start} → ${query.end}`
   }
-  notice.value = `已在地图中定位：${selectedRecommendedRoute.value.title}`
+  notice.value = '正在加载线路数据…'
+
+  const lineIds = Array.isArray(route.line_ids) && route.line_ids.length
+    ? route.line_ids
+    : [route.id || route.line_id].filter(Boolean)
+  const routeKey = route.routeId || route.id || route.line_id
+  const mapApi = busMapRef.value
+  if (!mapApi?.ensureLineGeometry || !lineIds.length) {
+    notice.value = `已选择路线：${selectedRecommendedRoute.value.title}`
+    return
+  }
+
+  mapApi.ensureLineGeometry(lineIds)
+    .then(() => {
+      const current = selectedRecommendedRoute.value
+      if (!current || (current.routeId || current.id) !== routeKey) return
+      const focusedRoute = busMapRef.value?.focusRoutesByIds?.(lineIds)
+        || busMapRef.value?.focusRouteById(route.id || route.line_id)
+      if (focusedRoute) Object.assign(current, focusedRoute)
+      notice.value = `已在地图中定位：${current.title}`
+    })
+    .catch(() => {
+      notice.value = '路线已选中，地图线路几何加载失败'
+    })
 }
 
 const startFloatDrag = (event) => {
