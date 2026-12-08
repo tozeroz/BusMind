@@ -52,6 +52,7 @@
     "GET /api/v1/vehicles/line/{line_id}",
     "GET /api/v1/vehicles/realtime",
     "GET /api/v1/vehicles/{vehicle_id}",
+    "GET /api/v1/weather/overview",
     "PATCH /api/v1/lines/stations/{line_station_id}",
     "PATCH /api/v1/lines/{line_id}",
     "PATCH /api/v1/simulation/vehicle-status/{vehicle_id}",
