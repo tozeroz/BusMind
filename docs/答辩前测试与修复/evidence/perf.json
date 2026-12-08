@@ -1,0 +1,69 @@
+[
+  {
+    "name": "map_stations",
+    "http": 200,
+    "seconds": 0.14,
+    "bytes_decompressed": 1840324,
+    "encoded_bytes": "224593",
+    "content_encoding": "gzip"
+  },
+  {
+    "name": "map_lines",
+    "http": 200,
+    "seconds": 0.14,
+    "bytes_decompressed": 832395,
+    "encoded_bytes": "158550",
+    "content_encoding": "gzip"
+  },
+  {
+    "name": "road_segments_all_ids",
+    "http": 200,
+    "seconds": 0.95,
+    "bytes_decompressed": 14485478,
+    "encoded_bytes": "1635222",
+    "content_encoding": "gzip"
+  },
+  {
+    "name": "road_segments_no_filter",
+    "http": 200,
+    "seconds": 0.78,
+    "bytes_decompressed": 14485478,
+    "encoded_bytes": "1635222",
+    "content_encoding": "gzip"
+  },
+  {
+    "name": "history_flow_hour",
+    "http": 200,
+    "seconds": 0.67,
+    "bytes_decompressed": 6902,
+    "encoded_bytes": "977",
+    "content_encoding": "gzip"
+  },
+  {
+    "name": "recommend_balanced_warm",
+    "times": [
+      2.94,
+      0.09,
+      0.11
+    ],
+    "items": 6
+  },
+  {
+    "name": "recommend_comfort_warm",
+    "times": [
+      2.83,
+      0.09,
+      0.09
+    ],
+    "items": 6
+  },
+  {
+    "name": "recommend_fastest_warm",
+    "times": [
+      2.8,
+      0.11,
+      0.09
+    ],
+    "items": 6
+  }
+]

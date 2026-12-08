@@ -1,0 +1,422 @@
+[
+  {
+    "question": "从站点59009到59049怎么走，想舒适一点",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从站点59009到59049，想舒适一点",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从59009到59049最快",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "fastest",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "fastest",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从站点59009到59049",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "balanced",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "帮我找一条从59009到59049的路线",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "balanced",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "去59049怎么走",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": null,
+    "end_station_id": 59049,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "balanced",
+      null,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从站点59009怎么走",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": null,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "balanced",
+      59009,
+      null
+    ],
+    "passed": true
+  },
+  {
+    "question": "下一班车多久到",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "qa",
+    "action": "answer",
+    "start_station_id": null,
+    "end_station_id": null,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "qa",
+      "answer",
+      "balanced",
+      null,
+      null
+    ],
+    "passed": true
+  },
+  {
+    "question": "现在去教学楼怎么坐",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "answer",
+    "start_station_id": null,
+    "end_station_id": null,
+    "preference": "balanced",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "answer",
+      "balanced",
+      null,
+      null
+    ],
+    "passed": true
+  },
+  {
+    "question": "哪条最快",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "fastest",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "fastest",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "哪条不太挤",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "少走路",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "less_walking",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "less_walking",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "少换乘",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "less_transfer",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "less_transfer",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "为什么推荐这条",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "explain",
+    "action": "answer",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "explain",
+      "answer",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "换一条",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "alternative",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "alternative",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "解释第2条",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "explain",
+    "action": "answer",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": 1,
+    "expected": [
+      "explain",
+      "answer",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "第2条怎么样",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "qa",
+    "action": "answer",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": 1,
+    "expected": [
+      "qa",
+      "answer",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "到站点59049",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 2,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从站点59009到59049，不挤",
+    "request_mode": null,
+    "has_snapshot": false,
+    "snapshot_routes": 0,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  },
+  {
+    "question": "从站点59009到59049，不挤",
+    "request_mode": null,
+    "has_snapshot": true,
+    "snapshot_routes": 1,
+    "resolved_mode": "suggest",
+    "action": "recommend",
+    "start_station_id": 59009,
+    "end_station_id": 59049,
+    "preference": "comfort",
+    "route_id": null,
+    "route_index": null,
+    "expected": [
+      "suggest",
+      "recommend",
+      "comfort",
+      59009,
+      59049
+    ],
+    "passed": true
+  }
+]

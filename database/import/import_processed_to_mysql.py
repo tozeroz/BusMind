@@ -258,7 +258,10 @@ def main() -> None:
     if args.dry_run:
         for spec in selected:
             path = processed_dir / spec.csv_name
-            print(f"{spec.name}: {count_csv_rows(path)} rows from {path}")
+            if not path.is_file():
+                raise SystemExit(f"Missing required input: {path}; use --tables for a partial import")
+            rows = sum(1 for _ in iter_csv_rows(path, spec.columns))
+            print(f"{spec.name}: validated {rows} rows from {path}")
         return
 
     database_url = os.getenv("DATABASE_URL")
@@ -316,7 +319,7 @@ def iter_csv_rows(path: Path, columns: tuple[str, ...]) -> Iterable[dict[str, ob
     with path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None:
-            return
+            raise ValueError(f"{path} is empty and has no CSV header")
         missing = [column for column in columns if column not in reader.fieldnames]
         if missing:
             raise ValueError(f"{path} is missing required columns: {', '.join(missing)}")

@@ -1,8 +1,9 @@
+import asyncio
 from datetime import timedelta
 
 import pytest
 
-from backend.app.cache.cache_keys import traffic_speed_band_link, traffic_speed_bands_latest
+from backend.app.cache.cache_keys import bus_arrival_service, traffic_speed_band_link, traffic_speed_bands_latest
 from backend.app.cache.memory_cache_provider import MemoryCacheProvider
 from backend.app.core.time_utils import now_local
 from backend.app.schemas.simulation import LtaBusArrivalRefreshRequest
@@ -55,6 +56,29 @@ async def test_lta_refresh_writes_eta_load_and_vehicle_state():
     vehicle = await gateway.get_vehicle(101)
     assert vehicle.longitude == 103.90591
     assert vehicle.onboard_count == 43
+
+
+def test_service_refresh_preserves_single_payload_for_sync_and_deduplicates():
+    class CountingClient(FakeLtaClient):
+        calls = 0
+
+        async def get_bus_arrivals(self, bus_stop_code, service_no=None):
+            self.calls += 1
+            return await super().get_bus_arrivals(bus_stop_code, service_no)
+
+    client = CountingClient()
+    cache = MemoryCacheProvider()
+    collector = LtaCollectorService(client, cache=cache)
+
+    async def exercise():
+        first = await collector.refresh_bus_arrival('83139', '15')
+        second = await collector.refresh_bus_arrival('83139', '15')
+        assert first == second
+        assert isinstance(cache.get(bus_arrival_service('83139', '15')), dict)
+        assert cache.get(bus_arrival_service('83139', '15'))['load_code'] == 'SDA'
+
+    asyncio.run(exercise())
+    assert client.calls == 1
 
 
 class FakeTrafficLtaClient(FakeLtaClient):

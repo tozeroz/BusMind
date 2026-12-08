@@ -1,0 +1,236 @@
+{
+  "generated_at_local": "2026-12-08T02:01:44+0800",
+  "calls": [
+    {
+      "name": "suggest_comfort",
+      "http": 200,
+      "seconds": 5.5,
+      "status": "completed",
+      "mode": "suggest",
+      "fallback": false,
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "conversation_id": "270b632948ec4a63948a8dd06845affa",
+      "answer": "推荐 Bus 852：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车，预计等车约 5.8 分钟，步行约 4 分钟，无需换乘，全程约 17.8 分钟，综合体验分 84.6。\n\n舒适度方面，该线路客载状态为“有座位”，load_score 为 100；其他候选路线的客载数据相同，因此差异主要来自等待时间。Bus 854 虽然等车更短、体验分略高，但后端首选仍是 Bus 852，建议优先乘坐 Bus 852。",
+      "recommended_route_id": "graph_(628,)_59009_59049_3",
+      "reminders": [],
+      "routes": [
+        {
+          "route_id": "graph_(628,)_59009_59049_3",
+          "line_names": [
+            "Bus 852"
+          ],
+          "experience_score": 84.6,
+          "predicted_eta_minutes": 5.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 17.8,
+          "recommend_types": [
+            "least_crowded"
+          ],
+          "reason": "推荐线路 Bus 852；预计等待约 5.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 17.9 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.6。"
+        },
+        {
+          "route_id": "graph_(630,)_59009_59049_4",
+          "line_names": [
+            "Bus 853"
+          ],
+          "experience_score": 80.7,
+          "predicted_eta_minutes": 38.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 50.8,
+          "recommend_types": [
+            "least_transfer"
+          ],
+          "reason": "推荐线路 Bus 853；预计等待约 38.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 14.5 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 80.7。"
+        },
+        {
+          "route_id": "graph_(623,)_59009_59049_1",
+          "line_names": [
+            "Bus 85"
+          ],
+          "experience_score": 82.8,
+          "predicted_eta_minutes": 23.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 35.8,
+          "recommend_types": [],
+          "reason": "推荐线路 Bus 85；预计等待约 23.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 12.6 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 82.8。"
+        },
+        {
+          "route_id": "graph_(391,)_59009_59049_0",
+          "line_names": [
+            "Bus 39"
+          ],
+          "experience_score": 84.6,
+          "predicted_eta_minutes": 7.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 19.8,
+          "recommend_types": [],
+          "reason": "推荐线路 Bus 39；预计等待约 7.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 10.8 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.6。"
+        },
+        {
+          "route_id": "graph_(624,)_59009_59049_2",
+          "line_names": [
+            "Bus 851"
+          ],
+          "experience_score": 84.3,
+          "predicted_eta_minutes": 10.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 22.8,
+          "recommend_types": [],
+          "reason": "推荐线路 Bus 851；预计等待约 10.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 10.4 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.3。"
+        },
+        {
+          "route_id": "graph_(634,)_59009_59049_5",
+          "line_names": [
+            "Bus 854"
+          ],
+          "experience_score": 85.2,
+          "predicted_eta_minutes": 0.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 12.8,
+          "recommend_types": [
+            "best_experience",
+            "fastest",
+            "least_walking"
+          ],
+          "reason": "推荐线路 Bus 854；预计等待约 0.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 8.8 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 85.2。"
+        }
+      ],
+      "recommended_route_first_line": "Bus 852",
+      "answer_first_line": "Bus 852",
+      "top_route_first_line": "Bus 852",
+      "answer_matches_top_route": true
+    },
+    {
+      "name": "explain_after_comfort",
+      "http": 200,
+      "seconds": 1.36,
+      "status": "completed",
+      "mode": "explain",
+      "fallback": false,
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": "graph_(628,)_59009_59049_3"
+      },
+      "conversation_id": "270b632948ec4a63948a8dd06845affa",
+      "answer": "推荐 Bus 852：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车。预计等车约 5.8 分钟，客载状态为有座位（load_score 100，体验分 84.6），步行约 4 分钟，无需换乘，全程约 17.8 分钟。它因“最不拥挤”被推荐，符合您对舒适度的偏好；平均发车间隔约 17.9 分钟，历史客流偏高，但本次预测客载较低。",
+      "recommended_route_id": "graph_(628,)_59009_59049_3",
+      "reminders": [],
+      "routes": [
+        {
+          "route_id": "graph_(628,)_59009_59049_3",
+          "line_names": [
+            "Bus 852"
+          ],
+          "experience_score": 84.6,
+          "predicted_eta_minutes": 5.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 17.8,
+          "recommend_types": [
+            "least_crowded"
+          ],
+          "reason": "推荐线路 Bus 852；预计等待约 5.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 17.9 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 84.6。"
+        }
+      ],
+      "recommended_route_first_line": "Bus 852",
+      "answer_first_line": "Bus 852",
+      "top_route_first_line": "Bus 852",
+      "answer_matches_top_route": true
+    },
+    {
+      "name": "alternative",
+      "http": 200,
+      "seconds": 1.38,
+      "status": "completed",
+      "mode": "suggest",
+      "fallback": false,
+      "resolved_slots": {
+        "action": "alternative",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "conversation_id": "270b632948ec4a63948a8dd06845affa",
+      "answer": "推荐 Bus 854：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车。预计等车约 0.8 分钟，客载状态为有座（load_score 100），步行约 4 分钟，无需换乘，全程约 12.8 分钟，综合体验分 85.2。主要取舍是：这趟车等待极短、步行少且舒适度好，但历史客流等级偏高，高峰时可能更拥挤；当前证据中没有其他候选路线可比较。",
+      "recommended_route_id": "graph_(634,)_59009_59049_5",
+      "reminders": [],
+      "routes": [
+        {
+          "route_id": "graph_(634,)_59009_59049_5",
+          "line_names": [
+            "Bus 854"
+          ],
+          "experience_score": 85.2,
+          "predicted_eta_minutes": 0.8,
+          "predicted_load_level": "seats_available",
+          "predicted_load_rate": 0.35,
+          "walk_time_minutes": 4.0,
+          "transfer_count": 0,
+          "total_time_minutes": 12.8,
+          "recommend_types": [
+            "best_experience",
+            "fastest",
+            "least_walking"
+          ],
+          "reason": "推荐线路 Bus 854；预计等待约 0.8 分钟；客载状态为 seats_available；步行约 4.0 分钟；无需换乘；平均发车间隔约 8.8 分钟；历史客流等级为 high；已结合道路拥堵特征；可靠性约 84.0 分；综合体验分 85.2。"
+        }
+      ],
+      "recommended_route_first_line": "Bus 854",
+      "answer_first_line": "Bus 854",
+      "top_route_first_line": "Bus 854",
+      "answer_matches_top_route": true
+    }
+  ],
+  "failures": [],
+  "passed": true,
+  "recommendation_timings": [
+    {
+      "round": 1,
+      "http": 200,
+      "seconds": 2.95,
+      "items": 6
+    },
+    {
+      "round": 2,
+      "http": 200,
+      "seconds": 0.11,
+      "items": 6
+    },
+    {
+      "round": 3,
+      "http": 200,
+      "seconds": 0.09,
+      "items": 6
+    }
+  ]
+}

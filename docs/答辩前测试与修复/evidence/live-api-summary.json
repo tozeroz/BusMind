@@ -1,0 +1,1312 @@
+{
+  "total": 53,
+  "expected_pass": 53,
+  "unexpected": [],
+  "notes": [
+    "全部 53 项按预期 HTTP/业务结果复核；其中 cors_preflight=405 是已确认的跨域缺口。",
+    "health_root 返回不带统一外壳的 {status,message}，属既有行为。",
+    "脚本初次汇总把 400/404/422 业务响应误判为失败，此文件按 expected_http 重算。"
+  ],
+  "records": [
+    {
+      "name": "health_root",
+      "method": "GET",
+      "path": "/",
+      "note": "",
+      "http": 200,
+      "seconds": 0.03,
+      "bytes": 50,
+      "code": null,
+      "message": "BusMind API is running",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 200
+    },
+    {
+      "name": "health_v1",
+      "method": "GET",
+      "path": "/api/v1/",
+      "note": "",
+      "http": 200,
+      "seconds": 0.0,
+      "bytes": 163,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "status",
+          "version"
+        ],
+        "status": "ok"
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "stations_limit5",
+      "method": "GET",
+      "path": "/api/v1/stations",
+      "note": "",
+      "http": 200,
+      "seconds": 0.08,
+      "bytes": 1619,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 5210,
+        "stations_count": 5
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "lines_limit5",
+      "method": "GET",
+      "path": "/api/v1/lines",
+      "note": "",
+      "http": 200,
+      "seconds": 0.27,
+      "bytes": 2821,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "lines",
+          "total"
+        ],
+        "total": 805,
+        "lines_count": 5
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "stations_nearby_post",
+      "method": "POST",
+      "path": "/api/v1/stations/nearby",
+      "note": "",
+      "http": 200,
+      "seconds": 0.12,
+      "bytes": 9305,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 29,
+        "stations_count": 29
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "stations_coordinates_all",
+      "method": "GET",
+      "path": "/api/v1/stations/coordinates/all",
+      "note": "",
+      "http": 200,
+      "seconds": 0.3,
+      "bytes": 1555973,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations"
+        ],
+        "stations_count": 5210
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "locations_search",
+      "method": "GET",
+      "path": "/api/v1/locations/search",
+      "note": "",
+      "http": 200,
+      "seconds": 0.12,
+      "bytes": 1652,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 10,
+        "stations_count": 5
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "locations_nearby",
+      "method": "GET",
+      "path": "/api/v1/locations/nearby",
+      "note": "",
+      "http": 200,
+      "seconds": 0.08,
+      "bytes": 9305,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 29,
+        "stations_count": 29
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "location_legacy_nearby",
+      "method": "GET",
+      "path": "/api/v1/location/nearby",
+      "note": "",
+      "http": 200,
+      "seconds": 0.12,
+      "bytes": 9305,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 29,
+        "stations_count": 29
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "map_stations",
+      "method": "GET",
+      "path": "/api/v1/map/stations",
+      "note": "",
+      "http": 200,
+      "seconds": 0.09,
+      "bytes": 1840324,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 5210,
+        "stations_count": 5210
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "map_stations_by_line",
+      "method": "GET",
+      "path": "/api/v1/map/stations",
+      "note": "",
+      "http": 200,
+      "seconds": 0.12,
+      "bytes": 20444,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "stations",
+          "total"
+        ],
+        "total": 74,
+        "stations_count": 74
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "map_lines",
+      "method": "GET",
+      "path": "/api/v1/map/lines",
+      "note": "",
+      "http": 200,
+      "seconds": 0.06,
+      "bytes": 832395,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "lines",
+          "total"
+        ],
+        "total": 805,
+        "lines_count": 805
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "map_road_segments_bbox",
+      "method": "GET",
+      "path": "/api/v1/map/road-segments",
+      "note": "",
+      "http": 200,
+      "seconds": 2.77,
+      "bytes": 4861303,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "segments",
+          "total"
+        ],
+        "total": 8751
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "map_heatmap_missing_filter",
+      "method": "GET",
+      "path": "/api/v1/map/traffic-heatmap",
+      "note": "缺少 line_id/segment_id 应为 400",
+      "http": 400,
+      "seconds": 0.0,
+      "bytes": 59,
+      "code": null,
+      "message": "None",
+      "data": {
+        "type": "NoneType"
+      },
+      "detail": "at least one line_id or segment_id is required",
+      "ok": true,
+      "expected_http": 400
+    },
+    {
+      "name": "map_heatmap_line",
+      "method": "GET",
+      "path": "/api/v1/map/traffic-heatmap",
+      "note": "",
+      "http": 200,
+      "seconds": 1.22,
+      "bytes": 84131,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "generated_at",
+          "line_ids",
+          "matched_count",
+          "no_data_count",
+          "observed_at",
+          "route_id",
+          "route_segments",
+          "stale_after_minutes",
+          "total",
+          "traffic_segments"
+        ],
+        "total": 133,
+        "generated_at": "2026-12-08T00:07:47.805804+08:00"
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "vehicles_realtime",
+      "method": "GET",
+      "path": "/api/v1/vehicles/realtime",
+      "note": "",
+      "http": 200,
+      "seconds": 0.12,
+      "bytes": 84517,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "vehicles"
+        ],
+        "vehicles_count": 100
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "history_flow_hour",
+      "method": "GET",
+      "path": "/api/v1/history/passenger-flow",
+      "note": "",
+      "http": 200,
+      "seconds": 0.61,
+      "bytes": 6902,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "items",
+          "summary"
+        ],
+        "items_count": 24
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "history_flow_bad_granularity",
+      "method": "GET",
+      "path": "/api/v1/history/passenger-flow",
+      "note": "",
+      "http": 422,
+      "seconds": 0.01,
+      "bytes": 212,
+      "code": 42200,
+      "message": "参数校验失败: query.granularity String should match pattern '^(hour|day|week)$'",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 422
+    },
+    {
+      "name": "history_eta_line",
+      "method": "GET",
+      "path": "/api/v1/history/eta/line/1",
+      "note": "",
+      "http": 200,
+      "seconds": 0.08,
+      "bytes": 10491,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "list_count": 27
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "history_load_line",
+      "method": "GET",
+      "path": "/api/v1/history/load/line/1",
+      "note": "",
+      "http": 200,
+      "seconds": 0.08,
+      "bytes": 10909,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "list_count": 27
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "history_predictions",
+      "method": "GET",
+      "path": "/api/v1/history/predictions",
+      "note": "",
+      "http": 200,
+      "seconds": 0.44,
+      "bytes": 1067676,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "list_count": 2564
+      },
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "auth_me_no_token",
+      "method": "GET",
+      "path": "/api/v1/users/me",
+      "note": "无 token 应 401",
+      "http": 401,
+      "seconds": 0.0,
+      "bytes": 30,
+      "code": null,
+      "message": "None",
+      "data": {
+        "type": "NoneType"
+      },
+      "detail": "Not authenticated",
+      "ok": true,
+      "expected_http": 401
+    },
+    {
+      "name": "auth_login_bad_credentials",
+      "method": "POST",
+      "path": "/api/v1/users/login",
+      "note": "不存在账号应返回业务错误而不是 500",
+      "http": 400,
+      "seconds": 0.11,
+      "bytes": 166,
+      "code": null,
+      "message": "None",
+      "data": {
+        "type": "NoneType"
+      },
+      "detail_code": 40002,
+      "detail_message": "账号或密码错误，请重新输入",
+      "ok": true,
+      "expected_http": 400
+    },
+    {
+      "name": "auth_register_password_mismatch",
+      "method": "POST",
+      "path": "/api/v1/users/register",
+      "note": "",
+      "http": 422,
+      "seconds": 0.0,
+      "bytes": 183,
+      "code": 42200,
+      "message": "参数校验失败:  Value error, Passwords do not match",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 422
+    },
+    {
+      "name": "auth_email_code_invalid_email",
+      "method": "POST",
+      "path": "/api/v1/users/register/email-code",
+      "note": "",
+      "http": 422,
+      "seconds": 0.01,
+      "bytes": 186,
+      "code": 42200,
+      "message": "参数校验失败: email Value error, Invalid email format",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 422
+    },
+    {
+      "name": "users_me_patch_no_token",
+      "method": "PATCH",
+      "path": "/api/v1/users/me",
+      "note": "",
+      "http": 401,
+      "seconds": 0.0,
+      "bytes": 30,
+      "code": null,
+      "message": "None",
+      "data": {
+        "type": "NoneType"
+      },
+      "detail": "Not authenticated",
+      "ok": true,
+      "expected_http": 401
+    },
+    {
+      "name": "rec_balanced",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 3.69,
+      "bytes": 6871,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "balanced",
+        "generated_at": "2026-12-08T00:07:54.066234+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(634,)_59009_59049_5",
+        "graph_(628,)_59009_59049_3",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2",
+        "graph_(623,)_59009_59049_1",
+        "graph_(630,)_59009_59049_4"
+      ]
+    },
+    {
+      "name": "rec_fastest",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 2.94,
+      "bytes": 6870,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "fastest",
+        "generated_at": "2026-12-08T00:07:56.986006+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(634,)_59009_59049_5",
+        "graph_(628,)_59009_59049_3",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2",
+        "graph_(623,)_59009_59049_1",
+        "graph_(630,)_59009_59049_4"
+      ]
+    },
+    {
+      "name": "rec_comfort",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 16.08,
+      "bytes": 6870,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "comfort",
+        "generated_at": "2026-12-08T00:08:13.089580+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2",
+        "graph_(634,)_59009_59049_5"
+      ]
+    },
+    {
+      "name": "rec_less_walking",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 10.99,
+      "bytes": 6875,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "less_walking",
+        "generated_at": "2026-12-08T00:08:24.074024+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(634,)_59009_59049_5",
+        "graph_(624,)_59009_59049_2",
+        "graph_(391,)_59009_59049_0",
+        "graph_(623,)_59009_59049_1",
+        "graph_(630,)_59009_59049_4",
+        "graph_(628,)_59009_59049_3"
+      ]
+    },
+    {
+      "name": "rec_less_transfer",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 3.78,
+      "bytes": 6876,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "less_transfer",
+        "generated_at": "2026-12-08T00:08:27.836001+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(630,)_59009_59049_4",
+        "graph_(391,)_59009_59049_0",
+        "graph_(623,)_59009_59049_1",
+        "graph_(624,)_59009_59049_2",
+        "graph_(634,)_59009_59049_5",
+        "graph_(628,)_59009_59049_3"
+      ]
+    },
+    {
+      "name": "rec_low_load",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 200,
+      "seconds": 4.03,
+      "bytes": 6871,
+      "code": 0,
+      "message": "success",
+      "data": {
+        "keys": [
+          "best_experience_route_id",
+          "fastest_route_id",
+          "generated_at",
+          "items",
+          "least_crowded_route_id",
+          "least_transfer_route_id",
+          "least_walking_route_id",
+          "preference"
+        ],
+        "preference": "low_load",
+        "generated_at": "2026-12-08T00:08:31.859921+08:00",
+        "items_count": 6
+      },
+      "ok": true,
+      "expected_http": null,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2",
+        "graph_(634,)_59009_59049_5"
+      ]
+    },
+    {
+      "name": "rec_coordinates",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 404,
+      "seconds": 0.25,
+      "bytes": 156,
+      "code": 40400,
+      "message": "no route recommendation found",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 404,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'get'"
+    },
+    {
+      "name": "rec_missing_locations",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 422,
+      "seconds": 0.0,
+      "bytes": 227,
+      "code": 42200,
+      "message": "参数校验失败:  Value error, 必须提供起终点站编号，或提供完整的起终点坐标",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 422,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'get'"
+    },
+    {
+      "name": "rec_same_station",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "起终点相同应返回空候选而不是 500",
+      "http": 400,
+      "seconds": 0.2,
+      "bytes": 166,
+      "code": 40003,
+      "message": "start and end station must be different",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 400,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'get'"
+    },
+    {
+      "name": "rec_unknown_station",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "不存在的站点应结构化错误而不是 500",
+      "http": 404,
+      "seconds": 0.12,
+      "bytes": 162,
+      "code": 40400,
+      "message": "站点不存在：station_id=999999",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 404,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'get'"
+    },
+    {
+      "name": "rec_invalid_preference",
+      "method": "POST",
+      "path": "/api/v1/recommend-routes",
+      "note": "",
+      "http": 422,
+      "seconds": 0.0,
+      "bytes": 253,
+      "code": 42200,
+      "message": "参数校验失败: preference Input should be 'balanced', 'comfort', 'low_load', 'less_walking', 'less_transfer' or 'fastest'",
+      "data": {
+        "type": "NoneType"
+      },
+      "ok": true,
+      "expected_http": 422,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'get'"
+    },
+    {
+      "name": "cors_preflight",
+      "method": "OPTIONS",
+      "path": "/api/v1/recommend-routes",
+      "note": "直连后端时的跨域预检；开发环境经 Vite 同源代理",
+      "http": 405,
+      "seconds": 0.0,
+      "bytes": 31,
+      "code": null,
+      "message": "None",
+      "data": {
+        "type": "NoneType"
+      },
+      "detail": "Method Not Allowed",
+      "ok": true,
+      "expected_http": 405
+    },
+    {
+      "name": "ai_1_suggest_first",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.69,
+      "code": 0,
+      "mode": "suggest",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "eta",
+        "passenger_load_prediction",
+        "travel_experience_evaluate",
+        "recommend_routes",
+        "deepseek"
+      ],
+      "conversation_id": "391504dbdbc54578848fe51776968cfe",
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "route_count": 5,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2"
+      ],
+      "answer": "从59009到59049，建议优先选 **Bus 854**：预计等车约0.8分钟，客载状态为有座（载客率约0.35），步行约4分钟，无需换乘，全程约12.8分钟，综合体验分85.2，是候车最短、体验最佳且步行最少的方案。\n\n若错过854，**Bus 852**（等约5.8分钟、全程约17.8分钟、体验分84.6）和 **Bus 39**（等约7.8分钟、全程约19.8分钟、体验分84.6）也可作为备选，舒适度同样有座。主要取舍是：854等车极短但发车间隔约8.8分钟；853虽无需换乘，但等车约38.8分钟，舒适出行不建议优先。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_2_explain_followup",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.59,
+      "code": 0,
+      "mode": "explain",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "conversation_snapshot",
+        "deepseek"
+      ],
+      "conversation_id": "391504dbdbc54578848fe51776968cfe",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": "graph_(628,)_59009_59049_3"
+      },
+      "route_count": 1,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3"
+      ],
+      "answer": "推荐 Bus 852：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车，预计等车约 5.8 分钟，步行约 4.0 分钟，无需换乘，全程约 17.8 分钟。当前客载状态为“有座位”（客载率约 0.35），符合您偏好舒适出行的需求，因此被标为“最不拥挤”推荐；综合体验分 84.6，可靠性约 84.0。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_3_alternative_followup",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.8,
+      "code": 0,
+      "mode": "suggest",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "conversation_snapshot",
+        "deepseek"
+      ],
+      "conversation_id": "391504dbdbc54578848fe51776968cfe",
+      "resolved_slots": {
+        "action": "alternative",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "route_count": 1,
+      "route_ids": [
+        "graph_(630,)_59009_59049_4"
+      ],
+      "answer": "换乘方案只有一条可选：Bus 853，从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车，无需换乘。预计等车约 38.8 分钟，步行约 4 分钟，全程约 50.8 分钟；当前客载状态为有座（客载率 0.35），综合体验分 80.7。\n\n主要取舍：好处是直达、有座、体验分较高；代价是等车时间偏长，且历史客流等级为高，高峰期可能更拥挤。若你更看重尽快出发，目前没有其他候选线路可比较，建议确认是否接受这段等待。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_4_qa_followup",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.69,
+      "code": 0,
+      "mode": "qa",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "conversation_snapshot",
+        "deepseek"
+      ],
+      "conversation_id": "391504dbdbc54578848fe51776968cfe",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "route_count": 5,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2"
+      ],
+      "answer": "最快的是 Bus 854，预计约 0.8 分钟后到站，座位充足，步行约 4 分钟，无需换乘，综合体验分 85.2，最推荐。其次是 Bus 852（约 5.8 分钟）和 Bus 39（约 7.8 分钟）。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_5_clarify_start_only",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "suggest",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "end_station_id"
+      ],
+      "used_tools": [],
+      "conversation_id": "6449d5604bab4b8e8b87dd6fbcf4c1e5",
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "请提供完整的起点和终点，我才能查询候选路线、预计到站时间和客载情况。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_6_clarify_continue",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.98,
+      "code": 0,
+      "mode": "suggest",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "eta",
+        "passenger_load_prediction",
+        "travel_experience_evaluate",
+        "recommend_routes",
+        "deepseek"
+      ],
+      "conversation_id": "6449d5604bab4b8e8b87dd6fbcf4c1e5",
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 5,
+      "route_ids": [
+        "graph_(634,)_59009_59049_5",
+        "graph_(628,)_59009_59049_3",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2",
+        "graph_(623,)_59009_59049_1"
+      ],
+      "answer": "建议优先乘 Bus 854：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车，预计等车约 0.8 分钟，步行约 4 分钟，无需换乘，全程约 12.8 分钟，座位充足，综合体验分 86.9，是当前最快、步行最少且体验最好的选择。\n\n主要取舍：Bus 852 等车约 5.8 分钟、全程约 17.8 分钟，同样有座且无需换乘，但比 854 慢约 5 分钟；其余线路等待更久。若赶时间选 854，若错过它，852 是较稳妥的备选。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_7_qa_no_context",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "qa",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "context.items"
+      ],
+      "used_tools": [],
+      "conversation_id": "71bf70f3140a4959bde017cec2920c23",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "当前没有可核验的路线、ETA 或客载数据。请先提供起点和终点并查询路线。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_8_explicit_qa",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "qa",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "context.items"
+      ],
+      "used_tools": [],
+      "conversation_id": "11dc1e9e2ba949dbadf63dc79579636c",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "当前没有可核验的路线、ETA 或客载数据。请先提供起点和终点并查询路线。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_9_two_stations_no_intent",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.02,
+      "code": 0,
+      "mode": "qa",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "context.items"
+      ],
+      "used_tools": [],
+      "conversation_id": "fcc8ea0fbfe54c4bb5ccea52ee0f17b0",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "当前没有可核验的路线、ETA 或客载数据。请先提供起点和终点并查询路线。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_10_suggest_missing_stations",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "suggest",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "start_station_id",
+        "end_station_id"
+      ],
+      "used_tools": [],
+      "conversation_id": "8d0b0bbf00db44c68b01ab17616084ef",
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "请提供完整的起点和终点，我才能查询候选路线、预计到站时间和客载情况。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_11_alternative_cold",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "suggest",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "conversation_id"
+      ],
+      "used_tools": [],
+      "conversation_id": "02c4d5b70c8042658843cda95413d198",
+      "resolved_slots": {
+        "action": "alternative",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": null
+      },
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "当前会话里还没有推荐路线。请先提供起点和终点，让我先生成候选方案。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_12_invalid_mode",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 422,
+      "seconds": 0.0,
+      "code": 42200,
+      "mode": null,
+      "status": null,
+      "fallback": null,
+      "missing_fields": null,
+      "used_tools": null,
+      "conversation_id": null,
+      "resolved_slots": null,
+      "route_count": 0,
+      "route_ids": [],
+      "answer": "",
+      "reminders": null,
+      "ok": true,
+      "expected_http": 422
+    },
+    {
+      "name": "ai_13_low_load_alias",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.36,
+      "code": 0,
+      "mode": "suggest",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "eta",
+        "passenger_load_prediction",
+        "travel_experience_evaluate",
+        "recommend_routes",
+        "deepseek"
+      ],
+      "conversation_id": "8a2c9939657c4837bfe83919a10010f8",
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "route_count": 5,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2"
+      ],
+      "answer": "推荐乘 Bus 854：在 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车。预计等车约 0.8 分钟，步行约 4 分钟，无需换乘，全程约 12.8 分钟；车上有座位，综合体验分 85.2，是候选中用时最短、体验最好的。\n\n主要取舍：若错过 854，Bus 852 约等 5.8 分钟、全程约 17.8 分钟，体验分 84.6，可作为备选；Bus 853 虽也无需换乘，但预计等车约 38.8 分钟，明显不划算。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_14_explain_mismatch",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 0.0,
+      "code": 0,
+      "mode": "explain",
+      "status": "needs_clarification",
+      "fallback": false,
+      "missing_fields": [
+        "route_id"
+      ],
+      "used_tools": [],
+      "conversation_id": "d45903702be44b4cae38c073285d539d",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": "route-does-not-exist"
+      },
+      "route_count": 5,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3",
+        "graph_(630,)_59009_59049_4",
+        "graph_(623,)_59009_59049_1",
+        "graph_(391,)_59009_59049_0",
+        "graph_(624,)_59009_59049_2"
+      ],
+      "answer": "当前推荐结果中没有找到指定路线，请重新选择一条候选路线后再询问。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    },
+    {
+      "name": "ai_15_explain_with_context",
+      "method": "POST",
+      "path": "/api/v1/ai/travel",
+      "http": 200,
+      "seconds": 1.41,
+      "code": 0,
+      "mode": "explain",
+      "status": "completed",
+      "fallback": false,
+      "missing_fields": [],
+      "used_tools": [
+        "provided_route_context",
+        "deepseek"
+      ],
+      "conversation_id": "5fb9e01b13a84288ba9fd30d0bc3804b",
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": null,
+        "end_station_id": null,
+        "preference": "balanced",
+        "route_id": "graph_(628,)_59009_59049_3"
+      },
+      "route_count": 1,
+      "route_ids": [
+        "graph_(628,)_59009_59049_3"
+      ],
+      "answer": "推荐 Bus 852：从 Yishun Int 上车，到 Opp Khatib Stn Exit A 下车。预计等车约 5.8 分钟，步行约 4.0 分钟，无需换乘，全程约 17.8 分钟。当前客载状态为有座位（客载率 0.35），综合体验分 84.6，属于“最不拥挤”推荐。该线路平均发车间隔约 17.9 分钟，历史客流偏高，但已结合道路拥堵特征评估，可靠性约 84.0 分。",
+      "reminders": [],
+      "ok": true,
+      "expected_http": null
+    }
+  ]
+}

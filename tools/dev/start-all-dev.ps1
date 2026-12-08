@@ -47,7 +47,7 @@ if (-not $npmCommand) {
 
 Set-Location $repoRoot
 Write-Host 'Syncing Python dependencies with uv ...'
-uv sync
+uv sync --extra algorithm
 
 if (-not (Test-Path -LiteralPath (Join-Path $frontendRoot 'node_modules'))) {
     Write-Host 'frontend/node_modules not found. Installing frontend dependencies ...'
