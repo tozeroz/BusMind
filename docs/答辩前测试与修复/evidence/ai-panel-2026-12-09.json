@@ -1,0 +1,190 @@
+[
+  {
+    "viewport": "1600x1000",
+    "after_route_question": {
+      "headerSmall": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 16,
+        "width": 81.4,
+        "text": "会话 b4e00f66"
+      },
+      "quick": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 98,
+        "text": "哪条路线最快"
+      },
+      "missing": null,
+      "headerButton": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 74,
+        "text": "新建对话"
+      },
+      "routeAction": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 308,
+        "text": "地图查看"
+      },
+      "personalTag": null,
+      "messages": {
+        "scrollbarWidth": 0,
+        "scrollHeight": 568,
+        "clientHeight": 354,
+        "overflowY": "auto"
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000
+      }
+    },
+    "final": {
+      "headerSmall": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 16,
+        "width": 81.4,
+        "text": "会话 b4e00f66"
+      },
+      "quick": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 98,
+        "text": "哪条路线最快"
+      },
+      "missing": null,
+      "headerButton": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 74,
+        "text": "新建对话"
+      },
+      "routeAction": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 308,
+        "text": "地图查看"
+      },
+      "personalTag": null,
+      "messages": {
+        "scrollbarWidth": 0,
+        "scrollHeight": 2011,
+        "clientHeight": 354,
+        "overflowY": "auto"
+      },
+      "viewport": {
+        "w": 1600,
+        "h": 1000
+      }
+    },
+    "console_errors": [
+      "error:Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  },
+  {
+    "viewport": "1366x768",
+    "after_route_question": {
+      "headerSmall": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 16,
+        "width": 82.6,
+        "text": "会话 e3c96326"
+      },
+      "quick": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 98,
+        "text": "哪条路线最快"
+      },
+      "missing": null,
+      "headerButton": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 74,
+        "text": "新建对话"
+      },
+      "routeAction": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 308,
+        "text": "地图查看"
+      },
+      "personalTag": null,
+      "messages": {
+        "scrollbarWidth": 0,
+        "scrollHeight": 671,
+        "clientHeight": 134,
+        "overflowY": "auto"
+      },
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    "final": {
+      "headerSmall": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 16,
+        "width": 82.6,
+        "text": "会话 e3c96326"
+      },
+      "quick": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 98,
+        "text": "哪条路线最快"
+      },
+      "missing": null,
+      "headerButton": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 74,
+        "text": "新建对话"
+      },
+      "routeAction": {
+        "fontSize": "12px",
+        "lineHeight": "normal",
+        "height": 36,
+        "width": 308,
+        "text": "地图查看"
+      },
+      "personalTag": null,
+      "messages": {
+        "scrollbarWidth": 0,
+        "scrollHeight": 2114,
+        "clientHeight": 134,
+        "overflowY": "auto"
+      },
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      }
+    },
+    "console_errors": [
+      "error:Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "error:Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  }
+]

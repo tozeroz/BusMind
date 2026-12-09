@@ -27,6 +27,10 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import maplibregl from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
+import {
+  sliceRidingSegment,
+  stationCoordinate
+} from '../utils/routeSegment'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { getMapLines, getMapStations, getRoadSegments } from '@/api/map'
@@ -88,7 +92,6 @@ const stopLabelsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 1, 16,
 const stopLabelsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 0.3, 16, 0.3, 17, 0.3]
 const routeSegmentSourceId = 'route-segment'
 const routeSegmentStopsSourceId = 'route-segment-stops'
-const routeSegmentMatchTolerance = 0.006
 const routesPathDimmedOpacity = ['interpolate', ['linear'], ['zoom'], 10, 0.24, 14, 0.28, 17, 0.32]
 
 function isRetryableError(error) {
@@ -942,57 +945,7 @@ function clearRouteSegment() {
 
 /** 解析站点坐标：支持 {longitude,latitude}、{lng,lat}、[lng,lat]，或只给站号。 */
 function segmentStationCoordinate(station) {
-  if (!station) return null
-  if (Array.isArray(station)) {
-    return isValidCoordinate(station) ? [Number(station[0]), Number(station[1])] : null
-  }
-  if (isValidCoordinate(station.coordinates)) {
-    return [Number(station.coordinates[0]), Number(station.coordinates[1])]
-  }
-  const lng = Number(station.longitude ?? station.lng ?? station.lon)
-  const lat = Number(station.latitude ?? station.lat)
-  if (Number.isFinite(lng) && Number.isFinite(lat)) return [lng, lat]
-  return stopCoordinate(resolveStop(station.station_id ?? station.stop_id ?? station.id))
-}
-
-function nearestRouteVertexIndex(coordinates, target) {
-  if (!target || !coordinates?.length) return -1
-  const latitudeScale = Math.cos((target[1] * Math.PI) / 180)
-  let nearestIndex = -1
-  let nearestDistance = Infinity
-  coordinates.forEach((coordinate, index) => {
-    if (!isValidCoordinate(coordinate)) return
-    const deltaLng = (Number(coordinate[0]) - target[0]) * latitudeScale
-    const deltaLat = Number(coordinate[1]) - target[1]
-    const distance = deltaLng * deltaLng + deltaLat * deltaLat
-    if (distance < nearestDistance) {
-      nearestDistance = distance
-      nearestIndex = index
-    }
-  })
-  return nearestIndex
-}
-
-function coordinateDistance(first, second) {
-  if (!first || !second) return Infinity
-  const latitudeScale = Math.cos((first[1] * Math.PI) / 180)
-  const deltaLng = (second[0] - first[0]) * latitudeScale
-  const deltaLat = second[1] - first[1]
-  return Math.sqrt(deltaLng * deltaLng + deltaLat * deltaLat)
-}
-
-/** 截取上车站到下车站之间的线路顶点；站点离线路太远时返回 null，由调用方回退。 */
-function sliceRidingSegment(coordinates, boardingCoordinate, alightingCoordinate) {
-  if (!coordinates?.length || !boardingCoordinate || !alightingCoordinate) return null
-  const boardingIndex = nearestRouteVertexIndex(coordinates, boardingCoordinate)
-  const alightingIndex = nearestRouteVertexIndex(coordinates, alightingCoordinate)
-  if (boardingIndex < 0 || alightingIndex < 0) return null
-  if (coordinateDistance(coordinates[boardingIndex], boardingCoordinate) > routeSegmentMatchTolerance) return null
-  if (coordinateDistance(coordinates[alightingIndex], alightingCoordinate) > routeSegmentMatchTolerance) return null
-  const start = Math.min(boardingIndex, alightingIndex)
-  const end = Math.max(boardingIndex, alightingIndex)
-  const sliced = coordinates.slice(start, end + 1)
-  return sliced.length >= 2 ? sliced : null
+  return stationCoordinate(station, (stopId) => stopCoordinate(resolveStop(stopId)))
 }
 
 /** 换乘路线按 segments 拆段；单段路线退化为「上车站—下车站」。 */
