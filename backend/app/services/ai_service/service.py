@@ -450,6 +450,17 @@ class AiTravelService:
             resolved_slots["route_id"] = selected_route_id
 
         if resolution.mode == AiMode.QA and not routes:
+            if _is_route_request(effective_request.question):
+                # "哪条路线最快" 没有起终点时属于路线推荐，应追问起点/终点，
+                # 而不是回「不在能力范围内」或「查实时信息」。
+                missing_stations = ["start_station_id", "end_station_id"]
+                return self._clarification_result(
+                    effective_request,
+                    missing_stations,
+                    _missing_fields_answer(missing_stations),
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                )
             answer = _context_question_answer(effective_request.question)
             if answer == CAPABILITY_ANSWER:
                 # Out-of-scope questions are answered, not treated as a missing
@@ -935,6 +946,32 @@ _REALTIME_QUESTION_HINTS = (
     "满载",
     "准点",
 )
+
+# 没有起终点时，这些问题仍然属于「路线推荐」，应追问站点而不是回能力边界。
+_ROUTE_INTENT_HINTS = (
+    "路线",
+    "线路",
+    "推荐",
+    "哪条",
+    "哪个方案",
+    "最快",
+    "最舒适",
+    "最舒服",
+    "少走路",
+    "少步行",
+    "少换乘",
+    "直达",
+    "怎么走",
+    "怎么去",
+    "怎么坐",
+    "出行方案",
+    "规划",
+)
+
+
+def _is_route_request(question: str | None) -> bool:
+    text = (question or "").casefold()
+    return any(hint in text for hint in _ROUTE_INTENT_HINTS)
 
 
 def _missing_fields_answer(missing_fields: list[str]) -> str:

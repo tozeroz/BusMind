@@ -191,6 +191,21 @@ async def test_context_free_realtime_question_asks_for_station():
     assert "哪个站" in result.answer
 
 
+@pytest.mark.parametrize(
+    "question",
+    ["哪条路线最快", "推荐一条路线", "哪条路线不太挤"],
+)
+@pytest.mark.asyncio
+async def test_route_questions_without_stations_ask_for_them(question):
+    service = AiTravelService(StaticRecommender([]))
+
+    result = await service.answer(AiTravelRequest(question=question))
+
+    assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
+    assert result.missing_fields == ["start_station_id", "end_station_id"]
+    assert "起点" in result.answer and "终点" in result.answer
+
+
 @pytest.mark.asyncio
 async def test_unrelated_question_gets_capability_boundary():
     service = AiTravelService(StaticRecommender([]))
