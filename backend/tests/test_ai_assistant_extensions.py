@@ -6,6 +6,7 @@ clarification wording, and the capability-boundary answer.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,8 @@ from app.schemas.ai_travel import AiMode, AiTravelRequest, AiTravelStatus
 from app.services.ai_service import AiTravelService
 from app.services.ai_service.faq import CAPABILITY_ANSWER, find_faq_entry
 from app.services.ai_service.orchestration import RuleBasedTravelOrchestrator
+from app.services.ai_service.personalization import build_profile
+from app.services.ai_service.service import invalidate_profile_cache
 from app.schemas.recommendation import RouteRecommendation
 
 
@@ -194,8 +197,9 @@ async def test_unrelated_question_gets_capability_boundary():
 
     result = await service.answer(AiTravelRequest(question="帮我写一首关于春天的诗"))
 
-    assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
+    assert result.status == AiTravelStatus.COMPLETED
     assert result.answer == CAPABILITY_ANSWER
+    assert result.missing_fields == []
 
 
 def _weather_overview(*, rain_mm: float | None = 0.0, temperature: float = 27.0):
@@ -281,4 +285,113 @@ async def test_route_answer_carries_weather_in_evidence():
     payload = client.messages[-1]["content"]
     assert '"weather"' in payload
     assert "rainfall_mm" in payload
+
+
+def test_build_profile_decays_recent_selections():
+    now = datetime(2026, 12, 9, tzinfo=timezone.utc)
+    profile = build_profile(
+        [
+            {
+                "selected_route_id": 854,
+                "origin_name": "A",
+                "destination_name": "B",
+                "created_at": now - timedelta(days=1),
+            },
+            {
+                "selected_route_id": 852,
+                "origin_name": "A",
+                "destination_name": "B",
+                "created_at": now - timedelta(days=90),
+            },
+        ],
+        now=now,
+    )
+
+    assert profile is not None
+    assert profile.line_weights["854"] > profile.line_weights["852"]
+    assert profile.line_counts["854"] == 1
+    assert profile.od_line_counts[("a", "b", "854")] == 1
+    assert profile.sample_size == 2
+
+
+def _history(route_id: int, *, days_ago: int = 1):
+    return {
+        "selected_route_id": route_id,
+        "origin_name": "起点站",
+        "destination_name": "终点站",
+        "created_at": datetime.now(timezone.utc) - timedelta(days=days_ago),
+    }
+
+
+@pytest.mark.asyncio
+async def test_personalization_boosts_history_line_and_reports_reason():
+    invalidate_profile_cache()
+    routes = [_route(852, score=86.0), _route(854, score=85.0)]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=RecordingClient(),
+        history_provider=lambda user_id: [_history(854), _history(854, days_ago=3)],
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="帮我推荐路线",
+            start_station_id=1,
+            end_station_id=2,
+            user_id=7,
+        )
+    )
+
+    assert result.recommended_route_id == routes[1].route_id
+    assert result.personalization is not None
+    assert result.personalization["applied"] is True
+    assert result.personalization["profile_version"] == "v1"
+    assert result.personalization["reasons"]
+    assert "相似起终点" in result.personalization["reasons"][0]
+
+
+@pytest.mark.asyncio
+async def test_personalization_stays_off_for_anonymous_requests():
+    invalidate_profile_cache()
+    routes = [_route(852, score=86.0), _route(854, score=85.0)]
+    calls: list[int] = []
+
+    def provider(user_id: int):
+        calls.append(user_id)
+        return [_history(854)]
+
+    service = AiTravelService(StaticRecommender(routes), history_provider=provider)
+
+    result = await service.answer(
+        AiTravelRequest(question="帮我推荐路线", start_station_id=1, end_station_id=2)
+    )
+
+    assert result.personalization is None
+    assert calls == []
+
+
+@pytest.mark.asyncio
+async def test_profile_is_cached_for_five_minutes():
+    invalidate_profile_cache()
+    routes = [_route(852, score=86.0), _route(854, score=85.0)]
+    calls: list[int] = []
+
+    def provider(user_id: int):
+        calls.append(user_id)
+        return [_history(854)]
+
+    service = AiTravelService(StaticRecommender(routes), history_provider=provider)
+
+    for _ in range(2):
+        await service.answer(
+            AiTravelRequest(
+                question="帮我推荐路线",
+                start_station_id=1,
+                end_station_id=2,
+                user_id=11,
+            )
+        )
+
+    assert calls == [11]
+
 

@@ -3,6 +3,9 @@
     <div>
       <p class="eyebrow">&#x5173;&#x8054;&#x8DEF;&#x7EBF;</p>
       <h4>{{ route.title }}</h4>
+      <p v-if="route.personalization?.applied" class="ai-personal-tag" :title="personalizationTitle">
+        &#x6309;&#x4F60;&#x7684;&#x5386;&#x53F2;&#x504F;&#x597D;
+      </p>
     </div>
     <div class="recommend-meta compact-meta">
       <span>{{ route.eta }} &#x5206;&#x949F;</span>
@@ -18,8 +21,14 @@
 </template>
 
 <script setup>
-defineProps({ route: { type: Object, required: true } })
+import { computed } from 'vue'
+
+const props = defineProps({ route: { type: Object, required: true } })
 defineEmits(['map', 'explain', 'next'])
+
+const personalizationTitle = computed(() =>
+  (props.route.personalization?.reasons || []).join('；')
+)
 </script>
 
 <style scoped>
@@ -27,5 +36,6 @@ defineEmits(['map', 'explain', 'next'])
 .ai-route-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
 .ai-route-actions .primary-button { grid-row:auto; grid-column:1/-1; }
 .ai-route-actions button { min-height:36px; padding:0 12px; font-size:12px; }
+.ai-personal-tag { display:inline-block; margin:6px 0 0; padding:2px 8px; border-radius:999px; color:#17334a; background:#ffd09c; font-size:12px; font-weight:700; }
 </style>
 

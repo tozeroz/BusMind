@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { askAiTravel } from '@/api/ai'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
+import { getStoredUser } from '@/api/user'
 import { preferenceForTurn } from '../preferenceFromText'
 import { pickRecommendedRoute } from '../routeSelection'
 
@@ -39,12 +40,15 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     try {
       const journey = getJourneyContext?.() || {}
       const inferredPreference = preferenceForTurn(text, Boolean(conversationId.value))
+      const storedUser = getStoredUser()
+      const userId = Number(storedUser?.user_id ?? storedUser?.id)
       const payload = {
         question: text,
         ...(conversationId.value ? { conversation_id: conversationId.value } : {}),
         ...(isPositiveStationId(journey.startStationId) ? { start_station_id: Number(journey.startStationId) } : {}),
         ...(isPositiveStationId(journey.endStationId) ? { end_station_id: Number(journey.endStationId) } : {}),
         ...(options.routeId ? { route_id: options.routeId } : {}),
+        ...(Number.isInteger(userId) && userId > 0 ? { user_id: userId } : {}),
         ...(inferredPreference ? { preference: inferredPreference } : {})
       }
       if (Array.isArray(journey.rawRoutes) && journey.rawRoutes.length) {
@@ -68,7 +72,12 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
       updateReply(replyId, `${data.answer || '\u540e\u7aef\u672a\u8fd4\u56de\u56de\u7b54\u3002'}${reminderText}${degradedText}`)
 
       const relatedRoute = pickRecommendedRoute(data)
-      if (relatedRoute) currentRoute.value = normalizeRoute(relatedRoute)
+      if (relatedRoute) {
+        currentRoute.value = {
+          ...normalizeRoute(relatedRoute),
+          personalization: data.personalization || null
+        }
+      }
       return data
     } catch (error) {
       status.value = 'error'

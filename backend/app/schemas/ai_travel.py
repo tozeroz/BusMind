@@ -46,6 +46,7 @@ class AiTravelRequest(StrictModel):
     route_id: str | None = Field(default=None, max_length=100)
     start_station_id: int | None = Field(default=None, gt=0)
     end_station_id: int | None = Field(default=None, gt=0)
+    user_id: int | None = Field(default=None, gt=0)
     preference: Preference = Preference.BALANCED
     context: dict[str, Any] | None = None
 
@@ -76,3 +77,4 @@ class AiTravelResult(StrictModel):
     fallback: bool
     conversation_id: str
     resolved_slots: dict[str, Any] = Field(default_factory=dict)
+    personalization: dict[str, Any] | None = None

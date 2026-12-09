@@ -182,6 +182,32 @@ class QueryHistoryResponse(BaseModel):
     total: int
 
 
+class UserQueryHistoryCreate(BaseModel):
+    """Record one route selection so the assistant can personalise at read time."""
+
+    origin_name: Optional[str] = None
+    destination_name: Optional[str] = None
+    selected_route_id: Optional[int] = None
+    query_type: str = "route"
+    query_content: Optional[str] = None
+    result_summary: Optional[str] = None
+
+    @field_validator("selected_route_id")
+    @classmethod
+    def validate_selected_route_id(cls, value: Optional[int]) -> Optional[int]:
+        if value is not None and value <= 0:
+            raise ValueError("selected_route_id must be positive")
+        return value
+
+    @field_validator("query_type")
+    @classmethod
+    def validate_query_type(cls, value: str) -> str:
+        text = (value or "route").strip()
+        if not text or text.startswith("__"):
+            raise ValueError("query_type is invalid")
+        return text
+
+
 class UserFavoriteDTO(BaseModel):
     favorite_id: int
     user_id: int

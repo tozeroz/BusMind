@@ -3,7 +3,9 @@ from __future__ import annotations
 import inspect
 import logging
 import sys
+import time
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -45,10 +47,50 @@ from app.services.ai_service.weather_context import (
     build_weather_reminder,
     summarize_overview,
 )
+from app.services.ai_service.personalization import (
+    UserProfile,
+    apply_personalization,
+    build_profile,
+)
 from llm.prompts.travel_assistant import SYSTEM_PROMPT, build_user_prompt
 from llm.providers.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 
 logger = logging.getLogger(__name__)
+
+_PROFILE_CACHE_TTL_SECONDS = 300.0
+_profile_cache: dict[int, tuple[float, UserProfile]] = {}
+_profile_cache_lock = RLock()
+
+
+def _profile_cache_get(user_id: int) -> UserProfile | None:
+    now = time.monotonic()
+    with _profile_cache_lock:
+        item = _profile_cache.get(user_id)
+        if item is None:
+            return None
+        expires_at, profile = item
+        if expires_at <= now:
+            _profile_cache.pop(user_id, None)
+            return None
+        return profile
+
+
+def _profile_cache_put(user_id: int, profile: UserProfile) -> None:
+    with _profile_cache_lock:
+        _profile_cache[user_id] = (
+            time.monotonic() + _PROFILE_CACHE_TTL_SECONDS,
+            profile,
+        )
+
+
+def invalidate_profile_cache(user_id: int | None = None) -> None:
+    """Drop cached profiles (all users, or one)."""
+
+    with _profile_cache_lock:
+        if user_id is None:
+            _profile_cache.clear()
+        else:
+            _profile_cache.pop(user_id, None)
 
 
 class AiTravelService:
@@ -59,12 +101,14 @@ class AiTravelService:
         store: ConversationStore | None = None,
         orchestrator: RuleBasedTravelOrchestrator | None = None,
         weather_provider: Any | None = None,
+        history_provider: Any | None = None,
     ) -> None:
         self.recommendation_service = recommendation_service
         self.client = client if client is not None else self._build_default_client()
         self.store = store or conversation_store
         self.orchestrator = orchestrator or RuleBasedTravelOrchestrator()
         self.weather_provider = weather_provider
+        self.history_provider = history_provider
 
     async def answer(self, request: AiTravelRequest) -> AiTravelResult:
         snapshot = self.store.get(request.conversation_id)
@@ -406,13 +450,42 @@ class AiTravelService:
             resolved_slots["route_id"] = selected_route_id
 
         if resolution.mode == AiMode.QA and not routes:
+            answer = _context_question_answer(effective_request.question)
+            if answer == CAPABILITY_ANSWER:
+                # Out-of-scope questions are answered, not treated as a missing
+                # slot: returning needs_clarification would ask for 起点/终点.
+                return AiTravelResult(
+                    answer=answer,
+                    mode=AiMode.QA,
+                    status=AiTravelStatus.COMPLETED,
+                    used_tools=[],
+                    related_routes=[],
+                    recommended_route_id=None,
+                    reminders=[],
+                    fallback=False,
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                )
             return self._clarification_result(
                 effective_request,
                 ["context.items"],
-                _context_question_answer(effective_request.question),
+                answer,
                 conversation_id=conversation_id,
                 resolved_slots=resolved_slots,
             )
+
+        personalization_payload: dict[str, Any] | None = None
+        if effective_request.user_id is not None and routes:
+            profile = await self._load_profile(effective_request.user_id)
+            if profile is not None:
+                origin_name = routes[0].boarding_station.station_name
+                destination_name = routes[0].alighting_station.station_name
+                routes, personalization_payload = apply_personalization(
+                    routes,
+                    profile,
+                    origin=origin_name,
+                    destination=destination_name,
+                )
 
         recommended_route_id = routes[0].route_id if routes else None
         routes = _limit_evidence_routes(routes, recommended_route_id)
@@ -485,6 +558,7 @@ class AiTravelService:
                     fallback=False,
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
+                    personalization=personalization_payload,
                 )
             except DeepSeekError as exc:
                 # Provider details stay in server logs; the user-facing reminder
@@ -507,6 +581,7 @@ class AiTravelService:
             fallback=True,
             conversation_id=conversation_id,
             resolved_slots=resolved_slots,
+            personalization=personalization_payload,
         )
 
     async def _resolve_named_stations(
@@ -570,6 +645,27 @@ class AiTravelService:
             and updated.end_station_id is not None
         )
         return updated, has_pair, None
+
+    async def _load_profile(self, user_id: int) -> UserProfile | None:
+        """Aggregate the user's history, cached for 5 minutes."""
+
+        cached = _profile_cache_get(user_id)
+        if cached is not None:
+            return cached
+        if self.history_provider is None:
+            return None
+        try:
+            records = self.history_provider(user_id)
+            if inspect.isawaitable(records):
+                records = await records
+        except Exception as exc:  # pragma: no cover - depends on live database
+            logger.warning("personalization history failed for user %s: %s", user_id, exc)
+            return None
+        profile = build_profile(records)
+        if profile is None:
+            return None
+        _profile_cache_put(user_id, profile)
+        return profile
 
     async def _load_weather(self) -> dict[str, Any] | None:
         """Best-effort weather summary; never blocks or fails the answer."""

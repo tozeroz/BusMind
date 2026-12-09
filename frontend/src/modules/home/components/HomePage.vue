@@ -302,7 +302,7 @@ import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
 import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
-import { triggerArrivalRefresh } from '@/api/user'
+import { addUserQueryHistory, getStoredUser, triggerArrivalRefresh } from '@/api/user'
 import { addLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
 const refreshArrivals = () => {
@@ -1188,6 +1188,22 @@ const handleSelectRoute = (route) => {
   }
 }
 
+const recordRouteSelection = (route, lineIds) => {
+  const user = getStoredUser()
+  const userId = Number(user?.user_id ?? user?.id)
+  const lineId = Number(lineIds?.[0] ?? route.line_id ?? route.id)
+  if (!Number.isInteger(userId) || userId <= 0) return
+  if (!Number.isInteger(lineId) || lineId <= 0) return
+  // Read-time personalisation uses this history; failures must never block the UI.
+  addUserQueryHistory({
+    origin_name: query.start || '',
+    destination_name: query.end || '',
+    selected_route_id: lineId,
+    query_type: 'route',
+    result_summary: route.title || ''
+  }).catch(() => {})
+}
+
 const applyRecommendedRoute = (route) => {
   clearStationEtaRefreshTimer()
   selectedLineDetail.value = null
@@ -1204,6 +1220,7 @@ const applyRecommendedRoute = (route) => {
     ? route.line_ids
     : [route.id || route.line_id].filter(Boolean)
   const routeKey = route.routeId || route.id || route.line_id
+  recordRouteSelection(route, lineIds)
   const mapApi = busMapRef.value
   if (!mapApi?.ensureLineGeometry || !lineIds.length) {
     notice.value = `已选择路线：${selectedRecommendedRoute.value.title}`

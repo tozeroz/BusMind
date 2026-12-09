@@ -84,7 +84,43 @@ def get_ai_service(
     return AiTravelService(
         recommendation_service,
         weather_provider=get_weather_service().get_overview,
+        history_provider=load_user_query_history,
     )
+
+
+def load_user_query_history(user_id: int, limit: int = 60) -> list[dict[str, object]]:
+    """Read the user's recent route selections for read-time personalisation.
+
+    Uses its own short-lived session so the AI dependency graph stays unchanged
+    (the profile itself is cached for five minutes in the AI service).
+    """
+
+    from app.models.user import QueryHistory
+    from app.services.user_service import FAVORITE_QUERY_TYPE
+
+    db = SessionLocal()
+    try:
+        rows = (
+            db.query(QueryHistory)
+            .filter(
+                QueryHistory.user_id == user_id,
+                QueryHistory.query_type != FAVORITE_QUERY_TYPE,
+            )
+            .order_by(QueryHistory.created_at.desc())
+            .limit(limit)
+            .all()
+        )
+        return [
+            {
+                "selected_route_id": row.selected_route_id,
+                "origin_name": row.origin_name,
+                "destination_name": row.destination_name,
+                "created_at": row.created_at,
+            }
+            for row in rows
+        ]
+    finally:
+        db.close()
 
 
 _weather_service: WeatherService | None = None

@@ -9,11 +9,13 @@ from app.services.user_service import (
     get_current_user as get_current_user_service,
     update_user,
     get_user_history,
+    add_query_history,
     get_user_favorites,
     add_user_favorite,
     delete_user_favorite,
     send_register_email_code,
 )
+from app.services.ai_service.service import invalidate_profile_cache
 from app.services.email_service import EmailServiceConfigError, EmailServiceError
 from app.schemas.user_schema import (
     UserRegisterRequest,
@@ -26,7 +28,8 @@ from app.schemas.user_schema import (
     QueryHistoryResponse,
     UserFavoriteResponse,
     UserFavoriteRequest,
-    UserFavoriteDTO
+    UserFavoriteDTO,
+    UserQueryHistoryCreate,
 )
 from app.models.user import User
 from app.services.scheduler_service import get_default_scheduler
@@ -259,6 +262,44 @@ async def get_query_history(
 ):
     history_response = get_user_history(db, current_user.user_id, page, limit)
     return build_response(0, "success", history_response.model_dump(mode="json"))
+
+
+@router.post(
+    "/me/query-history",
+    response_model=ApiResponse,
+    status_code=201,
+    summary="Record User Route Selection",
+    responses={
+        201: {"description": "Recorded"},
+        400: {"description": "Bad request"},
+        401: {"description": "Unauthorized"}
+    }
+)
+async def create_query_history(
+    request: UserQueryHistoryCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        history = add_query_history(
+            db,
+            current_user.user_id,
+            request.query_type,
+            request.query_content,
+            request.result_summary or "",
+            origin_name=request.origin_name,
+            destination_name=request.destination_name,
+            selected_route_id=request.selected_route_id,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=build_response(40001, str(e)).model_dump()
+        )
+    # The aggregate is cached for 5 minutes; drop it so the next answer sees
+    # the selection the user just made.
+    invalidate_profile_cache(current_user.user_id)
+    return build_response(0, "success", history.model_dump(mode="json"))
 
 
 @router.get(
