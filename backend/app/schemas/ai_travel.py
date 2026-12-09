@@ -47,6 +47,7 @@ class AiTravelRequest(StrictModel):
     start_station_id: int | None = Field(default=None, gt=0)
     end_station_id: int | None = Field(default=None, gt=0)
     user_id: int | None = Field(default=None, gt=0)
+    personalization_enabled: bool | None = None
     preference: Preference = Preference.BALANCED
     context: dict[str, Any] | None = None
 

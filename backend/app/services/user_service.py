@@ -282,8 +282,22 @@ def add_query_history(
     return _history_dto(new_history)
 
 
-def _favorite_dto(record: QueryHistory) -> UserFavoriteDTO:
-    return UserFavoriteDTO(
+def clear_user_query_history(db: Session, user_id: int) -> int:
+    """Delete the user's route-selection history; favorites are kept intact."""
+
+    deleted = (
+        db.query(QueryHistory)
+        .filter(
+            QueryHistory.user_id == user_id,
+            QueryHistory.query_type != FAVORITE_QUERY_TYPE,
+        )
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return int(deleted)
+
+
+def _favorite_dto(record: QueryHistory) -> UserFavoriteDTO:    return UserFavoriteDTO(
         favorite_id=record.history_id,
         user_id=int(record.user_id),
         favorite_type=record.query_content or "route",

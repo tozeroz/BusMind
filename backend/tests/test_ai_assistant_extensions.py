@@ -371,6 +371,33 @@ async def test_personalization_stays_off_for_anonymous_requests():
 
 
 @pytest.mark.asyncio
+async def test_personalization_can_be_disabled_by_the_user():
+    invalidate_profile_cache()
+    routes = [_route(852, score=86.0), _route(854, score=85.0)]
+    calls: list[int] = []
+
+    def provider(user_id: int):
+        calls.append(user_id)
+        return [_history(854)]
+
+    service = AiTravelService(StaticRecommender(routes), history_provider=provider)
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="帮我推荐路线",
+            start_station_id=1,
+            end_station_id=2,
+            user_id=11,
+            personalization_enabled=False,
+        )
+    )
+
+    assert result.personalization is None
+    assert result.recommended_route_id == routes[0].route_id
+    assert calls == []
+
+
+@pytest.mark.asyncio
 async def test_profile_is_cached_for_five_minutes():
     invalidate_profile_cache()
     routes = [_route(852, score=86.0), _route(854, score=85.0)]

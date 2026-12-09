@@ -475,7 +475,8 @@ class AiTravelService:
             )
 
         personalization_payload: dict[str, Any] | None = None
-        if effective_request.user_id is not None and routes:
+        personalization_allowed = effective_request.personalization_enabled is not False
+        if personalization_allowed and effective_request.user_id is not None and routes:
             profile = await self._load_profile(effective_request.user_id)
             if profile is not None:
                 origin_name = routes[0].boarding_station.station_name

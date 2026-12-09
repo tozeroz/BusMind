@@ -272,3 +272,39 @@ def test_get_query_history(client, test_user):
     assert data["code"] == 0
     assert "histories" in data["data"]
     assert "total" in data["data"]
+
+
+def test_record_and_clear_personalization_history(client, test_user):
+    token = _login_token(client, test_user)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    for route_id in (852, 854):
+        created = client.post(
+            "/api/v1/users/me/query-history",
+            json={
+                "origin_name": "Yishun Int",
+                "destination_name": "Opp Khatib Stn Exit A",
+                "selected_route_id": route_id,
+            },
+            headers=headers,
+        )
+        assert created.status_code == 201
+
+    history = client.get("/api/v1/users/me/query-history", headers=headers).json()["data"]
+    assert history["total"] >= 2
+
+    favorites_before = client.get(
+        "/api/v1/users/me/favorites", headers=headers
+    ).json()["data"]["total"]
+
+    cleared = client.delete("/api/v1/users/me/query-history", headers=headers)
+    assert cleared.status_code == 200
+    assert cleared.json()["data"]["deleted"] >= 2
+
+    after = client.get("/api/v1/users/me/query-history", headers=headers).json()["data"]
+    assert after["total"] == 0
+    # Clearing personalisation must not touch favourites.
+    favorites_after = client.get(
+        "/api/v1/users/me/favorites", headers=headers
+    ).json()["data"]["total"]
+    assert favorites_after == favorites_before

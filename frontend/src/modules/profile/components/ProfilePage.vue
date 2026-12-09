@@ -27,6 +27,7 @@
             </div>
             <div class="profile-column">
               <RecentActivityCard :histories="histories" />
+              <PersonalizationCard @cleared="loadProfile" />
             </div>
           </div>
         </template>
@@ -41,11 +42,12 @@ import ProfileHero from './ProfileHero.vue'
 import ProfileAccountCard from './ProfileAccountCard.vue'
 import FavoriteRoutesCard from './FavoriteLinesCard.vue'
 import RecentActivityCard from './QueryHistoryCard.vue'
+import PersonalizationCard from './PersonalizationCard.vue'
 
 const {
   user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
   displayName, avatarText, roleText,
-  goToLogin, saveProfile, cancelEdit, removeFavorite
+  loadProfile, goToLogin, saveProfile, cancelEdit, removeFavorite
 } = useProfilePage()
 </script>
 

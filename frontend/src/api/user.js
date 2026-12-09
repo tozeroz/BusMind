@@ -16,6 +16,7 @@ export const triggerArrivalRefresh = () => request.post('/users/me/refresh-arriv
 export const updateCurrentUser = (data) => request.patch('/users/me', data)
 export const getUserQueryHistory = (params) => request.get('/users/me/query-history', { params })
 export const addUserQueryHistory = (data) => request.post('/users/me/query-history', data)
+export const clearUserQueryHistory = () => request.delete('/users/me/query-history')
 export const getUserFavorites = (params) => request.get('/users/me/favorites', { params })
 export const addUserFavorite = (data) => request.post('/users/me/favorites', data)
 export const deleteUserFavorite = (favoriteId) => request.delete(`/users/me/favorites/${favoriteId}`)

@@ -10,6 +10,7 @@ from app.services.user_service import (
     update_user,
     get_user_history,
     add_query_history,
+    clear_user_query_history,
     get_user_favorites,
     add_user_favorite,
     delete_user_favorite,
@@ -300,6 +301,25 @@ async def create_query_history(
     # the selection the user just made.
     invalidate_profile_cache(current_user.user_id)
     return build_response(0, "success", history.model_dump(mode="json"))
+
+
+@router.delete(
+    "/me/query-history",
+    response_model=ApiResponse,
+    status_code=200,
+    summary="Clear Personalization History",
+    responses={
+        200: {"description": "Cleared"},
+        401: {"description": "Unauthorized"}
+    }
+)
+async def clear_query_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    deleted = clear_user_query_history(db, current_user.user_id)
+    invalidate_profile_cache(current_user.user_id)
+    return build_response(0, "success", {"deleted": deleted})
 
 
 @router.get(

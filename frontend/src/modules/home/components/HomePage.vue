@@ -303,6 +303,7 @@ import { getRealtimeVehicles } from '@/api/vehicle'
 import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 import { addUserQueryHistory, getStoredUser, triggerArrivalRefresh } from '@/api/user'
+import { isPersonalizationEnabled } from '@/modules/profile/utils/personalizationSetting'
 import { addLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
 const refreshArrivals = () => {
@@ -1189,6 +1190,7 @@ const handleSelectRoute = (route) => {
 }
 
 const recordRouteSelection = (route, lineIds) => {
+  if (!isPersonalizationEnabled()) return
   const user = getStoredUser()
   const userId = Number(user?.user_id ?? user?.id)
   const lineId = Number(lineIds?.[0] ?? route.line_id ?? route.id)

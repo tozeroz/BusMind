@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { askAiTravel } from '@/api/ai'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
 import { getStoredUser } from '@/api/user'
+import { getPreferredPreference, isPersonalizationEnabled } from '@/modules/profile/utils/personalizationSetting'
 import { preferenceForTurn } from '../preferenceFromText'
 import { pickRecommendedRoute } from '../routeSelection'
 
@@ -40,6 +41,8 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     try {
       const journey = getJourneyContext?.() || {}
       const inferredPreference = preferenceForTurn(text, Boolean(conversationId.value))
+      // Explicit user setting only fills in when the question has no preference.
+      const preference = inferredPreference || getPreferredPreference() || null
       const storedUser = getStoredUser()
       const userId = Number(storedUser?.user_id ?? storedUser?.id)
       const payload = {
@@ -49,7 +52,8 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
         ...(isPositiveStationId(journey.endStationId) ? { end_station_id: Number(journey.endStationId) } : {}),
         ...(options.routeId ? { route_id: options.routeId } : {}),
         ...(Number.isInteger(userId) && userId > 0 ? { user_id: userId } : {}),
-        ...(inferredPreference ? { preference: inferredPreference } : {})
+        personalization_enabled: isPersonalizationEnabled(),
+        ...(preference ? { preference } : {})
       }
       if (Array.isArray(journey.rawRoutes) && journey.rawRoutes.length) {
         payload.context = {
