@@ -55,6 +55,11 @@ const fieldLabel = (field) => ({
 </script>
 
 <style scoped>
-.map-ai-card { grid-template-rows:auto minmax(96px,1fr) auto auto auto; }.ai-panel-header small { display:block; margin-top:4px; color:rgba(255,255,255,.5); font-size:9px; }.ai-panel-actions { display:flex; gap:6px; }.ai-panel-actions button { min-height:30px; padding:0 9px; font-size:10px; }.ai-missing-fields { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; color:rgba(255,255,255,.62); font-size:10px; }.ai-missing-fields b { border-radius:999px; padding:5px 8px; color:#17334a; background:#ffd09c; }
+.map-ai-card { grid-template-rows:auto minmax(96px,1fr) auto auto auto; }
+.ai-panel-header small { display:block; margin-top:4px; color:rgba(255,255,255,.72); font-size:12px; }
+.ai-panel-actions { display:flex; gap:6px; }
+.ai-panel-actions button { min-height:36px; padding:0 12px; font-size:12px; }
+.ai-missing-fields { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; color:rgba(255,255,255,.78); font-size:12px; }
+.ai-missing-fields b { border-radius:999px; padding:6px 10px; color:#17334a; background:#ffd09c; }
 </style>
 

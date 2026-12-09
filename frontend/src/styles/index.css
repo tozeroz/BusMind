@@ -1834,8 +1834,16 @@ label {
   align-content: start;
   gap: 8px;
   min-height: 96px;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding-right: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+.map-ai-messages::-webkit-scrollbar {
+  display: none;
 }
 
 .mini-message {
@@ -1878,7 +1886,7 @@ label {
 .ai-route-result .primary-button {
   grid-row: 1 / span 2;
   grid-column: 2;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
 }

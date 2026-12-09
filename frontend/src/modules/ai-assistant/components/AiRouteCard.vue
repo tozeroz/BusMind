@@ -23,6 +23,9 @@ defineEmits(['map', 'explain', 'next'])
 </script>
 
 <style scoped>
-.ai-route-result { grid-template-columns:1fr; }.ai-route-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }.ai-route-actions .primary-button { grid-row:auto; grid-column:1/-1; }.ai-route-actions button { min-height:32px; padding:0 9px; font-size:11px; }
+.ai-route-result { grid-template-columns:1fr; }
+.ai-route-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.ai-route-actions .primary-button { grid-row:auto; grid-column:1/-1; }
+.ai-route-actions button { min-height:36px; padding:0 12px; font-size:12px; }
 </style>
 

@@ -31,6 +31,8 @@ function submit() {
 </script>
 
 <style scoped>
-.ai-quick-prompts { display:flex; gap:6px; margin-top:10px; overflow-x:auto; padding-bottom:2px; }.ai-quick-prompts button { flex:0 0 auto; border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:6px 9px; color:rgba(255,255,255,.82); font-size:10px; background:rgba(255,255,255,.09); cursor:pointer; }.ai-quick-prompts button:disabled { opacity:.5; }
+.ai-quick-prompts { display:flex; gap:6px; margin-top:10px; overflow-x:auto; padding-bottom:2px; }
+.ai-quick-prompts button { flex:0 0 auto; display:inline-flex; align-items:center; min-height:36px; border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:0 12px; color:rgba(255,255,255,.86); font-size:12px; background:rgba(255,255,255,.09); cursor:pointer; }
+.ai-quick-prompts button:disabled { opacity:.5; }
 </style>
 
