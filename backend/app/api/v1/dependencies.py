@@ -81,7 +81,10 @@ def get_ai_service(
 ) -> AiTravelService:
     if isinstance(recommendation_service, DependsMarker):
         recommendation_service = get_recommendation_service()
-    return AiTravelService(recommendation_service)
+    return AiTravelService(
+        recommendation_service,
+        weather_provider=get_weather_service().get_overview,
+    )
 
 
 _weather_service: WeatherService | None = None

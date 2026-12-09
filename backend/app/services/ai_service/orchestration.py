@@ -69,6 +69,7 @@ class RuleBasedTravelOrchestrator:
     _ALTERNATIVE_WORDS = ("换一条", "换一个", "另一条", "其他路线", "别的路线")
     _EXPLAIN_WORDS = ("为什么", "解释", "原因", "为何")
     _COMPARE_WORDS = ("比较", "对比", "区别", "差别", "哪个更", "谁更", "哪个好", "胜过")
+    _WEATHER_WORDS = ("天气", "下雨", "带伞", "紫外线", "气温", "温度", "闷热", "雨大")
     # Route intent beats FAQ: "从 A 到 B 怎么走，顺带说下票价" should still route.
     _ROUTE_INTENT_WORDS = (
         "怎么走",
@@ -124,6 +125,9 @@ class RuleBasedTravelOrchestrator:
             # free-form model comparison.
             inferred_mode = AiMode.SUGGEST
             action = "compare"
+        elif self._looks_like_weather(question):
+            inferred_mode = AiMode.QA
+            action = "weather"
         elif self._looks_like_faq(question):
             inferred_mode = AiMode.QA
             action = "faq"
@@ -206,6 +210,13 @@ class RuleBasedTravelOrchestrator:
         """Stable policy questions (fare, lost & found, ...) bypass routing."""
 
         if find_faq_entry(question) is None:
+            return False
+        return not any(word in question for word in self._ROUTE_INTENT_WORDS)
+
+    def _looks_like_weather(self, question: str) -> bool:
+        """Weather questions are answered from NEA context, not route search."""
+
+        if not any(word in question for word in self._WEATHER_WORDS):
             return False
         return not any(word in question for word in self._ROUTE_INTENT_WORDS)
 

@@ -196,3 +196,89 @@ async def test_unrelated_question_gets_capability_boundary():
 
     assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
     assert result.answer == CAPABILITY_ANSWER
+
+
+def _weather_overview(*, rain_mm: float | None = 0.0, temperature: float = 27.0):
+    return SimpleNamespace(
+        available=True,
+        location=SimpleNamespace(area="Yishun", latitude=1.43, longitude=103.83),
+        current=SimpleNamespace(
+            temperature_c=temperature,
+            forecast="Light Rain" if rain_mm else "Partly Cloudy (Day)",
+            forecast_zh="小雨" if rain_mm else "局部多云",
+        ),
+        today=SimpleNamespace(temperature_high_c=32.0, temperature_low_c=25.0),
+        rainfall_mm=rain_mm,
+        uv=SimpleNamespace(value=7.0, level="High"),
+        source="NEA/data.gov.sg",
+        observed_at=None,
+        stale=False,
+    )
+
+
+def test_orchestrator_marks_weather_questions():
+    orchestrator = RuleBasedTravelOrchestrator()
+
+    weather = orchestrator.resolve(AiTravelRequest(question="现在天气怎么样，要带伞吗"), None)
+    assert weather.action == "weather"
+
+    route = orchestrator.resolve(
+        AiTravelRequest(question="下雨了从 Yishun Int 到 Khatib 怎么走"), None
+    )
+    assert route.action != "weather"
+
+
+@pytest.mark.asyncio
+async def test_weather_action_answers_from_provider():
+    service = AiTravelService(
+        StaticRecommender([]),
+        weather_provider=lambda: _weather_overview(rain_mm=1.2),
+    )
+
+    result = await service.answer(AiTravelRequest(question="现在天气怎么样，要带伞吗"))
+
+    assert result.status == AiTravelStatus.COMPLETED
+    assert result.used_tools == ["weather_overview"]
+    assert "Yishun" in result.answer
+    assert "带伞" in result.answer
+    assert "NEA" in result.answer
+
+
+@pytest.mark.asyncio
+async def test_weather_provider_failure_degrades_without_inventing():
+    def broken():
+        raise RuntimeError("NEA down")
+
+    service = AiTravelService(StaticRecommender([]), weather_provider=broken)
+
+    result = await service.answer(AiTravelRequest(question="现在天气怎么样"))
+
+    assert result.status == AiTravelStatus.DEGRADED
+    assert result.fallback is True
+    assert "拿不到天气" in result.answer
+
+
+@pytest.mark.asyncio
+async def test_route_answer_carries_weather_in_evidence():
+    client = RecordingClient()
+    routes = [_route(852, eta=5.8, score=86.9)]
+    service = AiTravelService(
+        StaticRecommender(routes),
+        client=client,
+        weather_provider=lambda: _weather_overview(rain_mm=2.0),
+    )
+
+    result = await service.answer(
+        AiTravelRequest(
+            question="从起点站到终点站怎么走",
+            start_station_id=1,
+            end_station_id=2,
+        )
+    )
+
+    assert result.status == AiTravelStatus.COMPLETED
+    assert "步行段建议带伞" in "；".join(result.reminders)
+    payload = client.messages[-1]["content"]
+    assert '"weather"' in payload
+    assert "rainfall_mm" in payload
+

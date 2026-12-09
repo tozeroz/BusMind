@@ -40,6 +40,11 @@ from app.services.ai_service.comparison import (
     select_routes_for_comparison,
 )
 from app.services.ai_service.faq import CAPABILITY_ANSWER, find_faq_entry
+from app.services.ai_service.weather_context import (
+    build_weather_answer,
+    build_weather_reminder,
+    summarize_overview,
+)
 from llm.prompts.travel_assistant import SYSTEM_PROMPT, build_user_prompt
 from llm.providers.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 
@@ -53,11 +58,13 @@ class AiTravelService:
         client: DeepSeekClient | Any | None = None,
         store: ConversationStore | None = None,
         orchestrator: RuleBasedTravelOrchestrator | None = None,
+        weather_provider: Any | None = None,
     ) -> None:
         self.recommendation_service = recommendation_service
         self.client = client if client is not None else self._build_default_client()
         self.store = store or conversation_store
         self.orchestrator = orchestrator or RuleBasedTravelOrchestrator()
+        self.weather_provider = weather_provider
 
     async def answer(self, request: AiTravelRequest) -> AiTravelResult:
         snapshot = self.store.get(request.conversation_id)
@@ -137,6 +144,37 @@ class AiTravelService:
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
+
+        if resolution.action == "weather":
+            summary = await self._load_weather()
+            if summary is None:
+                return AiTravelResult(
+                    answer=(
+                        "暂时拿不到天气数据（NEA 接口不可用或未配置）。"
+                        "可以先告诉我起点和终点，我按常规时间给候选路线，你再决定要不要提前出门。"
+                    ),
+                    mode=AiMode.QA,
+                    status=AiTravelStatus.DEGRADED,
+                    used_tools=[],
+                    related_routes=[],
+                    recommended_route_id=None,
+                    reminders=["天气数据源暂不可用"],
+                    fallback=True,
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                )
+            return AiTravelResult(
+                answer=build_weather_answer(summary),
+                mode=AiMode.QA,
+                status=AiTravelStatus.COMPLETED,
+                used_tools=["weather_overview"],
+                related_routes=[],
+                recommended_route_id=None,
+                reminders=[],
+                fallback=False,
+                conversation_id=conversation_id,
+                resolved_slots=resolved_slots,
+            )
 
         routes = _extract_routes_from_context(request.context)
         context_routes = list(routes)
@@ -378,13 +416,19 @@ class AiTravelService:
 
         recommended_route_id = routes[0].route_id if routes else None
         routes = _limit_evidence_routes(routes, recommended_route_id)
+        weather_summary = await self._load_weather()
         evidence_context = _build_evidence_context(
             effective_request,
             routes,
             source=evidence_source,
             recommended_route_id=recommended_route_id,
+            weather=weather_summary,
         )
         reminders = self._build_reminders(routes)
+        if weather_summary is not None:
+            weather_reminder = build_weather_reminder(weather_summary)
+            if weather_reminder:
+                reminders.append(weather_reminder)
 
         selected_route_id = recommended_route_id
         snapshot_routes = (
@@ -526,6 +570,20 @@ class AiTravelService:
             and updated.end_station_id is not None
         )
         return updated, has_pair, None
+
+    async def _load_weather(self) -> dict[str, Any] | None:
+        """Best-effort weather summary; never blocks or fails the answer."""
+
+        if self.weather_provider is None:
+            return None
+        try:
+            overview = self.weather_provider()
+            if inspect.isawaitable(overview):
+                overview = await overview
+        except Exception as exc:  # pragma: no cover - depends on live NEA API
+            logger.warning("weather provider failed: %s", exc)
+            return None
+        return summarize_overview(overview)
 
     def _clarification_result(
         self,
@@ -721,6 +779,7 @@ def _build_evidence_context(
     *,
     source: str,
     recommended_route_id: str | None,
+    weather: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return {
         "contract_version": "1.0",
@@ -735,10 +794,12 @@ def _build_evidence_context(
             "source": source,
             "recommended_route_id": recommended_route_id,
             "routes": _routes_to_evidence(routes),
+            "weather": weather,
             "data_notes": {
                 "load_is_prediction": True,
                 "history_is_aggregated": True,
                 "traffic_may_be_stale": True,
+                "weather_is_context_only": True,
             },
         },
         "missing_information": [],
