@@ -259,6 +259,7 @@
           @map="applyRecommendedRoute"
           @explain="explainAiRoute"
           @next="nextAiRoute"
+          @feedback="sendAiFeedback"
         />
       </Transition>
     </section>
@@ -303,6 +304,7 @@ import { getRealtimeVehicles } from '@/api/vehicle'
 import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 import { addUserQueryHistory, getStoredUser, triggerArrivalRefresh } from '@/api/user'
+import { postAiFeedback } from '@/api/ai'
 import { isPersonalizationEnabled } from '@/modules/profile/utils/personalizationSetting'
 import { addLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
@@ -1187,6 +1189,13 @@ const handleSelectRoute = (route) => {
   } else {
     mapApi?.focusRouteById?.(lineId, { preserveStopId: stationId })
   }
+}
+
+const sendAiFeedback = (helpful) => {
+  postAiFeedback({
+    helpful: Boolean(helpful),
+    conversation_id: aiConversationId.value || undefined
+  }).catch(() => {})
 }
 
 const recordRouteSelection = (route, lineIds) => {

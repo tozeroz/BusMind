@@ -28,6 +28,30 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     if (target) Object.assign(target, { content, role })
   }
 
+  /**
+   * 打字机效果：服务端一次返回完整答案，这里按块显示，降低“长回答突然出现”的突兀感。
+   * 上限约 1.8s，避免长文本让用户等太久。
+   */
+  const revealReply = async (id, content, role = 'assistant') => {
+    const text = String(content || '')
+    const target = messages.value.find((message) => message.id === id)
+    if (!target || !text || typeof window === 'undefined') {
+      updateReply(id, text, role)
+      return
+    }
+    const chunks = Math.max(1, Math.min(80, Math.ceil(text.length / 4)))
+    const chunkSize = Math.max(1, Math.ceil(text.length / chunks))
+    const delay = Math.max(10, Math.min(24, Math.round(1600 / chunks)))
+    target.content = ''
+    target.role = role
+    for (let end = chunkSize; end < text.length; end += chunkSize) {
+      if (!messages.value.includes(target)) return
+      target.content = text.slice(0, end)
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
+    target.content = text
+  }
+
   async function send(question, options = {}) {
     const text = String(question || '').trim()
     if (!text || isSending.value) return null
@@ -73,8 +97,7 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
       const reminders = Array.isArray(data.reminders) ? data.reminders.filter(Boolean) : []
       const reminderText = reminders.length ? `\n\n\u63d0\u9192\uff1a${reminders.join('\uff1b')}` : ''
       const degradedText = fallback.value ? '\n\n\u5f53\u524d AI \u670d\u52a1\u5df2\u964d\u7ea7\uff0c\u4ee5\u540e\u7aef\u672c\u5730\u6a21\u677f\u56de\u7b54\u3002' : ''
-      updateReply(replyId, `${data.answer || '\u540e\u7aef\u672a\u8fd4\u56de\u56de\u7b54\u3002'}${reminderText}${degradedText}`)
-
+      await revealReply(replyId, `${data.answer || '\u540e\u7aef\u672a\u8fd4\u56de\u56de\u7b54\u3002'}${reminderText}${degradedText}`)
       const relatedRoute = pickRecommendedRoute(data)
       if (relatedRoute) {
         currentRoute.value = {

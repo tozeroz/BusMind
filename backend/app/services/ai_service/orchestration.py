@@ -1,14 +1,22 @@
 from __future__ import annotations
 
+import json
+import logging
+import os
 import re
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from pathlib import Path
 from threading import RLock
+from typing import Any
 from uuid import uuid4
 
+from app.core.intelligence_settings import settings
 from app.schemas.ai_travel import AiMode, AiTravelRequest
 from app.schemas.recommendation import Preference, RouteRecommendation
 from app.services.ai_service.faq import find_faq_entry
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
@@ -23,12 +31,23 @@ class ConversationSnapshot:
 
 
 class ConversationStore:
-    """Small process-local LRU store for short-lived assistant conversations."""
+    """Small process-local LRU store for short-lived assistant conversations.
 
-    def __init__(self, max_conversations: int = 500) -> None:
+    When ``persist_path`` is configured the snapshots are also written to a JSON
+    file (atomic replace), so a backend restart keeps the last conversations
+    instead of silently losing them.
+    """
+
+    def __init__(
+        self,
+        max_conversations: int = 500,
+        persist_path: str | Path | None = None,
+    ) -> None:
         self.max_conversations = max_conversations
+        self.persist_path = Path(persist_path) if persist_path else None
         self._items: OrderedDict[str, ConversationSnapshot] = OrderedDict()
         self._lock = RLock()
+        self._load()
 
     def get(self, conversation_id: str | None) -> ConversationSnapshot | None:
         if not conversation_id:
@@ -45,6 +64,7 @@ class ConversationStore:
             self._items.move_to_end(snapshot.conversation_id)
             while len(self._items) > self.max_conversations:
                 self._items.popitem(last=False)
+            self._persist_locked()
 
     def create_id(self) -> str:
         return uuid4().hex
@@ -52,6 +72,73 @@ class ConversationStore:
     def clear(self) -> None:
         with self._lock:
             self._items.clear()
+            self._persist_locked()
+
+    def _load(self) -> None:
+        if self.persist_path is None or not self.persist_path.exists():
+            return
+        try:
+            payload = json.loads(self.persist_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            logger.warning("AI conversation store snapshot is unreadable: %s", self.persist_path)
+            return
+        if not isinstance(payload, list):
+            return
+        for item in payload:
+            snapshot = _snapshot_from_dict(item)
+            if snapshot is not None:
+                self._items[snapshot.conversation_id] = snapshot
+        while len(self._items) > self.max_conversations:
+            self._items.popitem(last=False)
+
+    def _persist_locked(self) -> None:
+        if self.persist_path is None:
+            return
+        payload = [_snapshot_to_dict(snapshot) for snapshot in self._items.values()]
+        try:
+            self.persist_path.parent.mkdir(parents=True, exist_ok=True)
+            temp_path = self.persist_path.with_suffix(self.persist_path.suffix + ".tmp")
+            temp_path.write_text(
+                json.dumps(payload, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            os.replace(temp_path, self.persist_path)
+        except OSError as exc:  # pragma: no cover - depends on the filesystem
+            logger.warning("failed to persist AI conversations: %s", exc)
+
+
+def _snapshot_to_dict(snapshot: ConversationSnapshot) -> dict[str, Any]:
+    return {
+        "conversation_id": snapshot.conversation_id,
+        "routes": [route.model_dump(mode="json") for route in snapshot.routes],
+        "start_station_id": snapshot.start_station_id,
+        "end_station_id": snapshot.end_station_id,
+        "preference": snapshot.preference.value,
+        "selected_route_id": snapshot.selected_route_id,
+        "alternative_history": list(snapshot.alternative_history),
+    }
+
+
+def _snapshot_from_dict(payload: Any) -> ConversationSnapshot | None:
+    if not isinstance(payload, dict) or not payload.get("conversation_id"):
+        return None
+    try:
+        routes = [
+            RouteRecommendation.model_validate(item)
+            for item in payload.get("routes", [])
+        ]
+        preference = Preference(payload.get("preference") or Preference.BALANCED.value)
+    except (ValueError, TypeError):
+        return None
+    return ConversationSnapshot(
+        conversation_id=str(payload["conversation_id"]),
+        routes=routes,
+        start_station_id=payload.get("start_station_id"),
+        end_station_id=payload.get("end_station_id"),
+        preference=preference,
+        selected_route_id=payload.get("selected_route_id"),
+        alternative_history=list(payload.get("alternative_history") or []),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,4 +383,6 @@ def _extract_route_index(question: str) -> int | None:
     return int(match.group(1)) - 1 if match and int(match.group(1)) > 0 else None
 
 
-conversation_store = ConversationStore()
+conversation_store = ConversationStore(
+    persist_path=settings.ai_conversation_store_path
+)

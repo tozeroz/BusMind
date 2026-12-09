@@ -96,6 +96,7 @@ def load_user_query_history(user_id: int, limit: int = 60) -> list[dict[str, obj
     """
 
     from app.models.user import QueryHistory
+    from app.services.ai_feedback import FEEDBACK_QUERY_TYPE
     from app.services.user_service import FAVORITE_QUERY_TYPE
 
     db = SessionLocal()
@@ -104,7 +105,7 @@ def load_user_query_history(user_id: int, limit: int = 60) -> list[dict[str, obj
             db.query(QueryHistory)
             .filter(
                 QueryHistory.user_id == user_id,
-                QueryHistory.query_type != FAVORITE_QUERY_TYPE,
+                QueryHistory.query_type.notin_([FAVORITE_QUERY_TYPE, FEEDBACK_QUERY_TYPE]),
             )
             .order_by(QueryHistory.created_at.desc())
             .limit(limit)

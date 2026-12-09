@@ -40,6 +40,18 @@ async def get_bus_arrival_scheduler_status(
     )
 
 
+@router.get("/ai/feedback-stats", response_model=ApiResponse)
+async def get_ai_feedback_stats(
+    _admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+) -> ApiResponse:
+    """有帮助/没帮助的聚合结果（管理端）。"""
+
+    from app.services.ai_feedback import feedback_summary
+
+    return success_response(feedback_summary(db), "req_admin_ai_feedback_stats")
+
+
 @router.post("/bus-arrival/refresh", response_model=ApiResponse)
 async def refresh_bus_arrival(
     request: LtaBusArrivalAdminRefreshRequest,

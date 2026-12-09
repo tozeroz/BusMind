@@ -157,6 +157,10 @@ class IntelligenceSettings:
     deepseek_timeout_seconds: float = _env_float("DEEPSEEK_TIMEOUT_SECONDS", 20.0)
     deepseek_max_tokens: int = _env_int("DEEPSEEK_MAX_TOKENS", 700)
     deepseek_temperature: float = _env_float("DEEPSEEK_TEMPERATURE", 0.2)
+    # Optional JSON snapshot for AI conversations; empty means memory-only.
+    ai_conversation_store_path: str | None = _env_text(
+        "BUSMIND_AI_CONVERSATION_STORE", None
+    )
 
     lta_account_key: str | None = _api_key("LTA_ACCOUNT_KEY")
     lta_base_url: str = _env_text(

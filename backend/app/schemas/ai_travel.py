@@ -66,6 +66,16 @@ class AiTravelRequest(StrictModel):
         return self
 
 
+class AiFeedbackRequest(StrictModel):
+    """One thumbs-up / thumbs-down on an assistant answer."""
+
+    helpful: bool
+    conversation_id: str | None = Field(default=None, max_length=64)
+    question: str | None = Field(default=None, max_length=1000)
+    reason: str | None = Field(default=None, max_length=200)
+    mode: str | None = Field(default=None, max_length=20)
+
+
 class AiTravelResult(StrictModel):
     answer: str
     mode: AiMode
