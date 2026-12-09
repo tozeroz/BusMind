@@ -86,6 +86,10 @@ const stopsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 1, 15, 1]
 const stopsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 0.3, 15, 0.3]
 const stopLabelsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 1, 16, 1, 17, 1]
 const stopLabelsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 0.3, 16, 0.3, 17, 0.3]
+const routeSegmentSourceId = 'route-segment'
+const routeSegmentStopsSourceId = 'route-segment-stops'
+const routeSegmentMatchTolerance = 0.006
+const routesPathDimmedOpacity = ['interpolate', ['linear'], ['zoom'], 10, 0.24, 14, 0.28, 17, 0.32]
 
 function isRetryableError(error) {
   // Network-level failures (no response received) are worth retrying.
@@ -272,6 +276,7 @@ function getStopRoutes(stopId) {
 
 function clearSelection() {
   hideTrafficHeatmap()
+  clearRouteSegment()
   selectedStopForRoutes = null
   areRoutesVisible = false
   setSelectedStopState(null)
@@ -284,6 +289,7 @@ function clearSelection() {
 
 function highlightRoute(feature, options = {}) {
   hideTrafficHeatmap()
+  clearRouteSegment()
   const preservedStopId = options.preserveStopId ?? null
   const preservedStopFeature = preservedStopId !== null
     ? findStopFeature(preservedStopId)
@@ -304,6 +310,7 @@ function highlightRoute(feature, options = {}) {
 
 function highlightStop(stopId) {
   hideTrafficHeatmap()
+  clearRouteSegment()
   selectedStopForRoutes = null
   setSelectedStopState(stopId)
   setStopsDimmed(false)
@@ -316,6 +323,7 @@ function highlightStop(stopId) {
 
 function highlightStopReachableRoutes(stop) {
   hideTrafficHeatmap()
+  clearRouteSegment()
   const resolvedStop = resolveStop(stop)
   if (!resolvedStop) return []
 
@@ -493,6 +501,16 @@ function addRouteSources() {
     type: 'geojson',
     data: emptyFeatureCollection
   })
+
+  map.addSource(routeSegmentSourceId, {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+
+  map.addSource(routeSegmentStopsSourceId, {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
 }
 
 function addRouteLayers() {
@@ -616,6 +634,50 @@ function addRouteLayers() {
       'text-halo-color': '#ffffff',
       'text-halo-width': 1,
       'text-opacity': 1
+    }
+  })
+
+  map.addLayer({
+    id: 'route-segment-bg',
+    type: 'line',
+    source: routeSegmentSourceId,
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round'
+    },
+    paint: {
+      'line-color': '#ffffff',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6.4, 14, 9.4, 17, 12.4],
+      'line-opacity': 0.96,
+      'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.14]
+    }
+  })
+
+  map.addLayer({
+    id: 'route-segment',
+    type: 'line',
+    source: routeSegmentSourceId,
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round'
+    },
+    paint: {
+      'line-color': routeRed,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.6, 14, 5.8, 17, 8],
+      'line-opacity': 1
+    }
+  })
+
+  map.addLayer({
+    id: 'route-segment-stops',
+    type: 'circle',
+    source: routeSegmentStopsSourceId,
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 15, 7.5, 18, 10],
+      'circle-color': ['case', ['boolean', ['get', 'is_alighting'], false], routeRed, '#ffffff'],
+      'circle-stroke-color': routeRed,
+      'circle-stroke-width': 2.4,
+      'circle-opacity': 1
     }
   })
 }
@@ -865,6 +927,208 @@ function bindRouteLayerEvents() {
   })
 }
 
+function setRouteSegmentMode(active) {
+  setLayerPaintProperty('routes-path', 'line-opacity', active ? routesPathDimmedOpacity : 1)
+  setLayerPaintProperty('routes-path-bg', 'line-opacity', active ? 0.55 : 1)
+  setLayerPaintProperty('route-path-arrows', 'text-opacity', active ? 0.22 : 1)
+}
+
+/** 清空“本次乘坐区间”高亮，并恢复整条线路的原始透明度。 */
+function clearRouteSegment() {
+  setSourceData(routeSegmentSourceId, emptyFeatureCollection)
+  setSourceData(routeSegmentStopsSourceId, emptyFeatureCollection)
+  setRouteSegmentMode(false)
+}
+
+/** 解析站点坐标：支持 {longitude,latitude}、{lng,lat}、[lng,lat]，或只给站号。 */
+function segmentStationCoordinate(station) {
+  if (!station) return null
+  if (Array.isArray(station)) {
+    return isValidCoordinate(station) ? [Number(station[0]), Number(station[1])] : null
+  }
+  if (isValidCoordinate(station.coordinates)) {
+    return [Number(station.coordinates[0]), Number(station.coordinates[1])]
+  }
+  const lng = Number(station.longitude ?? station.lng ?? station.lon)
+  const lat = Number(station.latitude ?? station.lat)
+  if (Number.isFinite(lng) && Number.isFinite(lat)) return [lng, lat]
+  return stopCoordinate(resolveStop(station.station_id ?? station.stop_id ?? station.id))
+}
+
+function nearestRouteVertexIndex(coordinates, target) {
+  if (!target || !coordinates?.length) return -1
+  const latitudeScale = Math.cos((target[1] * Math.PI) / 180)
+  let nearestIndex = -1
+  let nearestDistance = Infinity
+  coordinates.forEach((coordinate, index) => {
+    if (!isValidCoordinate(coordinate)) return
+    const deltaLng = (Number(coordinate[0]) - target[0]) * latitudeScale
+    const deltaLat = Number(coordinate[1]) - target[1]
+    const distance = deltaLng * deltaLng + deltaLat * deltaLat
+    if (distance < nearestDistance) {
+      nearestDistance = distance
+      nearestIndex = index
+    }
+  })
+  return nearestIndex
+}
+
+function coordinateDistance(first, second) {
+  if (!first || !second) return Infinity
+  const latitudeScale = Math.cos((first[1] * Math.PI) / 180)
+  const deltaLng = (second[0] - first[0]) * latitudeScale
+  const deltaLat = second[1] - first[1]
+  return Math.sqrt(deltaLng * deltaLng + deltaLat * deltaLat)
+}
+
+/** 截取上车站到下车站之间的线路顶点；站点离线路太远时返回 null，由调用方回退。 */
+function sliceRidingSegment(coordinates, boardingCoordinate, alightingCoordinate) {
+  if (!coordinates?.length || !boardingCoordinate || !alightingCoordinate) return null
+  const boardingIndex = nearestRouteVertexIndex(coordinates, boardingCoordinate)
+  const alightingIndex = nearestRouteVertexIndex(coordinates, alightingCoordinate)
+  if (boardingIndex < 0 || alightingIndex < 0) return null
+  if (coordinateDistance(coordinates[boardingIndex], boardingCoordinate) > routeSegmentMatchTolerance) return null
+  if (coordinateDistance(coordinates[alightingIndex], alightingCoordinate) > routeSegmentMatchTolerance) return null
+  const start = Math.min(boardingIndex, alightingIndex)
+  const end = Math.max(boardingIndex, alightingIndex)
+  const sliced = coordinates.slice(start, end + 1)
+  return sliced.length >= 2 ? sliced : null
+}
+
+/** 换乘路线按 segments 拆段；单段路线退化为「上车站—下车站」。 */
+function routeTransferLegs(route, features) {
+  const segments = Array.isArray(route?.segments) ? route.segments.filter(Boolean) : []
+  if (segments.length) {
+    return segments.map((segment, index) => ({
+      lineId: Number(segment.line_id) || 0,
+      boarding: segment.boarding_station
+        || (index === 0 ? route.boarding_station : null)
+        || { station_id: segment.boarding_station_id },
+      alighting: segment.alighting_station
+        || (index === segments.length - 1 ? route.alighting_station : null)
+        || { station_id: segment.alighting_station_id }
+    }))
+  }
+
+  return [{
+    lineId: features.length === 1
+      ? (Number(features[0].properties.line_id) || Number(features[0].id) || 0)
+      : 0,
+    boarding: route?.boarding_station,
+    alighting: route?.alighting_station
+  }]
+}
+
+function segmentEndpointFeature(coordinate, { isAlighting, station }) {
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: coordinate },
+    properties: {
+      stop_id: String(station?.station_id ?? station?.stop_id ?? ''),
+      stop_name: station?.station_name || station?.stop_name || '',
+      is_alighting: Boolean(isAlighting)
+    }
+  }
+}
+
+/**
+ * 按上车站—下车站区间聚焦地图：只 fit 本次乘坐区间并高亮，
+ * 不再把整条线路缩放到地图里；坐标缺失时逐级回退。
+ */
+function focusRouteSegment(route = {}) {
+  if (!map || !map.getSource('routes-path')) return null
+
+  const requestedIds = route.lineIds ?? route.line_ids ?? route.routeId ?? route.id
+  const ids = [...new Set(
+    (Array.isArray(requestedIds) ? requestedIds : [requestedIds])
+      .map((value) => Number(value))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  )]
+  const features = ids.map((id) => findRouteFeature(id)).filter(Boolean)
+  if (!features.length) return null
+
+  hideTrafficHeatmap()
+  clearRouteSegment()
+  selectedStopForRoutes = null
+  setSelectedStopState(null)
+  setStopsDimmed(true)
+
+  const segmentFeatures = []
+  const endpointFeatures = []
+  const routeStops = new Map()
+
+  features.forEach((feature) => {
+    routeStopFeatures(feature.geometry.coordinates).forEach((stopFeature) => {
+      routeStops.set(String(stopFeature.properties.stop_id), stopFeature)
+    })
+  })
+
+  routeTransferLegs(route, features).forEach((leg) => {
+    const feature = leg.lineId ? findRouteFeature(leg.lineId) : features[0]
+    if (!feature) return
+
+    const boardingCoordinate = segmentStationCoordinate(leg.boarding)
+    const alightingCoordinate = segmentStationCoordinate(leg.alighting)
+    const sliced = sliceRidingSegment(feature.geometry?.coordinates || [], boardingCoordinate, alightingCoordinate)
+
+    if (sliced) {
+      segmentFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: sliced },
+        properties: {
+          line_id: Number(feature.properties.line_id) || Number(feature.id) || 0,
+          line_name: feature.properties.line_name || '',
+          display_color: feature.properties.display_color || ''
+        }
+      })
+    }
+    if (boardingCoordinate) {
+      endpointFeatures.push(segmentEndpointFeature(boardingCoordinate, { isAlighting: false, station: leg.boarding }))
+    }
+    if (alightingCoordinate) {
+      endpointFeatures.push(segmentEndpointFeature(alightingCoordinate, { isAlighting: true, station: leg.alighting }))
+    }
+  })
+
+  setSourceData('routes', emptyFeatureCollection)
+  setSourceData('routes-path', createFeatureCollection(features))
+  setSourceData('stops-highlight', createFeatureCollection([...routeStops.values()]))
+  setSourceData('stops-highlight-selected', emptyFeatureCollection)
+
+  const highlightCoordinates = segmentFeatures.flatMap((feature) => feature.geometry.coordinates)
+  const endpointCoordinates = endpointFeatures.map((feature) => feature.geometry.coordinates)
+
+  // 回退：拿不到区间时先只聚焦上下车站，再不行才聚焦整条线路。
+  if (!segmentFeatures.length) {
+    if (endpointCoordinates.length) {
+      scheduleFocusOnCoordinates(endpointCoordinates, 15.5)
+    } else {
+      scheduleFocusOnCoordinates(
+        features.flatMap((feature) => feature.geometry.coordinates),
+        features.length > 1 ? 13.6 : 14
+      )
+    }
+    return {
+      ...features[0].properties,
+      coordinates: endpointCoordinates,
+      line_ids: features.map((feature) => feature.properties.line_id),
+      segment_applied: false
+    }
+  }
+
+  setSourceData(routeSegmentSourceId, createFeatureCollection(segmentFeatures))
+  setSourceData(routeSegmentStopsSourceId, createFeatureCollection(endpointFeatures))
+  setRouteSegmentMode(true)
+  scheduleFocusOnCoordinates([...highlightCoordinates, ...endpointCoordinates], 15.6)
+
+  return {
+    ...features[0].properties,
+    coordinates: highlightCoordinates,
+    line_ids: features.map((feature) => feature.properties.line_id),
+    segment_applied: true
+  }
+}
+
 function focusRoutesByIds(routeIds, options = {}) {
   const ids = [...new Set(
     (Array.isArray(routeIds) ? routeIds : [routeIds])
@@ -875,6 +1139,7 @@ function focusRoutesByIds(routeIds, options = {}) {
   if (!features.length || !map || !map.getSource('routes-path')) return null
 
   hideTrafficHeatmap()
+  clearRouteSegment()
   const preservedStopId = options.preserveStopId ?? null
   const preservedStopFeature = preservedStopId !== null
     ? findStopFeature(preservedStopId)
@@ -1272,6 +1537,7 @@ function showStationRoutes(stop) {
 function showAllRoutes() {
   if (!map || !map.getSource('routes')) return
   hideTrafficHeatmap()
+  clearRouteSegment()
   selectedStopForRoutes = null
   areRoutesVisible = true
   setStopsDimmed(false)
@@ -1285,6 +1551,7 @@ function showAllRoutes() {
 function hideRoutes() {
   if (!map || !map.getSource('routes')) return
   hideTrafficHeatmap()
+  clearRouteSegment()
   selectedStopForRoutes = null
   areRoutesVisible = false
   setSourceData('routes', emptyFeatureCollection)
@@ -1356,6 +1623,8 @@ defineExpose({
   clearSelection,
   focusRouteById,
   focusRoutesByIds,
+  focusRouteSegment,
+  clearRouteSegment,
   ensureLineGeometry,
   focusStopByName,
   reloadMapData,

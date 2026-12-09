@@ -221,7 +221,7 @@
         <SelectedRouteDetailCard
           v-if="selectedRecommendedRoute && !isAiChatOpen"
           :route="selectedRecommendedRoute"
-          @close="selectedRecommendedRoute = null"
+          @close="closeSelectedRoute"
         />
         <SelectedLineDetailCard
           v-else-if="selectedLineDetail && !isAiChatOpen"
@@ -1214,14 +1214,28 @@ const applyRecommendedRoute = (route) => {
     .then(() => {
       const current = selectedRecommendedRoute.value
       if (!current || (current.routeId || current.id) !== routeKey) return
-      const focusedRoute = busMapRef.value?.focusRoutesByIds?.(lineIds)
+      const focusedRoute = busMapRef.value?.focusRouteSegment?.({
+        lineIds,
+        routeId: routeKey,
+        boarding: current.boarding_station,
+        alighting: current.alighting_station,
+        segments: current.segments
+      })
+        || busMapRef.value?.focusRoutesByIds?.(lineIds)
         || busMapRef.value?.focusRouteById(route.id || route.line_id)
       if (focusedRoute) Object.assign(current, focusedRoute)
-      notice.value = `已在地图中定位：${current.title}`
+      notice.value = focusedRoute?.segment_applied
+        ? `已在地图中定位乘坐区间：${current.title}`
+        : `已在地图中定位：${current.title}`
     })
     .catch(() => {
       notice.value = '路线已选中，地图线路几何加载失败'
     })
+}
+
+const closeSelectedRoute = () => {
+  selectedRecommendedRoute.value = null
+  busMapRef.value?.clearRouteSegment?.()
 }
 
 const startFloatDrag = (event) => {
