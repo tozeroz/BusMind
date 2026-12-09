@@ -15,11 +15,12 @@
     </div>
     <aside class="today-preference">
       <span>今日出行偏好</span>
-      <strong>未设置</strong>
-      <p>普通检索使用综合推荐；可在 AI 助手中说明“最快 / 少走路 / 不太挤”。</p>
+      <strong>{{ labels[travelProfile?.effective_preference] || '加载中' }}</strong>
+      <p>可在下方查看历史分析、调整偏好；AI 中的本轮明确要求优先。</p>
     </aside>
   </section>
 </template>
 <script setup>
-defineProps({ displayName: { type: String, required: true }, avatarText: { type: String, required: true }, roleText: { type: String, required: true } })
+defineProps({ displayName: { type: String, required: true }, avatarText: { type: String, required: true }, roleText: { type: String, required: true }, travelProfile: Object })
+const labels = { balanced: '均衡', comfort: '舒适', fastest: '最快', less_walking: '少步行', less_transfer: '少换乘' }
 </script>

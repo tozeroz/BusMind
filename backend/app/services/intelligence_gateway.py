@@ -21,6 +21,7 @@ class StationData:
     station_name: str
     longitude: float
     latitude: float
+    bus_stop_code: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

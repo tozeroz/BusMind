@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-09",
+  "online_verified": false,
+  "request_executed": false,
+  "status": "awaiting_explicit_user_authorization",
+  "destination": "api.deepseek.com",
+  "payload_scope": "isolated review account aggregated preference and candidate route metrics; no raw history or account identifier",
+  "reason": "Automatic approval review rejected the proposed online probe because explicit authorization for the specific payload and external destination was required.",
+  "fallback_verified_separately": true
+}

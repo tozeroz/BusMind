@@ -87,6 +87,8 @@ class PredictedLoadSummary(StrictModel):
 
 
 class RouteRecommendation(StrictModel):
+    selection_token: str | None = None
+    personalization: dict = Field(default_factory=dict)
     route_id: str
     line_ids: list[int]
     segments: list[RouteSegment]
@@ -104,6 +106,8 @@ class RouteRecommendation(StrictModel):
 
 
 class RecommendRoutesResult(StrictModel):
+    recommended_route_id: str | None = None
+    personalization: dict = Field(default_factory=dict)
     items: list[RouteRecommendation]
     best_experience_route_id: str
     fastest_route_id: str

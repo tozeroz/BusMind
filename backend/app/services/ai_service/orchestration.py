@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import re
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from threading import RLock
 from uuid import uuid4
 
 from app.schemas.ai_travel import AiMode, AiTravelRequest
 from app.schemas.recommendation import Preference, RouteRecommendation
+from app.services.ai_service.station_resolution import extract_station_name_plan
 
 
 @dataclass(slots=True)
@@ -19,6 +20,9 @@ class ConversationSnapshot:
     preference: Preference = Preference.BALANCED
     selected_route_id: str | None = None
     alternative_history: list[str] = field(default_factory=list)
+    preference_source: str = 'default'
+    active_domain: str = 'route'
+    domain_slots: dict = field(default_factory=dict)
 
 
 class ConversationStore:
@@ -126,19 +130,17 @@ class RuleBasedTravelOrchestrator:
 
         question_start_id = _extract_station_id(question, is_start=True)
         question_end_id = _extract_station_id(question, is_start=False)
-        explicit_start_id = request.start_station_id or question_start_id
-        explicit_end_id = request.end_station_id or question_end_id
-        start_station_id = explicit_start_id or (
-            snapshot.start_station_id if snapshot else None
-        )
-        end_station_id = explicit_end_id or (
-            snapshot.end_station_id if snapshot else None
-        )
+        names = extract_station_name_plan(question)
+        start_station_id = question_start_id or (request.start_station_id if names.start_name else None) or (snapshot.start_station_id if snapshot else None) or request.start_station_id
+        end_station_id = question_end_id or (request.end_station_id if names.end_name else None) or (snapshot.end_station_id if snapshot else None) or request.end_station_id
         extracted_preference = _extract_preference(question)
         text_mentions_any = (
             question_start_id is not None or question_end_id is not None
         )
         resolved_both = start_station_id is not None and end_station_id is not None
+        if request.mode is None and mode == AiMode.QA and not has_non_route_task and (has_named_station_pair or text_mentions_any):
+            mode = AiMode.SUGGEST
+            action = 'recommend'
         if (
             request.mode is None
             and mode == AiMode.QA
@@ -156,11 +158,7 @@ class RuleBasedTravelOrchestrator:
             # page always sends its current journey ids.
             mode = AiMode.SUGGEST
             action = "recommend"
-        if mode == AiMode.SUGGEST and action == "answer" and (
-            text_mentions_any
-            or extracted_preference is not None
-            or "preference" in request.model_fields_set
-        ):
+        if mode == AiMode.SUGGEST and action == "answer":
             action = "recommend"
         preference = extracted_preference or request.preference
         if (
@@ -246,3 +244,19 @@ def _extract_route_index(question: str) -> int | None:
 
 
 conversation_store = ConversationStore()
+
+
+class ScopedConversationStore:
+    """Keep public conversation ids while isolating authenticated snapshots."""
+    def __init__(self, base, owner):
+        self.base, self.owner = base, owner
+
+    def get(self, conversation_id):
+        item = self.base.get(f'{self.owner}:{conversation_id}') if conversation_id else None
+        return replace(item, conversation_id=conversation_id) if item else None
+
+    def save(self, snapshot):
+        self.base.save(replace(snapshot, conversation_id=f'{self.owner}:{snapshot.conversation_id}'))
+
+    def create_id(self):
+        return self.base.create_id()

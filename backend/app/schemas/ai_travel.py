@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
@@ -48,6 +48,8 @@ class AiTravelRequest(StrictModel):
     end_station_id: int | None = Field(default=None, gt=0)
     preference: Preference = Preference.BALANCED
     context: dict[str, Any] | None = None
+    arrival_stop: str | None = Field(default=None, min_length=1, max_length=120)
+    service_no: str | None = Field(default=None, pattern=r"^[0-9]{1,4}[A-Za-z]?$")
 
     @field_validator("preference", mode="before")
     @classmethod
@@ -65,6 +67,10 @@ class AiTravelRequest(StrictModel):
 
 
 class AiTravelResult(StrictModel):
+    domain: Literal["route", "arrival", "weather", "transit_faq", "general", "unsupported_business"] = "route"
+    answer_source: str = "route_evidence"
+    sources: list[dict[str, Any]] = Field(default_factory=list)
+    payload: dict[str, Any] = Field(default_factory=dict)
     answer: str
     mode: AiMode
     status: AiTravelStatus = AiTravelStatus.COMPLETED

@@ -15,8 +15,9 @@ import {
   saveCurrentUser,
   updateCurrentUser
 } from '@/api/user'
+import { getTravelPreferences, saveTravelPreferences, clearRouteSelections } from '@/api/user'
 import { getApiErrorMessage } from '@/api/response'
-import { clearLocalQueryHistory, getLocalQueryHistory, mergeQueryHistory } from '@/modules/profile/utils/localQueryHistory'
+import { clearLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
 export function useProfilePage() {
   const router = useRouter()
@@ -29,6 +30,35 @@ export function useProfilePage() {
   const authExpired = ref(false)
   const message = ref('')
   const profileForm = reactive({ nickname: '', phone: '', email: '', city: '' })
+  const travelProfile = ref(null)
+  const preferenceForm = reactive({ enabled: true, preference: null })
+  const preferenceSaving = ref(false)
+
+  function syncPreferences(data) {
+    travelProfile.value = data
+    Object.assign(preferenceForm, data.settings)
+  }
+
+  async function savePreferences(reset = false) {
+    preferenceSaving.value = true
+    try {
+      const response = await saveTravelPreferences(reset ? { enabled: true, preference: null } : { ...preferenceForm })
+      syncPreferences(response.data)
+      message.value = reset ? '手动偏好已重置，恢复从历史分析。' : '出行偏好已保存，下次路线查询生效。'
+    } catch (error) {
+      message.value = getApiErrorMessage(error, '偏好保存失败')
+    } finally { preferenceSaving.value = false }
+  }
+
+  async function clearSelections() {
+    preferenceSaving.value = true
+    try {
+      syncPreferences((await clearRouteSelections()).data)
+      histories.value = histories.value.filter(item => item.query_type !== 'route_selection')
+      message.value = '实际选择历史已清除；手动偏好和收藏仍保留。'
+    } catch (error) { message.value = getApiErrorMessage(error, '历史清除失败') }
+    finally { preferenceSaving.value = false }
+  }
 
   const displayName = computed(() => user.nickname || user.username || '乘客')
   const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())
@@ -46,6 +76,7 @@ export function useProfilePage() {
   function clearUserData() {
     favorites.value = []
     histories.value = []
+    travelProfile.value = null
     Object.keys(user).forEach((key) => delete user[key])
     clearLocalQueryHistory()
   }
@@ -55,14 +86,16 @@ export function useProfilePage() {
     message.value = ''
     authExpired.value = false
     try {
-      const [userResponse, favoritesResponse, historyResponse] = await Promise.all([
+      const [userResponse, favoritesResponse, historyResponse, preferenceResponse] = await Promise.all([
         getCurrentUser(),
         getUserFavorites({ page: 1, limit: 20 }),
-        getUserQueryHistory({ page: 1, limit: 20 })
+        getUserQueryHistory({ page: 1, limit: 50 }),
+        getTravelPreferences()
       ])
       Object.assign(user, userResponse.data?.user || userResponse.data || {})
       favorites.value = favoritesResponse.data?.favorites || []
-      histories.value = mergeQueryHistory(historyResponse.data?.histories || [], getLocalQueryHistory())
+      histories.value = historyResponse.data?.histories || []
+      syncPreferences(preferenceResponse.data)
       syncForm()
     } catch (error) {
       if (error?.response?.status === 401) {
@@ -119,6 +152,7 @@ export function useProfilePage() {
   return {
     user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
     displayName, avatarText, roleText,
-    loadProfile, goToLogin, saveProfile, cancelEdit, removeFavorite
+    loadProfile, goToLogin, saveProfile, cancelEdit, removeFavorite,
+    travelProfile, preferenceForm, preferenceSaving, savePreferences, clearSelections
   }
 }

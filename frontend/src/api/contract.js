@@ -4,8 +4,12 @@
  * 存放内容：接口请求函数、请求参数以及响应边界处理代码。
  * 实现功能：为页面和业务组合式函数提供统一、可复用的 HTTP 调用入口。
  */
-// 由运行时 app.openapi() v1.2.0 核对。用于自动检查 79 个操作均有明确前端处理策略。
+// 由运行时 app.openapi() v1.2.0 核对。用于自动检查 84 个操作均有明确前端处理策略。
 export const API_OPERATION_CONTRACT = [
+  { method: 'GET', path: '/api/v1/users/me/preferences', wrapper: 'getTravelPreferences', status: 'connected', note: '个人中心历史画像与有效偏好', deprecated: false },
+  { method: 'PUT', path: '/api/v1/users/me/preferences', wrapper: 'saveTravelPreferences', status: 'connected', note: '保存和重置手动偏好', deprecated: false },
+  { method: 'POST', path: '/api/v1/users/me/route-selections', wrapper: 'recordRouteSelection', status: 'connected', note: '首页实际选择记录', deprecated: false },
+  { method: 'DELETE', path: '/api/v1/users/me/route-selections', wrapper: 'clearRouteSelections', status: 'connected', note: '清除本人实际选择历史', deprecated: false },
   { method: 'GET', path: '/', wrapper: null, status: 'backend_only', note: '后端部署根健康检查，不经 Vite /api 代理', deprecated: false },
   { method: 'GET', path: '/api/v1/', wrapper: 'getApiHealth', status: 'connected', note: '管理端健康状态', deprecated: false },
   { method: 'GET', path: '/api/v1/admin/lta/bus-arrival/scheduler-status', wrapper: 'getBusArrivalSchedulerStatus', status: 'encapsulated', note: '管理端调度状态；当前页面未接入', deprecated: false },

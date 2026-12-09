@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-09",
+  "entry": "http://127.0.0.1:5178/home",
+  "backend": "http://127.0.0.1:8013",
+  "method": "manual browser operations through CUA; real homepage; isolated review account; model disabled in review server",
+  "viewports": [
+    "1366x768",
+    "393x852"
+  ],
+  "observations": [
+    {
+      "input": "现金找零吗",
+      "observed": "official FAQ standard answer, SBS source URL, verification date; no route card"
+    },
+    {
+      "input": "下一班多久到？",
+      "observed": "asks station name/five digit stop code; missing-field chip uses Chinese station label; initial parsing bug fixed and rechecked"
+    },
+    {
+      "input": [
+        "59009站852下一班多久到",
+        "那854呢"
+      ],
+      "observed": "both retrieved upstream predictions for Yishun Int (59009); line switches 852→854, source and timestamp displayed; no route card"
+    },
+    {
+      "input": "这里现在下雨吗",
+      "observed": "default Yishun explicitly labeled when no trip; actual Yishun Int origin in route conversation; NEA source, data time and forecast validity"
+    },
+    {
+      "input": "今天852停运了吗？",
+      "observed": "cannot verify; official LTA link; no model guess or old card"
+    },
+    {
+      "input": "你好",
+      "observed": "general service unavailable under disabled model; no route template after fix"
+    },
+    {
+      "input": [
+        "从59009到59049怎么走",
+        "这里现在下雨吗",
+        "为什么推荐它",
+        "换一条"
+      ],
+      "observed": "route card cleared on weather then original Bus852 explanation restored; clicked alternative and answer/card switched Bus854"
+    },
+    {
+      "input": "选择并查看地图",
+      "observed": "after closing AI automatically, detail displayed Bus854, Yishun Int→Opp Khatib Stn Exit A, same metrics as card and saved-selection confirmation"
+    },
+    {
+      "input": "公交换乘规则是什么",
+      "observed": "long FAQ wraps and scrolls inside narrow panel; source link and input/send remain reachable"
+    },
+    {
+      "input": "新建对话",
+      "observed": "messages/card cleared, welcome shown, next arrival asks station again"
+    },
+    {
+      "input": "resize/zoom",
+      "observed": "trigger clamped back into viewport; hidden while chat is open to avoid overlay; route card scroll allows its buttons and persistent composer"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "domain-mobile-arrival.png",
+      "css_viewport": "393x852",
+      "device_pixel_ratio": 3,
+      "shows": "Yishun Int 59009, 854 upstream prediction, timestamp/source and composer"
+    },
+    {
+      "file": "domain-desktop-map.png",
+      "css_viewport": "1366x768",
+      "device_pixel_ratio": 2,
+      "shows": "selected Bus854 map detail with matching OD/metrics and isolated selection confirmation"
+    }
+  ],
+  "limits": [
+    "Original native browser checks are manual, not full automated browser coverage.",
+    "Supplemental DOM measurements are stored separately; normal general response used a labeled local stub, not a real external model response."
+  ],
+  "supplement": {
+    "normal_general_rendering": "passed with explicitly labeled local_model_stub; no external model call",
+    "normal_general_external": "not verified; additional external-send authorization pending",
+    "evidence": "domain-general-ui-local-mock.json",
+    "mixed_weather_metadata": "actual formal homepage showed location, observed time, validity and weather state"
+  }
+}

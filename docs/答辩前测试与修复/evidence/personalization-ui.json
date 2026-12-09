@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-09",
+  "method": "Observed browser UI and read-only DOM measurements; manual workflow, not an automated browser test suite",
+  "frontend": "http://127.0.0.1:5175",
+  "backend": "http://127.0.0.1:8012",
+  "data": "isolated SQLite user data; existing MySQL transit data; DeepSeek disabled",
+  "observations": [
+    {"case": "cold_start", "account": "review_a", "observed": "当前：均衡 · 系统默认；近30天0次实际选择；暂无实际选择历史", "passed": true},
+    {"case": "save_and_refresh", "account": "review_a", "observed": "少步行 · 手动设置；reload后保持", "passed": true},
+    {"case": "named_query_and_explain", "input": "从 Yishun Int 到 Opp Khatib Stn Exit A 怎么走", "observed": "回答/卡片/解释 Bus 854；按你保存的少步行偏好排序", "passed": true},
+    {"case": "selection_history", "observed": "Yishun Int → Opp Khatib Stn Exit A；已选择Bus854；近30天1次实际选择；证据尚不足", "passed": true},
+    {"case": "off_and_reset", "observed": "关闭后当前均衡·个性化已关闭；重置后自动模式并保留本人1条选择历史", "passed": true},
+    {"case": "second_account_before_probe", "account": "review_b", "observed": "系统默认均衡；0条选择；未继承A的偏好/历史", "passed": true},
+    {"case": "save_and_relogin", "account": "review_a", "observed": "保存舒适后退出重新登录：舒适·手动设置；本人历史仍在", "passed": true},
+    {"case": "alternative", "account": "review_a", "observed": "回答/卡片从Bus854变为Bus852；选择后历史新增Bus852", "passed": true},
+    {"case": "inferred_profile_after_api_probe", "account": "review_b", "observed": "当前：最快·历史推断；近30天3次实际选择；最近30天有3次选择在当次候选中最快指标最优", "passed": true},
+    {"case": "history_recommendation", "account": "review_b", "observed": "Bus854；引用3次同乘坐区间；历史合计排序加分8.0（上限8）", "passed": true},
+    {"case": "corrected_map_detail", "observed": "Bus854；Yishun Int→Opp Khatib Stn Exit A；ETA约0.8分钟、86.9分与当次AI卡一致；已保存到个人选择历史", "passed": true, "note": "采样值非固定值；本次仅修复详情事实，未声称完成站间几何裁切"},
+    {"case": "narrow_layout", "viewport_width": 406, "document_scroll_width": 406, "form_width": 319.2, "passed": true},
+    {"case": "desktop_layout", "viewport_width": 1366, "document_scroll_width": 1366, "passed": true}
+  ],
+  "passed": true
+}

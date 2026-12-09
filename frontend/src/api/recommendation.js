@@ -51,7 +51,7 @@ export function buildRecommendRoutesPayload(options = {}) {
   }
 
   const payload = {
-    preference,
+    ...(options.preference ? { preference } : {}),
     allow_transfer: Boolean(allowTransfer),
     max_transfer_count: maxTransferCount
   }

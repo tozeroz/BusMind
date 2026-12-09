@@ -264,6 +264,7 @@
     </section>
 
     <AiAssistantTrigger
+      v-show="!isAiChatOpen"
       :style="{ left: `${floatPosition.x}px`, top: `${floatPosition.y}px` }"
       @drag-start="startFloatDrag"
       @toggle="toggleAiChat"
@@ -294,8 +295,9 @@ import { useAiTravelConversation } from '@/modules/ai-assistant/composables/useA
 import { searchLocations } from '@/api/location'
 import { getEta, getRealtimePassengerLoad } from '@/api/intelligence'
 import { getCachedBusArrival, getTrafficHeatmap } from '@/api/map'
-import { getProgressiveRouteRecommendations, RECOMMENDATION_PREFERENCES } from '@/api/recommendation'
+import { getProgressiveRouteRecommendations } from '@/api/recommendation'
 import { getPassengerFlowTrend } from '@/api/history'
+import { recordRouteSelection } from '@/api/user'
 import { getLineDetail, getStationDetail } from '@/api/transit'
 import { getApiHealth } from '@/api/health'
 import { getWeatherOverview } from '@/api/weather'
@@ -303,7 +305,6 @@ import { getRealtimeVehicles } from '@/api/vehicle'
 import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 import { triggerArrivalRefresh } from '@/api/user'
-import { addLocalQueryHistory } from '@/modules/profile/utils/localQueryHistory'
 
 const refreshArrivals = () => {
   triggerArrivalRefresh().catch(() => {})
@@ -353,6 +354,12 @@ const selectedInfo = reactive({
   longitude: null
 })
 const floatPosition = reactive({ x: window.innerWidth - 112, y: window.innerHeight - 120 })
+const clampAssistantPosition = () => {
+  floatPosition.x = Math.min(Math.max(8, floatPosition.x), Math.max(8, window.innerWidth - 74))
+  floatPosition.y = Math.min(Math.max(76, floatPosition.y), Math.max(76, window.innerHeight - 74))
+}
+onMounted(() => window.addEventListener('resize', clampAssistantPosition))
+onBeforeUnmount(() => window.removeEventListener('resize', clampAssistantPosition))
 const dragState = reactive({
   dragging: false,
   moved: false,
@@ -798,7 +805,6 @@ const searchRoutes = async () => {
     const { result } = await getProgressiveRouteRecommendations({
       startStationId: startStation.station_id,
       endStationId: endStation.station_id,
-      preference: RECOMMENDATION_PREFERENCES.BALANCED,
       allowTransfer: true,
       maxTransferCount: 2
     })
@@ -806,7 +812,7 @@ const searchRoutes = async () => {
     routeOptions.value = rawRouteOptions.value.map(normalizeRecommendation)
     resolvedJourney.startStationId = Number(startStation.station_id)
     resolvedJourney.endStationId = Number(endStation.station_id)
-    const bestRoute = result.optimal.bestExperience || rawRouteOptions.value[0]
+    const bestRoute = rawRouteOptions.value.find(r => r.route_id === result.recommended_route_id) || rawRouteOptions.value[0]
     const matchedRoute = bestRoute ? normalizeRecommendation(bestRoute) : null
     if (!matchedRoute) {
       notice.value = '后端没有返回可用路线'
@@ -816,12 +822,6 @@ const searchRoutes = async () => {
       ...matchedRoute,
       title: `${startStation.station_name} → ${endStation.station_name}`
     }
-    addLocalQueryHistory({
-      origin_name: startStation.station_name,
-      destination_name: endStation.station_name,
-      selected_route_id: matchedRoute.id || matchedRoute.line_id || null,
-      result_summary: `找到 ${routeOptions.value.length} 条候选路线`
-    })
     notice.value = `已找到 ${routeOptions.value.length} 条候选路线`
   } catch (error) {
     notice.value = getApiErrorMessage(error, '路线检索失败，请检查后端服务和站点数据')
@@ -1189,6 +1189,7 @@ const handleSelectRoute = (route) => {
 }
 
 const applyRecommendedRoute = (route) => {
+  isAiChatOpen.value = false
   clearStationEtaRefreshTimer()
   selectedLineDetail.value = null
   isStationDetailOpen.value = false
@@ -1196,7 +1197,14 @@ const applyRecommendedRoute = (route) => {
     ...route,
     id: route.id || route.line_id,
     title: route.title || '推荐路线',
-    journeyTitle: `${query.start} → ${query.end}`
+    journeyTitle: `${route.boarding_station?.station_name || query.start} → ${route.alighting_station?.station_name || query.end}`,
+    historySaveMessage: route.selection_token ? '正在保存选择历史…' : ''
+  }
+  const selected = selectedRecommendedRoute.value
+  if (route.selection_token) {
+    recordRouteSelection(route.selection_token)
+      .then(() => { selected.historySaveMessage = '已保存到个人选择历史' })
+      .catch(error => { selected.historySaveMessage = getApiErrorMessage(error, '选择历史保存失败，请重新选择重试') })
   }
   notice.value = '正在加载线路数据…'
 
@@ -1216,7 +1224,7 @@ const applyRecommendedRoute = (route) => {
       if (!current || (current.routeId || current.id) !== routeKey) return
       const focusedRoute = busMapRef.value?.focusRoutesByIds?.(lineIds)
         || busMapRef.value?.focusRouteById(route.id || route.line_id)
-      if (focusedRoute) Object.assign(current, focusedRoute)
+      if (focusedRoute) current.coordinates = focusedRoute.coordinates
       notice.value = `已在地图中定位：${current.title}`
     })
     .catch(() => {

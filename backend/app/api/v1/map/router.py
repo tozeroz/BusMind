@@ -56,7 +56,7 @@ def _payload_value(payload: Any, key: str):
 
 def _parse_arrival_time(value: Any) -> datetime | None:
     if isinstance(value, datetime):
-        return value
+        return value if value.tzinfo else value.replace(tzinfo=now_local().tzinfo)
     if not isinstance(value, str) or not value.strip():
         return None
     try:
@@ -93,6 +93,7 @@ def _normalize_bus_arrival(payload: Any) -> dict[str, Any] | None:
         "load_code": _payload_value(payload, "load_code"),
         "query_time": _payload_value(payload, "query_time"),
         "source": "memory_cache",
+        "data_source": _payload_value(payload, "data_source"),
     }
 
 
@@ -154,51 +155,95 @@ async def get_cached_bus_arrival(
     bus_stop_code: str = Query(..., min_length=1),
     service_no: Optional[str] = Query(None, min_length=1),
 ):
+    return build_response(0, "success", await query_bus_arrival(bus_stop_code, service_no))
+
+
+async def query_bus_arrival(bus_stop_code: str, service_no: str | None = None):
+    """Shared map/AI query. No route ETA, simulation or rule fallback here."""
     normalized_stop_code = bus_stop_code.strip()
-    normalized_service_no = service_no.strip() if service_no else None
-    cached = memory_cache_provider.get(bus_arrival_stop(normalized_stop_code))
+    normalized_service_no = service_no.strip().upper() if service_no else None
+    raw = memory_cache_provider.get(bus_arrival_stop(normalized_stop_code))
     if normalized_service_no:
-        cached = memory_cache_provider.get(
-            bus_arrival_service(normalized_stop_code, normalized_service_no)
-        ) or cached
-    arrivals = [
-        item
-        for item in (_normalize_bus_arrival(payload) for payload in _arrival_items(cached))
-        if item is not None
-    ]
-    if normalized_service_no:
-        arrivals = [
-            item for item in arrivals
-            if str(item.get("service_no") or "") == normalized_service_no
-        ]
-    if not arrivals:
+        specific = memory_cache_provider.get(bus_arrival_service(normalized_stop_code, normalized_service_no))
+        if specific is not None:
+            raw = specific
+    now = now_local()
+
+    def normalize(values, source):
+        result = []
+        for value in _arrival_items(values):
+            item = _normalize_bus_arrival(value)
+            if not item or str(item['bus_stop_code']) != normalized_stop_code:
+                continue
+            if normalized_service_no and str(item['service_no']).upper() != normalized_service_no:
+                continue
+            evaluated_at = now_local()
+            observed = _parse_arrival_time(item['query_time'])
+            arrival = _parse_arrival_time(item['estimated_arrival'])
+            age = (evaluated_at - observed).total_seconds() if observed else None
+            kind = item['data_source']
+            freshness = ('valid' if age is not None and 0 <= age <= 75 and arrival and arrival >= evaluated_at else 'stale') if kind == 'lta' else 'simulation' if kind == 'simulation' else 'rule_estimate' if kind in ('rule', 'rule_estimate') else 'unverified'
+            item.update(source=source if kind == 'lta' else freshness,
+                        age_seconds=age, freshness=freshness)
+            result.append(item)
+        return result
+
+    arrivals = normalize(raw, 'lta_cache')
+    valid = [a for a in arrivals if a['freshness'] == 'valid']
+    state = 'cache' if valid else 'unavailable'
+    error = None
+    empty_metadata = None
+    if not valid:
         try:
-            fresh_payloads = await _refresh_bus_arrival_cache(
-                normalized_stop_code,
-                normalized_service_no,
-            )
-            arrivals = [
-                item
-                for item in (
-                    _normalize_bus_arrival(payload)
-                    for payload in _arrival_items(fresh_payloads)
-                )
-                if item is not None
-            ]
-        except LtaDataMallError:
-            arrivals = []
-    arrivals.sort(key=lambda item: float(item["eta_minutes"]))
-    return build_response(
-        0,
-        "success",
-        {
-            "bus_stop_code": normalized_stop_code,
-            "service_no": normalized_service_no,
-            "arrivals": arrivals,
-            "next_arrival": arrivals[0] if arrivals else None,
-            "source": "memory_cache_or_lta" if arrivals else "cache_miss",
-        },
-    )
+            # The collector may deduplicate from cache. query_time, not the
+            # function name, determines whether a response was fetched now.
+            started = now_local()
+            fresh = await _refresh_bus_arrival_cache(normalized_stop_code, normalized_service_no)
+            candidates = normalize(fresh, 'lta_cache')
+            for item in candidates:
+                observed = _parse_arrival_time(item['query_time'])
+                if item.get('data_source') == 'lta' and observed and observed >= started:
+                    item['source'] = 'lta_upstream'
+            valid = [a for a in candidates if a['freshness'] == 'valid']
+            arrivals = candidates or arrivals
+            meta = memory_cache_provider.get('bus_arrival_meta:' + normalized_stop_code + ':' + (normalized_service_no or '*'))
+            meta_time = _parse_arrival_time(meta.get('queried_at')) if meta else None
+            meta_age = (now_local() - meta_time).total_seconds() if meta_time else None
+            valid_empty = bool(meta and meta.get('data_source') == 'lta'
+                               and meta.get('reported_count') == 0
+                               and meta_age is not None and 0 <= meta_age <= 75)
+            if valid:
+                state = 'fresh' if all(a['source'] == 'lta_upstream' for a in valid) else 'cache'
+            elif valid_empty:
+                # A successful newer empty report supersedes stale predictions,
+                # but still does not establish a cancellation or end of service.
+                state = 'no_arrivals'
+                empty_metadata = meta
+            elif arrivals:
+                states = {item['freshness'] for item in arrivals}
+                state = 'stale' if 'stale' in states else next(iter(states)) if len(states) == 1 else 'unverified'
+            else:
+                state = 'no_data'
+        except Exception:
+            states = {item['freshness'] for item in arrivals}
+            state = ('stale' if 'stale' in states else next(iter(states)) if len(states) == 1 else 'unverified') if arrivals else 'error'
+            error = 'upstream_unavailable'
+    valid.sort(key=lambda item: float(item['eta_minutes']))
+    source = 'lta_upstream' if state == 'fresh' else 'lta_cache' if any(a.get('data_source') == 'lta' for a in arrivals) else 'none'
+    if empty_metadata:
+        observed = _parse_arrival_time(empty_metadata.get('queried_at'))
+        source = 'lta_upstream' if observed and observed >= started else 'lta_cache'
+    return {
+        'bus_stop_code': normalized_stop_code, 'service_no': normalized_service_no,
+        'arrivals': valid, 'next_arrival': valid[0] if valid else None,
+        'stale_arrivals': [a for a in arrivals if a['freshness'] == 'stale'],
+        'rejected_arrivals': [a for a in arrivals if a['freshness'] in ('simulation','rule_estimate','unverified')],
+        'source': source,
+        'observed_at': valid[0]['query_time'] if valid else empty_metadata.get('queried_at') if empty_metadata else None,
+        'data_kinds': sorted({str(a.get('data_source') or 'unknown') for a in arrivals}),
+        'state': state, 'queried_at': now.isoformat(), 'ttl_seconds': 75,
+        'error': error,
+    }
 
 @router.get(
     "/road-segments",

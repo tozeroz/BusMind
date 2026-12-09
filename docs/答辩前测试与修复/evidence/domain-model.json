@@ -1,0 +1,57 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "degraded",
+      "diagnostic": "not captured before failure categorization"
+    },
+    {
+      "attempt": 2,
+      "status": "degraded",
+      "diagnostic": {
+        "state": "unavailable",
+        "failure_kind": "guard_rejected",
+        "provider_status": null
+      }
+    },
+    {
+      "attempt": 3,
+      "status": "degraded",
+      "answer_source": "service_unavailable",
+      "diagnostic": {
+        "state": "unavailable",
+        "failure_kind": "guard_rejected",
+        "provider_status": null,
+        "guard_reason": "operation_claim"
+      }
+    },
+    {
+      "attempt": 4,
+      "status": "success",
+      "answer_source": "model",
+      "entry": "formal /home UI",
+      "guard_reason": null,
+      "evidence": "domain-general-ui-real.json"
+    }
+  ],
+  "online_attempted": true,
+  "provider_configured": true,
+  "request_question": "通勤前怎样整理随身物品？",
+  "sent_context": "independent general system prompt + this question only; no account/history/routes/location",
+  "status": "success",
+  "answer_source": "model",
+  "answer": "通勤前可按“必需、常用、应急”三类整理：\n\n1. **必需**：手机、钥匙、工牌/门禁卡、钱包或交通卡。\n2. **常用**：耳机、充电线/充电宝、纸巾、水杯、雨具（看天气）。\n3. **应急**：少量现金、常用药、创可贴、口罩。\n4. **检查**：出门前固定位置摸一遍“手机、钥匙、卡”；包内分层放，避免翻找。\n5. **减负**：非当天必需物品不带，前一晚把包收好。\n\n涉及公交到站、天气实况、停运、票价或支付优惠等，需在对应查询中核实。",
+  "diagnostic": {
+    "state": "available",
+    "failure_kind": null,
+    "guard_reason": null
+  },
+  "passed": true,
+  "latest_capture": "2026-12-09T07:20:17.234107+00:00",
+  "additional_authorization": {
+    "maximum_calls": 2,
+    "used": 2,
+    "remaining": 0
+  },
+  "ui_evidence": "domain-general-ui-real.json"
+}

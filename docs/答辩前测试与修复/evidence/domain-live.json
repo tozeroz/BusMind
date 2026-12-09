@@ -1,0 +1,837 @@
+{
+  "generated_at": "2026-12-09T06:29:30.990597+00:00",
+  "environment": "isolated accounts; existing transit DB; model disabled",
+  "checks": [
+    {
+      "question": "从 Yishun Int 到 Opp Khatib Stn Exit A 怎么走",
+      "domain": "route",
+      "status": "degraded",
+      "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。按你保存的舒适偏好排序 最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）",
+      "answer_source": "route_evidence",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [],
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "recommended_route_id": "graph_(634,)_59009_59049_5"
+    },
+    {
+      "question": "这里现在下雨吗",
+      "domain": "weather",
+      "status": "completed",
+      "answer": "站点位置：Yishun Int（59009）。Yishun的区域短时预报：局部多云。附近气温观测 33.7℃。区域预报不等于站点此刻实况；建议携伞，雷雨时注意安全并预留出行余量。\n24小时预报：下午 雷阵雨；夜间 局部多云；上午 局部多云",
+      "answer_source": "business",
+      "sources": [
+        {
+          "title": "NEA/data.gov.sg",
+          "url": "https://data.gov.sg/collections/1459/view",
+          "state": "fresh",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        }
+      ],
+      "payload": {
+        "available": true,
+        "location": {
+          "area": "Yishun",
+          "latitude": 1.4284,
+          "longitude": 103.8360975
+        },
+        "current": {
+          "temperature_c": 33.7,
+          "forecast": "Partly Cloudy (Day)",
+          "forecast_zh": "局部多云",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        },
+        "today": {
+          "temperature_high_c": 34.0,
+          "temperature_low_c": 25.0,
+          "humidity_high": 95.0,
+          "humidity_low": 60.0,
+          "wind_direction": "NE",
+          "wind_speed_high_kmh": 15.0,
+          "wind_speed_low_kmh": 5.0
+        },
+        "rainfall_mm": 0.0,
+        "air_quality": {
+          "region": "north",
+          "psi_24h": 52.0,
+          "psi_level": "中等",
+          "pm25_1h": 11.0
+        },
+        "uv": {
+          "value": 9.0,
+          "level": "很高"
+        },
+        "forecast_24h": [
+          {
+            "label": "下午",
+            "forecast": "Thundery Showers",
+            "forecast_zh": "雷阵雨",
+            "start": "2026-12-09T12:00:00+08:00",
+            "end": "2026-12-09T18:00:00+08:00"
+          },
+          {
+            "label": "夜间",
+            "forecast": "Partly Cloudy (Night)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-09T18:00:00+08:00",
+            "end": "2026-12-10T06:00:00+08:00"
+          },
+          {
+            "label": "上午",
+            "forecast": "Partly Cloudy (Day)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-10T06:00:00+08:00",
+            "end": "2026-12-10T12:00:00+08:00"
+          }
+        ],
+        "source": "NEA/data.gov.sg",
+        "observed_at": "2026-12-09T14:24:00+08:00",
+        "cached": false,
+        "stale": false,
+        "message": null,
+        "location_basis": "站点位置：Yishun Int（59009）",
+        "state": "fresh"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "为什么推荐它",
+      "domain": "route",
+      "status": "degraded",
+      "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。按你保存的舒适偏好排序 最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）",
+      "answer_source": "route_evidence",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [],
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": "graph_(634,)_59009_59049_5"
+      },
+      "recommended_route_id": "graph_(634,)_59009_59049_5"
+    },
+    {
+      "question": "步行几分钟？",
+      "domain": "route",
+      "status": "degraded",
+      "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。按你保存的舒适偏好排序 最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）",
+      "answer_source": "route_evidence",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [],
+      "resolved_slots": {
+        "action": "answer",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "comfort",
+        "route_id": null
+      },
+      "recommended_route_id": "graph_(634,)_59009_59049_5"
+    },
+    {
+      "question": "查59049天气",
+      "domain": "weather",
+      "status": "completed",
+      "answer": "站点位置：Opp Khatib Stn Exit A（59049）。Yishun的区域短时预报：局部多云。附近气温观测 33.7℃。区域预报不等于站点此刻实况；建议携伞，雷雨时注意安全并预留出行余量。\n24小时预报：下午 雷阵雨；夜间 局部多云；上午 局部多云",
+      "answer_source": "business",
+      "sources": [
+        {
+          "title": "NEA/data.gov.sg",
+          "url": "https://data.gov.sg/collections/1459/view",
+          "state": "fresh",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        }
+      ],
+      "payload": {
+        "available": true,
+        "location": {
+          "area": "Yishun",
+          "latitude": 1.41701,
+          "longitude": 103.8333998
+        },
+        "current": {
+          "temperature_c": 33.7,
+          "forecast": "Partly Cloudy (Day)",
+          "forecast_zh": "局部多云",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        },
+        "today": {
+          "temperature_high_c": 34.0,
+          "temperature_low_c": 25.0,
+          "humidity_high": 95.0,
+          "humidity_low": 60.0,
+          "wind_direction": "NE",
+          "wind_speed_high_kmh": 15.0,
+          "wind_speed_low_kmh": 5.0
+        },
+        "rainfall_mm": 0.0,
+        "air_quality": {
+          "region": "north",
+          "psi_24h": 52.0,
+          "psi_level": "中等",
+          "pm25_1h": 11.0
+        },
+        "uv": {
+          "value": 9.0,
+          "level": "很高"
+        },
+        "forecast_24h": [
+          {
+            "label": "下午",
+            "forecast": "Thundery Showers",
+            "forecast_zh": "雷阵雨",
+            "start": "2026-12-09T12:00:00+08:00",
+            "end": "2026-12-09T18:00:00+08:00"
+          },
+          {
+            "label": "夜间",
+            "forecast": "Partly Cloudy (Night)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-09T18:00:00+08:00",
+            "end": "2026-12-10T06:00:00+08:00"
+          },
+          {
+            "label": "上午",
+            "forecast": "Partly Cloudy (Day)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-10T06:00:00+08:00",
+            "end": "2026-12-10T12:00:00+08:00"
+          }
+        ],
+        "source": "NEA/data.gov.sg",
+        "observed_at": "2026-12-09T14:24:00+08:00",
+        "cached": false,
+        "stale": false,
+        "message": null,
+        "location_basis": "站点位置：Opp Khatib Stn Exit A（59049）",
+        "state": "fresh"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "这里现在下雨吗",
+      "domain": "weather",
+      "status": "completed",
+      "answer": "站点位置：Opp Khatib Stn Exit A（59049）。Yishun的区域短时预报：局部多云。附近气温观测 33.7℃。区域预报不等于站点此刻实况；建议携伞，雷雨时注意安全并预留出行余量。\n24小时预报：下午 雷阵雨；夜间 局部多云；上午 局部多云",
+      "answer_source": "business",
+      "sources": [
+        {
+          "title": "NEA/data.gov.sg",
+          "url": "https://data.gov.sg/collections/1459/view",
+          "state": "cache",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        }
+      ],
+      "payload": {
+        "available": true,
+        "location": {
+          "area": "Yishun",
+          "latitude": 1.41701,
+          "longitude": 103.8333998
+        },
+        "current": {
+          "temperature_c": 33.7,
+          "forecast": "Partly Cloudy (Day)",
+          "forecast_zh": "局部多云",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        },
+        "today": {
+          "temperature_high_c": 34.0,
+          "temperature_low_c": 25.0,
+          "humidity_high": 95.0,
+          "humidity_low": 60.0,
+          "wind_direction": "NE",
+          "wind_speed_high_kmh": 15.0,
+          "wind_speed_low_kmh": 5.0
+        },
+        "rainfall_mm": 0.0,
+        "air_quality": {
+          "region": "north",
+          "psi_24h": 52.0,
+          "psi_level": "中等",
+          "pm25_1h": 11.0
+        },
+        "uv": {
+          "value": 9.0,
+          "level": "很高"
+        },
+        "forecast_24h": [
+          {
+            "label": "下午",
+            "forecast": "Thundery Showers",
+            "forecast_zh": "雷阵雨",
+            "start": "2026-12-09T12:00:00+08:00",
+            "end": "2026-12-09T18:00:00+08:00"
+          },
+          {
+            "label": "夜间",
+            "forecast": "Partly Cloudy (Night)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-09T18:00:00+08:00",
+            "end": "2026-12-10T06:00:00+08:00"
+          },
+          {
+            "label": "上午",
+            "forecast": "Partly Cloudy (Day)",
+            "forecast_zh": "局部多云",
+            "start": "2026-12-10T06:00:00+08:00",
+            "end": "2026-12-10T12:00:00+08:00"
+          }
+        ],
+        "source": "NEA/data.gov.sg",
+        "observed_at": "2026-12-09T14:24:00+08:00",
+        "cached": true,
+        "stale": false,
+        "message": null,
+        "location_basis": "站点位置：Opp Khatib Stn Exit A（59049）",
+        "state": "cache"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "下一班多久到",
+      "domain": "arrival",
+      "status": "needs_clarification",
+      "answer": "你在哪一站等车？请提供站名或五位站码；也可以加线路编号。",
+      "answer_source": "business",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [
+        "arrival_stop"
+      ],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "59009站852下一班多久到",
+      "domain": "arrival",
+      "status": "completed",
+      "answer": "Yishun Int（59009），852 预计 1.2 分钟后到站。本次上游获取的预计值。",
+      "answer_source": "business",
+      "sources": [
+        {
+          "title": "LTA DataMall 公交到站（预计）",
+          "url": "https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html",
+          "state": "fresh",
+          "observed_at": "2026-12-09T14:29:45.683302+08:00"
+        }
+      ],
+      "payload": {
+        "bus_stop_code": "59009",
+        "service_no": "852",
+        "arrivals": [
+          {
+            "bus_stop_code": "59009",
+            "service_no": "852",
+            "operator": "SBST",
+            "visit_order": null,
+            "estimated_arrival": "2026-12-09T14:31:00+08:00",
+            "eta_minutes": 1.2,
+            "load_code": "SEA",
+            "query_time": "2026-12-09T14:29:45.683302+08:00",
+            "source": "lta_upstream",
+            "data_source": "lta",
+            "age_seconds": 0.002006,
+            "freshness": "valid"
+          }
+        ],
+        "next_arrival": {
+          "bus_stop_code": "59009",
+          "service_no": "852",
+          "operator": "SBST",
+          "visit_order": null,
+          "estimated_arrival": "2026-12-09T14:31:00+08:00",
+          "eta_minutes": 1.2,
+          "load_code": "SEA",
+          "query_time": "2026-12-09T14:29:45.683302+08:00",
+          "source": "lta_upstream",
+          "data_source": "lta",
+          "age_seconds": 0.002006,
+          "freshness": "valid"
+        },
+        "stale_arrivals": [],
+        "rejected_arrivals": [],
+        "source": "lta_upstream",
+        "observed_at": "2026-12-09T14:29:45.683302+08:00",
+        "data_kinds": [
+          "lta"
+        ],
+        "state": "fresh",
+        "queried_at": "2026-12-09T14:29:43.506646+08:00",
+        "ttl_seconds": 75,
+        "error": null,
+        "line_mapping": [
+          {
+            "line_id": 628,
+            "service_no": "852",
+            "direction": 1,
+            "destination_stop_code": "43009"
+          },
+          {
+            "line_id": 629,
+            "service_no": "852",
+            "direction": 2,
+            "destination_stop_code": "59009"
+          }
+        ],
+        "direction_basis": "官方站码确定候车侧；线路目录方向仅作参考，VisitNumber 为到访顺序，不是 direction。",
+        "station_name": "Yishun Int",
+        "station_id": 59009
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "那854呢",
+      "domain": "arrival",
+      "status": "completed",
+      "answer": "Yishun Int（59009），854 预计 7.2 分钟后到站。本次上游获取的预计值。",
+      "answer_source": "business",
+      "sources": [
+        {
+          "title": "LTA DataMall 公交到站（预计）",
+          "url": "https://datamall.lta.gov.sg/content/datamall/en/dynamic-data.html",
+          "state": "fresh",
+          "observed_at": "2026-12-09T14:29:48.039695+08:00"
+        }
+      ],
+      "payload": {
+        "bus_stop_code": "59009",
+        "service_no": "854",
+        "arrivals": [
+          {
+            "bus_stop_code": "59009",
+            "service_no": "854",
+            "operator": "TTS",
+            "visit_order": null,
+            "estimated_arrival": "2026-12-09T14:37:00+08:00",
+            "eta_minutes": 7.2,
+            "load_code": "SEA",
+            "query_time": "2026-12-09T14:29:48.039695+08:00",
+            "source": "lta_upstream",
+            "data_source": "lta",
+            "age_seconds": 0.0,
+            "freshness": "valid"
+          }
+        ],
+        "next_arrival": {
+          "bus_stop_code": "59009",
+          "service_no": "854",
+          "operator": "TTS",
+          "visit_order": null,
+          "estimated_arrival": "2026-12-09T14:37:00+08:00",
+          "eta_minutes": 7.2,
+          "load_code": "SEA",
+          "query_time": "2026-12-09T14:29:48.039695+08:00",
+          "source": "lta_upstream",
+          "data_source": "lta",
+          "age_seconds": 0.0,
+          "freshness": "valid"
+        },
+        "stale_arrivals": [],
+        "rejected_arrivals": [],
+        "source": "lta_upstream",
+        "observed_at": "2026-12-09T14:29:48.039695+08:00",
+        "data_kinds": [
+          "lta"
+        ],
+        "state": "fresh",
+        "queried_at": "2026-12-09T14:29:45.805160+08:00",
+        "ttl_seconds": 75,
+        "error": null,
+        "line_mapping": [
+          {
+            "line_id": 634,
+            "service_no": "854",
+            "direction": 1,
+            "destination_stop_code": "84009"
+          },
+          {
+            "line_id": 635,
+            "service_no": "854",
+            "direction": 2,
+            "destination_stop_code": "59009"
+          }
+        ],
+        "direction_basis": "官方站码确定候车侧；线路目录方向仅作参考，VisitNumber 为到访顺序，不是 direction。",
+        "station_name": "Yishun Int",
+        "station_id": 59009
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "Yishun下一班多久到",
+      "domain": "arrival",
+      "status": "needs_clarification",
+      "answer": "找到多个匹配「Yishun」的站点，请补充更完整的站名后重试：\n- Aft Yishun Ave 1（59029）\n- Aft Yishun Ave 6（59781）\n- Aft Yishun Ave 8（68179）\n- Bef SAFRA Yishun（59709）\n- Bef Yishun Ave 1（59021）",
+      "answer_source": "business",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [
+        "arrival_stop"
+      ],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "现金找零吗",
+      "domain": "transit_faq",
+      "status": "completed",
+      "answer": "可以用现金乘公交，准备准确金额，不找零，并保留车票。",
+      "answer_source": "official_faq",
+      "sources": [
+        {
+          "title": "新加坡 / SBS Transit",
+          "url": "https://www.sbstransit.com.sg/fares-and-concessions",
+          "verified_on": "2026-12-09"
+        }
+      ],
+      "payload": {
+        "faq_id": "cash",
+        "region_operator": "新加坡 / SBS Transit",
+        "verified_on": "2026-12-09"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "学生优惠有什么条件",
+      "domain": "transit_faq",
+      "status": "completed",
+      "answer": "学生优惠须出示有效学生优惠卡；现金按适用现金票价收取。资格和卡种请查看 SimplyGo 官方申请入口。",
+      "answer_source": "official_faq",
+      "sources": [
+        {
+          "title": "新加坡 / SimplyGo",
+          "url": "https://www.simplygo.com.sg/travel-fares/student-concessionary-fares/",
+          "verified_on": "2026-12-09"
+        }
+      ],
+      "payload": {
+        "faq_id": "student",
+        "region_operator": "新加坡 / SimplyGo",
+        "verified_on": "2026-12-09"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "公交有无障碍轮椅设施吗",
+      "domain": "transit_faq",
+      "status": "completed",
+      "answer": "SBS Transit 的所有公交服务可供轮椅使用，但沿途部分站点存在无障碍例外；出行前在官方页面按线路检查站点。不能由此保证每个站都无障碍。",
+      "answer_source": "official_faq",
+      "sources": [
+        {
+          "title": "新加坡 / SBS Transit",
+          "url": "https://www.sbstransit.com.sg/wheelchair-accessible-bus-services",
+          "verified_on": "2026-12-09"
+        }
+      ],
+      "payload": {
+        "faq_id": "wheelchair",
+        "region_operator": "新加坡 / SBS Transit",
+        "verified_on": "2026-12-09"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "东西丢在公交上怎么办",
+      "domain": "transit_faq",
+      "status": "completed",
+      "answer": "SBS Transit 失物协助电话为 6383 7211，在公交/列车运营时段提供协助。其他运营商的遗失物请联系实际运营商。",
+      "answer_source": "official_faq",
+      "sources": [
+        {
+          "title": "新加坡 / SBS Transit",
+          "url": "https://www.sbstransit.com.sg/lost-found",
+          "verified_on": "2026-12-09"
+        }
+      ],
+      "payload": {
+        "faq_id": "lost",
+        "region_operator": "新加坡 / SBS Transit",
+        "verified_on": "2026-12-09"
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "你好",
+      "domain": "general",
+      "status": "degraded",
+      "answer": "当前环境尚未启用通用咨询，暂时不能聊天。公交到站、天气和官方乘车规则仍可分别查询。",
+      "answer_source": "service_unavailable",
+      "sources": [],
+      "payload": {
+        "state": "unavailable",
+        "failure_kind": "not_configured",
+        "provider_status": null,
+        "guard_reason": null
+      },
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "今天852停运了吗",
+      "domain": "unsupported_business",
+      "status": "completed",
+      "answer": "当前没有接入这项业务的权威数据，无法核实。请通过 LTA 或对应运营方官方渠道确认；到站数据缺失不代表停运。",
+      "answer_source": "capability_boundary",
+      "sources": [
+        {
+          "title": "LTA 官方出行信息",
+          "url": "https://www.lta.gov.sg/content/ltagov/en/getting_around/public_transport.html"
+        }
+      ],
+      "payload": {},
+      "missing_fields": [],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    },
+    {
+      "question": "从59009到59049怎么走，下雨尽量少走路",
+      "domain": "route",
+      "status": "degraded",
+      "answer": "建议选择 Bus 854。预计约 7.0 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 87.8。最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）\n\n站点位置：Yishun Int（59009）。Yishun的区域短时预报：局部多云。附近气温观测 33.7℃。区域预报不等于站点此刻实况；建议携伞，雷雨时注意安全并预留出行余量。\n24小时预报：下午 雷阵雨；夜间 局部多云；上午 局部多云",
+      "answer_source": "route_evidence",
+      "sources": [
+        {
+          "title": "NEA/data.gov.sg",
+          "url": "https://data.gov.sg/collections/1459/view",
+          "state": "cache",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "valid_until": "2026-12-09T16:00:00+08:00"
+        }
+      ],
+      "payload": {
+        "weather": {
+          "available": true,
+          "location": {
+            "area": "Yishun",
+            "latitude": 1.4284,
+            "longitude": 103.8360975
+          },
+          "current": {
+            "temperature_c": 33.7,
+            "forecast": "Partly Cloudy (Day)",
+            "forecast_zh": "局部多云",
+            "observed_at": "2026-12-09T14:24:00+08:00",
+            "valid_until": "2026-12-09T16:00:00+08:00"
+          },
+          "today": {
+            "temperature_high_c": 34.0,
+            "temperature_low_c": 25.0,
+            "humidity_high": 95.0,
+            "humidity_low": 60.0,
+            "wind_direction": "NE",
+            "wind_speed_high_kmh": 15.0,
+            "wind_speed_low_kmh": 5.0
+          },
+          "rainfall_mm": 0.0,
+          "air_quality": {
+            "region": "north",
+            "psi_24h": 52.0,
+            "psi_level": "中等",
+            "pm25_1h": 11.0
+          },
+          "uv": {
+            "value": 9.0,
+            "level": "很高"
+          },
+          "forecast_24h": [
+            {
+              "label": "下午",
+              "forecast": "Thundery Showers",
+              "forecast_zh": "雷阵雨",
+              "start": "2026-12-09T12:00:00+08:00",
+              "end": "2026-12-09T18:00:00+08:00"
+            },
+            {
+              "label": "夜间",
+              "forecast": "Partly Cloudy (Night)",
+              "forecast_zh": "局部多云",
+              "start": "2026-12-09T18:00:00+08:00",
+              "end": "2026-12-10T06:00:00+08:00"
+            },
+            {
+              "label": "上午",
+              "forecast": "Partly Cloudy (Day)",
+              "forecast_zh": "局部多云",
+              "start": "2026-12-10T06:00:00+08:00",
+              "end": "2026-12-10T12:00:00+08:00"
+            }
+          ],
+          "source": "NEA/data.gov.sg",
+          "observed_at": "2026-12-09T14:24:00+08:00",
+          "cached": true,
+          "stale": false,
+          "message": null,
+          "location_basis": "站点位置：Yishun Int（59009）",
+          "state": "cache"
+        }
+      },
+      "missing_fields": [],
+      "resolved_slots": {
+        "action": "recommend",
+        "start_station_id": 59009,
+        "end_station_id": 59049,
+        "preference": "less_walking",
+        "route_id": null
+      },
+      "recommended_route_id": "graph_(634,)_59009_59049_5"
+    },
+    {
+      "question": "北京天气怎么样",
+      "domain": "weather",
+      "status": "needs_clarification",
+      "answer": "未找到这个站点，请检查站名或提供官方站码。",
+      "answer_source": "business",
+      "sources": [],
+      "payload": {},
+      "missing_fields": [
+        "weather_location"
+      ],
+      "resolved_slots": {},
+      "recommended_route_id": null
+    }
+  ],
+  "direct_arrival": {
+    "bus_stop_code": "59009",
+    "service_no": "852",
+    "arrivals": [
+      {
+        "bus_stop_code": "59009",
+        "service_no": "852",
+        "operator": "SBST",
+        "visit_order": null,
+        "estimated_arrival": "2026-12-09T14:31:00+08:00",
+        "eta_minutes": 1.1,
+        "load_code": "SEA",
+        "query_time": "2026-12-09T14:29:45.683302+08:00",
+        "source": "lta_cache",
+        "data_source": "lta",
+        "age_seconds": 6.478532,
+        "freshness": "valid"
+      }
+    ],
+    "next_arrival": {
+      "bus_stop_code": "59009",
+      "service_no": "852",
+      "operator": "SBST",
+      "visit_order": null,
+      "estimated_arrival": "2026-12-09T14:31:00+08:00",
+      "eta_minutes": 1.1,
+      "load_code": "SEA",
+      "query_time": "2026-12-09T14:29:45.683302+08:00",
+      "source": "lta_cache",
+      "data_source": "lta",
+      "age_seconds": 6.478532,
+      "freshness": "valid"
+    },
+    "stale_arrivals": [],
+    "rejected_arrivals": [],
+    "source": "lta_cache",
+    "observed_at": "2026-12-09T14:29:45.683302+08:00",
+    "data_kinds": [
+      "lta"
+    ],
+    "state": "cache",
+    "queried_at": "2026-12-09T14:29:52.161834+08:00",
+    "ttl_seconds": 75,
+    "error": null
+  },
+  "direct_weather": {
+    "available": true,
+    "location": {
+      "area": "Yishun",
+      "latitude": 1.418,
+      "longitude": 103.839
+    },
+    "current": {
+      "temperature_c": 33.7,
+      "forecast": "Partly Cloudy (Day)",
+      "forecast_zh": "局部多云",
+      "observed_at": "2026-12-09T14:24:00+08:00",
+      "valid_until": "2026-12-09T16:00:00+08:00"
+    },
+    "today": {
+      "temperature_high_c": 34.0,
+      "temperature_low_c": 25.0,
+      "humidity_high": 95.0,
+      "humidity_low": 60.0,
+      "wind_direction": "NE",
+      "wind_speed_high_kmh": 15.0,
+      "wind_speed_low_kmh": 5.0
+    },
+    "rainfall_mm": 0.0,
+    "air_quality": {
+      "region": "north",
+      "psi_24h": 52.0,
+      "psi_level": "中等",
+      "pm25_1h": 11.0
+    },
+    "uv": {
+      "value": 9.0,
+      "level": "很高"
+    },
+    "forecast_24h": [
+      {
+        "label": "下午",
+        "forecast": "Thundery Showers",
+        "forecast_zh": "雷阵雨",
+        "start": "2026-12-09T12:00:00+08:00",
+        "end": "2026-12-09T18:00:00+08:00"
+      },
+      {
+        "label": "夜间",
+        "forecast": "Partly Cloudy (Night)",
+        "forecast_zh": "局部多云",
+        "start": "2026-12-09T18:00:00+08:00",
+        "end": "2026-12-10T06:00:00+08:00"
+      },
+      {
+        "label": "上午",
+        "forecast": "Partly Cloudy (Day)",
+        "forecast_zh": "局部多云",
+        "start": "2026-12-10T06:00:00+08:00",
+        "end": "2026-12-10T12:00:00+08:00"
+      }
+    ],
+    "source": "NEA/data.gov.sg",
+    "observed_at": "2026-12-09T14:24:00+08:00",
+    "cached": false,
+    "stale": false,
+    "message": null
+  },
+  "passed": true
+}

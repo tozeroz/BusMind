@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import datetime
 import logging
 import time
 
@@ -66,7 +67,14 @@ class LtaCollectorService:
     ) -> list[dict[str, object]]:
         refresh_key, refresh_ttl = self._fresh_skip_key(bus_stop_code, service_no)
         cached_payloads = self.cache.get(refresh_key)
-        if cached_payloads is not None:
+        cached_items = cached_payloads if isinstance(cached_payloads, list) else [cached_payloads]
+        def is_recent(item):
+            try:
+                age = (now_local() - datetime.fromisoformat(item['query_time'])).total_seconds()
+                return 0 <= age < refresh_ttl
+            except (KeyError, TypeError, ValueError):
+                return False
+        if cached_payloads and all(is_recent(item) for item in cached_items):
             server_logger.info(
                 "skipping remote LTA call for %s/%s (cache hit, ttl=%.0fs)",
                 bus_stop_code,
@@ -89,11 +97,15 @@ class LtaCollectorService:
             elapsed,
         )
         collected_at = now_local().isoformat()
+        self.cache.set('bus_arrival_meta:' + bus_stop_code + ':' + (service_no or '*'),
+                       {'queried_at': collected_at, 'reported_count': len(arrivals), 'data_source':'lta'},
+                       ttl_seconds=self.arrival_ttl_seconds)
         payloads: list[dict[str, object]] = []
         for arrival in arrivals:
             payload = asdict(arrival)
             payload["estimated_arrival"] = arrival.estimated_arrival.isoformat()
             payload["query_time"] = collected_at
+            payload["data_source"] = "lta"
             payloads.append(payload)
             self.cache.set(
                 bus_arrival_service(arrival.bus_stop_code, arrival.service_no),

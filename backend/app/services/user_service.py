@@ -34,6 +34,7 @@ from app.services.email_service import (
 # already-published favorite API working without changing any non-backend code,
 # favorite records are stored in user_query_history using a reserved query_type.
 FAVORITE_QUERY_TYPE = "__favorite__"
+INTERNAL_QUERY_TYPES = (FAVORITE_QUERY_TYPE, '__preferences__')
 
 
 def send_register_email_code(db: Session, email: str) -> None:
@@ -198,7 +199,7 @@ def get_current_user(db: Session, user: User) -> UserMeResponse:
         db.query(func.count(QueryHistory.history_id))
         .filter(
             QueryHistory.user_id == user.user_id,
-            QueryHistory.query_type != FAVORITE_QUERY_TYPE,
+            QueryHistory.query_type.notin_(INTERNAL_QUERY_TYPES),
         )
         .scalar()
         or 0
@@ -237,7 +238,7 @@ def get_user_history(db: Session, user_id: int, page: int = 1, limit: int = 20) 
     offset = (page - 1) * limit
     base_query = db.query(QueryHistory).filter(
         QueryHistory.user_id == user_id,
-        QueryHistory.query_type != FAVORITE_QUERY_TYPE,
+        QueryHistory.query_type.notin_(INTERNAL_QUERY_TYPES),
     )
     histories = (
         base_query.order_by(QueryHistory.created_at.desc(), QueryHistory.history_id.desc())
@@ -260,7 +261,7 @@ def add_query_history(
     result_summary: str = "",
     **fields: Any,
 ) -> QueryHistoryDTO:
-    if query_type == FAVORITE_QUERY_TYPE:
+    if query_type in INTERNAL_QUERY_TYPES:
         raise ValueError("Reserved query type")
 
     new_history = QueryHistory(

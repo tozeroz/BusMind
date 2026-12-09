@@ -1,0 +1,499 @@
+[
+  {
+    "id": "boarding",
+    "topic": "乘车",
+    "question": "公交上下车怎么刷卡",
+    "similar_questions": [
+      "上车流程",
+      "刷卡流程",
+      "乘车刷卡",
+      "公交怎么刷卡"
+    ],
+    "keywords": [
+      "上下车",
+      "刷卡流程",
+      "上车流程",
+      "刷卡"
+    ],
+    "answer": "上车在入口读卡器刷卡并确认提示音；下车记得在出口读卡器刷卡。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/fares-and-concessions",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "boarding_error",
+    "topic": "乘车",
+    "question": "刷卡器连续响怎么办",
+    "similar_questions": [
+      "刷卡多声",
+      "读卡失败"
+    ],
+    "keywords": [
+      "连续响",
+      "多声",
+      "读卡失败"
+    ],
+    "answer": "多声提示时重新刷卡，或尝试另一台读卡器。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/fares-and-concessions",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "cash",
+    "topic": "支付",
+    "question": "公交能用现金吗",
+    "similar_questions": [
+      "现金支付找零吗",
+      "现金找零"
+    ],
+    "keywords": [
+      "现金"
+    ],
+    "answer": "可以用现金乘公交，准备准确金额，不找零，并保留车票。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/fares-and-concessions",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "bank",
+    "topic": "支付",
+    "question": "公交可以用什么银行卡",
+    "similar_questions": [
+      "银行卡支付",
+      "支持哪些银行卡"
+    ],
+    "keywords": [
+      "银行卡"
+    ],
+    "answer": "支持带非接触标志的 American Express、Mastercard、NETS、Visa 银行卡；具体不支持的卡种以官方FAQ为准。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/faqs/cards-and-charms/simplygo/contactless-bank-cards/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "mobile",
+    "topic": "支付",
+    "question": "可以手机支付吗",
+    "similar_questions": [
+      "手机刷公交",
+      "移动钱包"
+    ],
+    "keywords": [
+      "手机支付",
+      "手机刷",
+      "移动钱包"
+    ],
+    "answer": "可使用官方支持的移动钱包乘车，例如 Apple Pay、Google Pay、Samsung Pay；需绑定受支持卡。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/faqs/cards-and-charms/simplygo/contactless-bank-cards/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "same",
+    "topic": "支付",
+    "question": "能上车刷卡下车刷手机吗",
+    "similar_questions": [
+      "卡和手机混用",
+      "同一张卡不同设备"
+    ],
+    "keywords": [
+      "下车刷手机",
+      "混用",
+      "不同设备"
+    ],
+    "answer": "上下车使用同一卡或同一设备；实体卡和绑定该卡的手机钱包不应混用，否则会形成不同交易。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/faqs/cards-and-charms/simplygo/contactless-bank-cards/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "multiple",
+    "topic": "支付",
+    "question": "读卡器提示多张卡怎么办",
+    "similar_questions": [
+      "Multiple Cards",
+      "钱包整包刷"
+    ],
+    "keywords": [
+      "多张卡",
+      "multiple cards",
+      "整包刷"
+    ],
+    "answer": "从钱包取出要用的那张卡单独刷，避免多卡干扰。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/faqs/cards-and-charms/simplygo/contactless-bank-cards/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "fare",
+    "topic": "票价",
+    "question": "公交票价怎么算",
+    "similar_questions": [
+      "车费多少",
+      "收费规则"
+    ],
+    "keywords": [
+      "票价",
+      "车费",
+      "收费"
+    ],
+    "answer": "非现金行程采用距离计费；具体金额请用 LTA 官方 Fare Calculator 按行程核算。",
+    "region_operator": "新加坡 / LTA",
+    "source_url": "https://www.lta.gov.sg/content/ltagov/en/getting_around/public_transport/plan_your_journey.html",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "transfer",
+    "topic": "换乘",
+    "question": "公交换乘规则是什么",
+    "similar_questions": [
+      "转车规则",
+      "换乘时间限制"
+    ],
+    "keywords": [
+      "换乘规则",
+      "转车规则",
+      "换乘时间"
+    ],
+    "answer": "距离计费行程最多换乘5次；首末次上车间最多2小时。公交间或公交与轨道换乘限45分钟，轨道站间限15分钟；不可连续乘同号公交或同站轨道出入。",
+    "region_operator": "新加坡 / LTA",
+    "source_url": "https://www.lta.gov.sg/content/ltagov/en/getting_around/public_transport/plan_your_journey.html",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "child",
+    "topic": "优惠",
+    "question": "儿童免费乘车需要什么条件",
+    "similar_questions": [
+      "孩子多高免费",
+      "儿童优惠"
+    ],
+    "keywords": [
+      "儿童",
+      "孩子",
+      "小孩"
+    ],
+    "answer": "未满7岁且身高不超过0.9米的儿童，由付费成人陪同可免费乘基本公交和列车；超过0.9米的未满7岁儿童需有效儿童优惠卡。特殊服务不适用免费政策，请核对官方说明。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/travel-fares/child-concessionary-fares/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "student",
+    "topic": "优惠",
+    "question": "学生优惠有什么条件",
+    "similar_questions": [
+      "学生证能优惠吗",
+      "学生票"
+    ],
+    "keywords": [
+      "学生"
+    ],
+    "answer": "学生优惠须出示有效学生优惠卡；现金按适用现金票价收取。资格和卡种请查看 SimplyGo 官方申请入口。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/travel-fares/student-concessionary-fares/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "monthly",
+    "topic": "优惠",
+    "question": "学生月票覆盖所有公交吗",
+    "similar_questions": [
+      "月票快速公交",
+      "MCP范围"
+    ],
+    "keywords": [
+      "月票",
+      "mcp"
+    ],
+    "answer": "学生月度优惠通票覆盖基本公交和列车；Express、Premium、City Direct 不在此覆盖范围，仍会扣除相应学生车费。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/travel-fares/student-concessionary-fares/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "eligibility",
+    "topic": "优惠",
+    "question": "有哪些优惠卡资格",
+    "similar_questions": [
+      "老人优惠资格",
+      "残障优惠"
+    ],
+    "keywords": [
+      "优惠卡资格",
+      "老人优惠",
+      "残障优惠"
+    ],
+    "answer": "优惠卡依群体和资格申请，包含学生、长者、残障人士等。请进入 SimplyGo 官方优惠卡页面逐项核对，不能仅凭年龄或身份描述认定资格。",
+    "region_operator": "新加坡 / LTA",
+    "source_url": "https://www.lta.gov.sg/content/ltagov/en/getting_around/public_transport/plan_your_journey.html",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "lost",
+    "topic": "失物",
+    "question": "东西丢在公交上怎么办",
+    "similar_questions": [
+      "公交失物",
+      "遗失物品",
+      "包丢了"
+    ],
+    "keywords": [
+      "失物",
+      "遗失",
+      "丢了"
+    ],
+    "answer": "SBS Transit 失物协助电话为 6383 7211，在公交/列车运营时段提供协助。其他运营商的遗失物请联系实际运营商。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/lost-found",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "bank_lost",
+    "topic": "失物",
+    "question": "银行卡丢了怎么办",
+    "similar_questions": [
+      "遗失银行卡挂失"
+    ],
+    "keywords": [
+      "银行卡丢",
+      "银行卡遗失"
+    ],
+    "answer": "立即联系发卡银行报失，防止他人使用。",
+    "region_operator": "新加坡 / SimplyGo",
+    "source_url": "https://www.simplygo.com.sg/faqs/cards-and-charms/simplygo/contactless-bank-cards/",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "wheelchair",
+    "topic": "无障碍",
+    "question": "公交有无障碍轮椅设施吗",
+    "similar_questions": [
+      "轮椅可以上车吗",
+      "无障碍公交"
+    ],
+    "keywords": [
+      "轮椅",
+      "无障碍"
+    ],
+    "answer": "SBS Transit 的所有公交服务可供轮椅使用，但沿途部分站点存在无障碍例外；出行前在官方页面按线路检查站点。不能由此保证每个站都无障碍。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/wheelchair-accessible-bus-services",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "feedback",
+    "topic": "投诉咨询",
+    "question": "如何投诉公交服务",
+    "similar_questions": [
+      "公交投诉",
+      "咨询渠道",
+      "反馈司机"
+    ],
+    "keywords": [
+      "投诉",
+      "咨询渠道",
+      "反馈司机"
+    ],
+    "answer": "SBS Transit 可通过官方反馈表提交意见，也可拨 1800 287 2727；每日含公众假期 7:30—20:00。其他运营商请联系对应官方客服。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/feedback",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "queue",
+    "topic": "乘车",
+    "question": "候车排队有什么安全要求",
+    "similar_questions": [
+      "排队安全",
+      "站在黄线哪里"
+    ],
+    "keywords": [
+      "排队",
+      "黄线"
+    ],
+    "answer": "候车站在人行道、黄线后方，按序排队，等车辆完全停稳再上车。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "outside",
+    "topic": "乘车",
+    "question": "公交能在站外上下车吗",
+    "similar_questions": [
+      "路口上下车",
+      "站外下车"
+    ],
+    "keywords": [
+      "站外上下",
+      "站外下车",
+      "路口上下"
+    ],
+    "answer": "公交不得在站点之外上下客，不要在路口或行人过街处要求上下车。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "upper",
+    "topic": "乘车",
+    "question": "双层公交上层可以站立吗",
+    "similar_questions": [
+      "上层站立",
+      "楼梯站人"
+    ],
+    "keywords": [
+      "双层",
+      "上层站",
+      "楼梯站"
+    ],
+    "answer": "双层公交上层和通往上层的楼梯都不能站立。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "food",
+    "topic": "乘车",
+    "question": "公交上能吃东西喝水吗",
+    "similar_questions": [
+      "公交饮食",
+      "公交吸烟"
+    ],
+    "keywords": [
+      "吃东西",
+      "喝水",
+      "吸烟",
+      "饮食"
+    ],
+    "answer": "SBS Transit 车内不得吸烟、饮食或乱扔垃圾。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "chase",
+    "topic": "乘车",
+    "question": "东西遗忘后可以追车吗",
+    "similar_questions": [
+      "追公交",
+      "追车安全吗"
+    ],
+    "keywords": [
+      "追车",
+      "追公交"
+    ],
+    "answer": "不要追赶行驶中的公交；遗失物品通过运营方失物渠道联系。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "holding",
+    "topic": "乘车",
+    "question": "站着乘车怎样更安全",
+    "similar_questions": [
+      "扶手安全",
+      "车内站立"
+    ],
+    "keywords": [
+      "扶手",
+      "车内站立"
+    ],
+    "answer": "始终握牢扶手或立柱，勿把读卡器当扶手；换座位应等车停稳。",
+    "region_operator": "新加坡 / SBS Transit",
+    "source_url": "https://www.sbstransit.com.sg/safety",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  },
+  {
+    "id": "payment_options",
+    "topic": "支付",
+    "question": "新加坡公交支持哪些支付方式",
+    "similar_questions": [
+      "公交怎么付钱",
+      "公交支付方式"
+    ],
+    "keywords": [
+      "支付方式",
+      "怎么付钱",
+      "如何付钱"
+    ],
+    "answer": "可用非接触银行卡、受支持手机钱包、储值卡或优惠卡；公交也接受现金。现金需准确金额且不找零。具体卡种与适用条件请核对官方说明。",
+    "region_operator": "新加坡 / LTA",
+    "source_url": "https://www.lta.gov.sg/content/ltagov/en/getting_around/public_transport/plan_your_journey.html",
+    "verified_on": "2026-12-09",
+    "review_due": "2027-01-08",
+    "verification_status": "verified",
+    "review_note": "2026-12-09已打开官方正文逐项核验；规则变化时立即停用并复核。未保存动态票价金额。"
+  }
+]

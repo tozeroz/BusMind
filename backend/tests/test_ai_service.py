@@ -178,7 +178,9 @@ async def test_ai_service_does_not_call_model_without_qa_evidence():
     )
 
     assert result.status == AiTravelStatus.NEEDS_CLARIFICATION
-    assert result.missing_fields == ["context.items"]
+    assert result.missing_fields == ["arrival_stop"]
+    assert result.domain == "arrival"
+    assert "站" in result.answer
     assert result.fallback is False
     assert fake_client.messages is None
 
@@ -264,6 +266,10 @@ async def test_ai_service_completes_recommend_explain_alternative_conversation()
     async def counted_recommend(request):
         nonlocal calls
         calls += 1
+        # Keep a daytime fixture with eligible alternatives; the real clock
+        # can select peak-hour demo loads where every other score is >8 lower.
+        from datetime import datetime
+        request = request.model_copy(update={"depart_time": datetime.fromisoformat("2026-12-09T12:00:00+08:00")})
         return await original_recommend(request)
 
     recommendation_service.recommend = counted_recommend

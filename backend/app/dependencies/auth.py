@@ -62,6 +62,10 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        if payload.get('purpose') is not None:
+            # Route-selection credentials share signing infrastructure but must
+            # never be usable as login/access credentials.
+            raise unauthorized
         username = payload.get("sub")
         if not isinstance(username, str) or not username:
             raise unauthorized
@@ -83,3 +87,12 @@ async def get_current_admin_user(
             detail="需要管理员权限，请使用管理员账号登录",
         )
     return current_user
+
+
+async def get_optional_user(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if token is None:
+        return None
+    return await get_current_user(token, db)

@@ -54,7 +54,11 @@ class MySQLTransitGateway:
             station_name=str(station.station_name),
             longitude=float(station.longitude),
             latitude=float(station.latitude),
+            bus_stop_code=str(station.bus_stop_code or ''),
         )
+
+    async def get_arrival_services(self, station_id: int) -> list[dict]:
+        return await self._run_with_lock(self.repository.get_arrival_services, station_id)
 
     async def search_stations(self, keyword: str, limit: int = 8) -> list[StationData]:
         stations = await self._run_with_lock(
@@ -68,6 +72,7 @@ class MySQLTransitGateway:
                 station_name=str(station.station_name),
                 longitude=float(station.longitude),
                 latitude=float(station.latitude),
+                bus_stop_code=str(station.bus_stop_code or ''),
             )
             for station in stations
         ]

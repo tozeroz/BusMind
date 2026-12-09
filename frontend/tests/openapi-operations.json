@@ -4,6 +4,7 @@
     "DELETE /api/v1/lines/{line_id}",
     "DELETE /api/v1/stations/{station_id}",
     "DELETE /api/v1/users/me/favorites/{favorite_id}",
+    "DELETE /api/v1/users/me/route-selections",
     "DELETE /api/v1/vehicles/{vehicle_id}",
     "GET /",
     "GET /api/v1/",
@@ -47,6 +48,7 @@
     "GET /api/v1/stations/{station_id}/lines",
     "GET /api/v1/users/me",
     "GET /api/v1/users/me/favorites",
+    "GET /api/v1/users/me/preferences",
     "GET /api/v1/users/me/query-history",
     "GET /api/v1/vehicles",
     "GET /api/v1/vehicles/line/{line_id}",
@@ -76,9 +78,11 @@
     "POST /api/v1/users/login",
     "POST /api/v1/users/me/favorites",
     "POST /api/v1/users/me/refresh-arrivals",
+    "POST /api/v1/users/me/route-selections",
     "POST /api/v1/users/register",
     "POST /api/v1/users/register/email-code",
     "POST /api/v1/vehicles",
-    "POST /api/v1/walking-time-estimation"
+    "POST /api/v1/walking-time-estimation",
+    "PUT /api/v1/users/me/preferences"
   ]
 }

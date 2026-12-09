@@ -7,7 +7,10 @@ import httpx
 
 
 class DeepSeekError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, kind: str = 'provider_error', status_code: int | None = None):
+        super().__init__(message)
+        self.kind = kind
+        self.status_code = status_code
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,16 +56,17 @@ class DeepSeekClient:
             ) as client:
                 response = await client.post(url, headers=headers, json=payload)
         except httpx.TimeoutException as exc:
-            raise DeepSeekError("DeepSeek 请求超时") from exc
+            raise DeepSeekError("DeepSeek 请求超时", kind="timeout") from exc
         except httpx.HTTPError as exc:
-            raise DeepSeekError("DeepSeek 网络请求失败") from exc
+            raise DeepSeekError("DeepSeek 网络请求失败", kind="network_error") from exc
         except (ImportError, OSError) as exc:
             raise DeepSeekError("DeepSeek HTTP 客户端初始化失败") from exc
 
         if response.status_code >= 400:
             safe_message = _extract_error_message(response)
             raise DeepSeekError(
-                f"DeepSeek API 返回 {response.status_code}: {safe_message}"
+                f"DeepSeek API 返回 {response.status_code}: {safe_message}",
+                kind="http_error", status_code=response.status_code
             )
         try:
             data = response.json()

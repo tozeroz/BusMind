@@ -1,0 +1,3754 @@
+{
+  "sampled_at": "2026-12-09T11:06:17.362509+08:00",
+  "environment": "isolated SQLite accounts; existing MySQL transit data; DeepSeek deliberately disabled; official HTTP AI route",
+  "passed": true,
+  "results": [
+    {
+      "case": "unique_names",
+      "input": {
+        "question": "从 Yishun Int 到 Opp Khatib Stn Exit A 怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "station_codes",
+      "input": {
+        "question": "从站点59009到59049怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "ad56d8d39c13474a99f1d0bae83418cd",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "mixed_name_code",
+      "input": {
+        "question": "从 Yishun Int 到59049怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "a100a6014e7243d0892f8238ee7904b2",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "mixed_code_name",
+      "input": {
+        "question": "从59009到 Opp Khatib Stn Exit A 怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "c357ff99b3674f0590240eabcb9fe1c3",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "override_page_names",
+      "input": {
+        "question": "从 Yishun Int 到 Opp Khatib Stn Exit A 怎么走",
+        "start_station_id": 59049,
+        "end_station_id": 59009
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "9ba2b69b6e404a62a03f7dfa04e0579a",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "override_page_codes",
+      "input": {
+        "question": "从59009到59049怎么走",
+        "start_station_id": 59049,
+        "end_station_id": 59009
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "82f0367d624d4231b16e16b801baddd8",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "missing_end",
+      "input": {
+        "question": "从 Yishun Int 怎么走"
+      },
+      "actual": {
+        "answer": "请提供完整的起点和终点，我才能查询候选路线、预计到站时间和客载情况。",
+        "status": "needs_clarification",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": null,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": null,
+        "missing_fields": [
+          "end_station_id"
+        ],
+        "fallback": false,
+        "conversation_id": "dcb3334598654fe1955385b258229e0e",
+        "routes": []
+      },
+      "checks": {
+        "status": true
+      },
+      "passed": true
+    },
+    {
+      "case": "complete_end",
+      "input": {
+        "question": "到 Opp Khatib Stn Exit A",
+        "conversation_id": "dcb3334598654fe1955385b258229e0e"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "dcb3334598654fe1955385b258229e0e",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "missing_start",
+      "input": {
+        "question": "到 Opp Khatib Stn Exit A 怎么走"
+      },
+      "actual": {
+        "answer": "请提供完整的起点和终点，我才能查询候选路线、预计到站时间和客载情况。",
+        "status": "needs_clarification",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": null,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": null,
+        "missing_fields": [
+          "start_station_id"
+        ],
+        "fallback": false,
+        "conversation_id": "0e2bf055515d4fcca07abcfb7e3d0035",
+        "routes": []
+      },
+      "checks": {
+        "status": true
+      },
+      "passed": true
+    },
+    {
+      "case": "complete_start",
+      "input": {
+        "question": "从 Yishun Int",
+        "conversation_id": "0e2bf055515d4fcca07abcfb7e3d0035"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "0e2bf055515d4fcca07abcfb7e3d0035",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "change_destination",
+      "input": {
+        "question": "改到 Yishun Stn",
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "start_station_id": 59009,
+        "end_station_id": 59049
+      },
+      "actual": {
+        "answer": "建议选择 Bus 800 → Bus 858。预计约 1.8 分钟后到达上车站，预计有座位，步行约 6.0 分钟，换乘 1 次，出行体验分 79.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59079,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(599, 647)_59009_59079_4",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "routes": [
+          {
+            "route_id": "graph_(599, 647)_59009_59079_4",
+            "line_ids": [
+              599,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(602, 647)_59009_59079_5",
+            "line_ids": [
+              602,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(176, 165)_59009_59079_1",
+            "line_ids": [
+              176,
+              165
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(11, 647)_59009_59079_0",
+            "line_ids": [
+              11,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391, 647)_59009_59079_3",
+            "line_ids": [
+              391,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(176, 647)_59009_59079_2",
+            "line_ids": [
+              176,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "end_station_id": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "explain",
+      "input": {
+        "question": "为什么推荐",
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 800 → Bus 858。预计约 1.8 分钟后到达上车站，预计有座位，步行约 6.0 分钟，换乘 1 次，出行体验分 79.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "answer",
+          "start_station_id": 59009,
+          "end_station_id": 59079,
+          "preference": "balanced",
+          "route_id": "graph_(599, 647)_59009_59079_4"
+        },
+        "recommended_route_id": "graph_(599, 647)_59009_59079_4",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "routes": [
+          {
+            "route_id": "graph_(599, 647)_59009_59079_4",
+            "line_ids": [
+              599,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "recommended_route_id": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "alternative",
+      "input": {
+        "question": "换一条",
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "route_id": "graph_(599, 647)_59009_59079_4"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 804 → Bus 858。预计约 18.8 分钟后到达上车站，预计有座位，步行约 6.0 分钟，换乘 1 次，出行体验分 75.2。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "alternative",
+          "start_station_id": 59009,
+          "end_station_id": 59079,
+          "preference": "balanced",
+          "route_id": "graph_(599, 647)_59009_59079_4"
+        },
+        "recommended_route_id": "graph_(602, 647)_59009_59079_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "11112a319e7f43ba81a4d3f3caf33383",
+        "routes": [
+          {
+            "route_id": "graph_(602, 647)_59009_59079_5",
+            "line_ids": [
+              602,
+              647
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59079,
+              "station_name": "Yishun Stn",
+              "longitude": 103.835162,
+              "latitude": 1.4292661
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "ambiguous",
+      "input": {
+        "question": "从 Yishun 到 Opp Khatib Stn Exit A 怎么走"
+      },
+      "actual": {
+        "answer": "找到多个匹配「Yishun」的站点，请补充更完整的站名后重试：\n- Aft Yishun Ave 1（59029）\n- Aft Yishun Ave 6（59781）\n- Aft Yishun Ave 8（68179）\n- Bef SAFRA Yishun（59709）\n- Bef Yishun Ave 1（59021）",
+        "status": "needs_clarification",
+        "resolved_slots": {},
+        "recommended_route_id": null,
+        "missing_fields": [
+          "start_station_name"
+        ],
+        "fallback": false,
+        "conversation_id": "f11c5e1b17784a34aba3c5f41b505094",
+        "routes": []
+      },
+      "checks": {
+        "status": true
+      },
+      "passed": true
+    },
+    {
+      "case": "unknown_name",
+      "input": {
+        "question": "从 DOES_NOT_EXIST_20261209 到 Opp Khatib Stn Exit A 怎么走"
+      },
+      "actual": {
+        "answer": "没有找到站点「DOES_NOT_EXIST_20261209」。请检查站名，或直接输入站码（如 59009）。",
+        "status": "needs_clarification",
+        "resolved_slots": {},
+        "recommended_route_id": null,
+        "missing_fields": [
+          "start_station_name"
+        ],
+        "fallback": false,
+        "conversation_id": "b8f423571f634482bf5fa30b6defb07d",
+        "routes": []
+      },
+      "checks": {
+        "status": true
+      },
+      "passed": true
+    },
+    {
+      "case": "correct_unknown_origin",
+      "input": {
+        "question": "从 Yishun Int",
+        "conversation_id": "b8f423571f634482bf5fa30b6defb07d"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "b8f423571f634482bf5fa30b6defb07d",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "default",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "start_station_id": true,
+        "end_station_id": true,
+        "has_usable_route": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "preference_balanced",
+      "input": {
+        "question": "从59009到59049怎么走，均衡一点"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "413a2aa50ea544bea88466dc53768f7e",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "preference_comfort",
+      "input": {
+        "question": "从59009到59049怎么走，不太挤"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 852。预计约 5.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 84.6。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "comfort",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(628,)_59009_59049_3",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "3d1f801ce5d74198a07fc9b5a81880e5",
+        "routes": [
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "preference_fastest",
+      "input": {
+        "question": "从59009到59049怎么走，最快"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "fastest",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "91381c79b8844fc6856b68a36833c161",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "preference_less_walking",
+      "input": {
+        "question": "从59009到59049怎么走，少走路"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 88.3。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "less_walking",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "11fbe1fc4a694b08a0e5ee809435b01c",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "preference_less_transfer",
+      "input": {
+        "question": "从59009到59049怎么走，少换乘"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 853。预计约 38.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.4。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "less_transfer",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(630,)_59009_59049_4",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "68b5ff1c151240489df4e579cf173c28",
+        "routes": [
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "less_transfer",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "history_personalization",
+      "input": {
+        "question": "从59009到59049怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。参考实际选择推断的最快偏好排序 最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 8.0（含推断偏好，上限8）",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "fastest",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "24cc7448df154af7947ad327312b7de4",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 8.0,
+              "reasons": [
+                "参考实际选择推断的最快偏好排序",
+                "最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 8.0（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 3.4737,
+              "reasons": [
+                "参考实际选择推断的最快偏好排序",
+                "最近30天实际选择过相同乘坐区间 0 次，历史合计排序加分 3.5（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 3.2632,
+              "reasons": [
+                "参考实际选择推断的最快偏好排序",
+                "最近30天实际选择过相同乘坐区间 0 次，历史合计排序加分 3.3（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 2.9474,
+              "reasons": [
+                "参考实际选择推断的最快偏好排序",
+                "最近30天实际选择过相同乘坐区间 0 次，历史合计排序加分 2.9（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "history",
+              "preference": "fastest",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "saved_preference",
+      "input": {
+        "question": "从59009到59049怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 88.3。按你保存的少步行偏好排序 最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "less_walking",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "999441f4a5a649288d82b0efbd6ddaf8",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 6.0,
+              "reasons": [
+                "按你保存的少步行偏好排序",
+                "最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": [
+                "按你保存的少步行偏好排序"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": [
+                "按你保存的少步行偏好排序"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": [
+                "按你保存的少步行偏好排序"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": [
+                "按你保存的少步行偏好排序"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "saved",
+              "preference": "less_walking",
+              "history_bonus": 0.0,
+              "reasons": [
+                "按你保存的少步行偏好排序"
+              ]
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "explicit_overrides_saved",
+      "input": {
+        "question": "从59009到59049怎么走，舒适一点"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 85.2。最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "comfort",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "940504a55dd84353963cd449de26f144",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": true,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 6.0,
+              "reasons": [
+                "最近30天实际选择过相同乘坐区间 3 次，历史合计排序加分 6.0（含推断偏好，上限8）"
+              ]
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "explicit",
+              "preference": "comfort",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    },
+    {
+      "case": "disabled_returns_default",
+      "input": {
+        "question": "从59009到59049怎么走"
+      },
+      "actual": {
+        "answer": "建议选择 Bus 854。预计约 0.8 分钟后到达上车站，预计有座位，步行约 4.0 分钟，换乘 0 次，出行体验分 86.9。",
+        "status": "degraded",
+        "resolved_slots": {
+          "action": "recommend",
+          "start_station_id": 59009,
+          "end_station_id": 59049,
+          "preference": "balanced",
+          "route_id": null
+        },
+        "recommended_route_id": "graph_(634,)_59009_59049_5",
+        "missing_fields": [],
+        "fallback": true,
+        "conversation_id": "1ea0457c914b4cea878dcdb3735473f7",
+        "routes": [
+          {
+            "route_id": "graph_(634,)_59009_59049_5",
+            "line_ids": [
+              634
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(628,)_59009_59049_3",
+            "line_ids": [
+              628
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(391,)_59009_59049_0",
+            "line_ids": [
+              391
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(624,)_59009_59049_2",
+            "line_ids": [
+              624
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(623,)_59009_59049_1",
+            "line_ids": [
+              623
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          },
+          {
+            "route_id": "graph_(630,)_59009_59049_4",
+            "line_ids": [
+              630
+            ],
+            "boarding_station": {
+              "station_id": 59009,
+              "station_name": "Yishun Int",
+              "longitude": 103.8360975,
+              "latitude": 1.4284
+            },
+            "alighting_station": {
+              "station_id": 59049,
+              "station_name": "Opp Khatib Stn Exit A",
+              "longitude": 103.8333998,
+              "latitude": 1.41701
+            },
+            "personalization": {
+              "applied": false,
+              "source": "disabled",
+              "preference": "balanced",
+              "history_bonus": 0.0,
+              "reasons": []
+            }
+          }
+        ]
+      },
+      "checks": {
+        "preference": true,
+        "card_matches_recommendation": true
+      },
+      "passed": true
+    }
+  ],
+  "lifecycle": [
+    {
+      "case": "three_actual_choices",
+      "profile": {
+        "settings": {
+          "enabled": true,
+          "preference": null
+        },
+        "sample_count": 3,
+        "window_days": 30,
+        "inferred_preference": "fastest",
+        "effective_preference": "fastest",
+        "source": "history",
+        "basis": [
+          "最近30天有 3 次选择在当次候选中最快指标最优"
+        ],
+        "evidence_counts": {
+          "fastest": 3
+        },
+        "history_bonus_limit": 8,
+        "notice": "仅分析实际选择；至少3次同类证据才推断偏好。清除选择历史不会删除收藏。"
+      },
+      "passed": true
+    },
+    {
+      "case": "saved_overrides_history",
+      "profile": {
+        "settings": {
+          "enabled": true,
+          "preference": "less_walking"
+        },
+        "sample_count": 3,
+        "window_days": 30,
+        "inferred_preference": "fastest",
+        "effective_preference": "less_walking",
+        "source": "saved",
+        "basis": [
+          "最近30天有 3 次选择在当次候选中最快指标最优"
+        ],
+        "evidence_counts": {
+          "fastest": 3
+        },
+        "history_bonus_limit": 8,
+        "notice": "仅分析实际选择；至少3次同类证据才推断偏好。清除选择历史不会删除收藏。"
+      },
+      "passed": true
+    },
+    {
+      "case": "disabled",
+      "profile": {
+        "settings": {
+          "enabled": false,
+          "preference": "less_walking"
+        },
+        "sample_count": 3,
+        "window_days": 30,
+        "inferred_preference": "fastest",
+        "effective_preference": "balanced",
+        "source": "disabled",
+        "basis": [
+          "最近30天有 3 次选择在当次候选中最快指标最优"
+        ],
+        "evidence_counts": {
+          "fastest": 3
+        },
+        "history_bonus_limit": 8,
+        "notice": "仅分析实际选择；至少3次同类证据才推断偏好。清除选择历史不会删除收藏。"
+      },
+      "passed": true
+    },
+    {
+      "case": "reset_manual_keeps_history",
+      "profile": {
+        "settings": {
+          "enabled": true,
+          "preference": null
+        },
+        "sample_count": 3,
+        "window_days": 30,
+        "inferred_preference": "fastest",
+        "effective_preference": "fastest",
+        "source": "history",
+        "basis": [
+          "最近30天有 3 次选择在当次候选中最快指标最优"
+        ],
+        "evidence_counts": {
+          "fastest": 3
+        },
+        "history_bonus_limit": 8,
+        "notice": "仅分析实际选择；至少3次同类证据才推断偏好。清除选择历史不会删除收藏。"
+      },
+      "passed": true
+    }
+  ]
+}
