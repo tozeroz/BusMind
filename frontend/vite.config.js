@@ -23,6 +23,11 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    // 编辑器/工具保存时会生成临时目录，Windows 上 watcher 会因 EBUSY 崩溃，
+    // 这些临时目录不需要热更新。
+    watch: {
+      ignored: ['**/.*.tmpdir/**', '**/*.tmpdir/**', '**/.git/**']
+    },
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8001',

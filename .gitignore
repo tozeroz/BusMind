@@ -122,3 +122,6 @@ algorithm/dataset/**/*.tmp
 
 # Keep intentional empty directories when they are still used
 !**/.gitkeep
+
+# 本地演示用的前端环境文件（无数据库时手测 AI 浮窗）
+!frontend/.env.demo
