@@ -1,0 +1,21 @@
+{
+  "markdown_blocks": [
+    "你好，我会结合当前行程、路线时间和客载情况给出建议。",
+    "新加坡公交按里程分段计费：上车刷卡、下车再刷一次，系统按实际",
+    "来源：LTA / SimplyGo 公开乘车规则与常见问题；"
+  ],
+  "has_feedback": 2,
+  "feedback_labels": [
+    "👍 有帮助",
+    "👎 没帮助"
+  ],
+  "route_card": 0,
+  "route_actions": [],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ]
+}
