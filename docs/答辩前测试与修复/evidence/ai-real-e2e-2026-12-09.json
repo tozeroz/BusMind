@@ -1,0 +1,54 @@
+{
+  "steps": [
+    {
+      "name": "login",
+      "url_after_login": "http://127.0.0.1:5173/admin",
+      "home_url": "http://127.0.0.1:5173/home"
+    },
+    {
+      "name": "search_dock",
+      "inputs": 2
+    },
+    {
+      "name": "start_suggestions",
+      "count": 1
+    },
+    {
+      "name": "end_suggestions",
+      "count": 1
+    },
+    {
+      "name": "recommendation",
+      "routes": 6
+    },
+    {
+      "name": "route_selected",
+      "detail_card": 1
+    },
+    {
+      "name": "ai_question",
+      "messages": 3,
+      "answer": "推荐 Bus 854：预计等车约 0.8 分钟，客载状态为有座（load_score 100），步行约 4 分钟，无需换乘，综合体验分 85.2，是当前最省时且舒适的选择。关于“不太挤”：所有候选线路的客载数据相同，均为有座、load_score 100，因此拥挤度没有差异；差别只在等待时间、总耗时和体验分。若更在意少等车，选 Bus 854；Bus 852 虽标注“least_crowded”，",
+      "route_card": 1,
+      "markdown": 4
+    },
+    {
+      "name": "ai_map_view",
+      "detail_card": 1
+    },
+    {
+      "name": "feedback",
+      "thanks": 1
+    },
+    {
+      "name": "profile",
+      "url": "http://127.0.0.1:5173/profile",
+      "has_login_expired": 0,
+      "history_items": 0,
+      "text": "个人中心 | Profile | 返回首页 | 退出登录 | 系 |  | 个人中心 |  | 系统管理员 | 今日出行偏好 | 未设置 |  | 普通检索使用综合推荐；可在 AI 助手中说明“最快 / 少走路 / 不太挤”。 |  | 账号信息 |  | 基础资料 | 编辑 | 账号 | admin | 手机号 | 未填写 | 邮箱 | 3536740952@qq.com | 所在城市 | 未填写 |  | 线路收藏 |  | 收"
+    }
+  ],
+  "failures": [
+    "404 GET https://protomaps.github.io/basemaps-assets/fonts/Open%20Sans%20Regular,Arial%20Unicode%20MS%20Regular/0-255.pbf"
+  ]
+}
