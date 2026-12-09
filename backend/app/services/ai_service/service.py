@@ -34,6 +34,12 @@ from app.services.ai_service.station_resolution import (
     extract_station_name_plan,
     resolve_station_name,
 )
+from app.services.ai_service.comparison import (
+    build_comparison_answer,
+    extract_line_numbers,
+    select_routes_for_comparison,
+)
+from app.services.ai_service.faq import CAPABILITY_ANSWER, find_faq_entry
 from llm.prompts.travel_assistant import SYSTEM_PROMPT, build_user_prompt
 from llm.providers.deepseek import DeepSeekClient, DeepSeekConfig, DeepSeekError
 
@@ -92,6 +98,46 @@ class AiTravelService:
             }
         )
         resolved_slots = _resolved_slots(resolution)
+
+        if resolution.action == "faq":
+            entry = find_faq_entry(request.question)
+            if entry is not None:
+                # Stable policy answers are deterministic: no model call, no
+                # realtime data, then keep the conversation for follow-ups.
+                self.store.save(
+                    ConversationSnapshot(
+                        conversation_id=conversation_id,
+                        routes=list(snapshot.routes) if snapshot is not None else [],
+                        start_station_id=(
+                            resolution.start_station_id
+                            or (snapshot.start_station_id if snapshot else None)
+                        ),
+                        end_station_id=(
+                            resolution.end_station_id
+                            or (snapshot.end_station_id if snapshot else None)
+                        ),
+                        preference=resolution.preference,
+                        selected_route_id=(
+                            snapshot.selected_route_id if snapshot else None
+                        ),
+                        alternative_history=(
+                            list(snapshot.alternative_history) if snapshot else []
+                        ),
+                    )
+                )
+                return AiTravelResult(
+                    answer=entry.render(),
+                    mode=AiMode.QA,
+                    status=AiTravelStatus.COMPLETED,
+                    used_tools=["faq_knowledge_base"],
+                    related_routes=[],
+                    recommended_route_id=None,
+                    reminders=[],
+                    fallback=False,
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                )
+
         routes = _extract_routes_from_context(request.context)
         context_routes = list(routes)
         used_tools: list[str] = []
@@ -146,6 +192,84 @@ class AiTravelService:
             used_tools = ["conversation_snapshot"]
             evidence_source = "conversation_snapshot"
 
+        elif resolution.action == "compare":
+            # "比较 Bus 852 和 Bus 854": reuse evidence when available, otherwise
+            # score the OD once and compare the returned candidates.
+            if not routes:
+                missing_fields = _missing_station_fields(effective_request)
+                if missing_fields:
+                    return self._clarification_result(
+                        effective_request,
+                        missing_fields,
+                        _missing_fields_answer(missing_fields),
+                        conversation_id=conversation_id,
+                        resolved_slots=resolved_slots,
+                    )
+                try:
+                    recommendation = await self.recommendation_service.recommend(
+                        RecommendRoutesRequest(
+                            start_station_id=effective_request.start_station_id,
+                            end_station_id=effective_request.end_station_id,
+                            preference=effective_request.preference,
+                        )
+                    )
+                except BusinessError as exc:
+                    logger.warning("Comparison recommendation failed: %s", exc)
+                    return self._clarification_result(
+                        effective_request,
+                        ["start_station_id", "end_station_id"],
+                        "暂时拿不到可用于对比的候选路线，请稍后重试或换一对起终点。",
+                        conversation_id=conversation_id,
+                        resolved_slots=resolved_slots,
+                    )
+                routes = recommendation.items
+                used_tools = [
+                    "eta",
+                    "passenger_load_prediction",
+                    "travel_experience_evaluate",
+                    "recommend_routes",
+                ]
+                evidence_source = "recommendation_service"
+
+            compared, matched = select_routes_for_comparison(
+                routes, extract_line_numbers(effective_request.question)
+            )
+            if len(compared) < 2:
+                return self._clarification_result(
+                    effective_request,
+                    ["route_id"],
+                    "目前只有一条候选路线，没法做对比。请换一对起终点，或直接告诉我要比较的线路（例如「比较 Bus 852 和 Bus 854」）。",
+                    related_routes=_limit_evidence_routes(routes, None),
+                    conversation_id=conversation_id,
+                    resolved_slots=resolved_slots,
+                )
+
+            self.store.save(
+                ConversationSnapshot(
+                    conversation_id=conversation_id,
+                    routes=list(compared),
+                    start_station_id=effective_request.start_station_id,
+                    end_station_id=effective_request.end_station_id,
+                    preference=effective_request.preference,
+                    selected_route_id=None,
+                    alternative_history=(
+                        list(snapshot.alternative_history) if snapshot is not None else []
+                    ),
+                )
+            )
+            return AiTravelResult(
+                answer=build_comparison_answer(compared, matched=matched),
+                mode=AiMode.SUGGEST,
+                status=AiTravelStatus.COMPLETED,
+                used_tools=[*used_tools, "route_comparison"],
+                related_routes=_limit_evidence_routes(list(compared), None),
+                recommended_route_id=None,
+                reminders=["客载为预测值，实际以到站车辆为准"],
+                fallback=False,
+                conversation_id=conversation_id,
+                resolved_slots=resolved_slots,
+            )
+
         elif resolution.mode == AiMode.SUGGEST and (
             not routes
             or (
@@ -161,7 +285,7 @@ class AiTravelService:
                 return self._clarification_result(
                     effective_request,
                     missing_fields,
-                    "请提供完整的起点和终点，我才能查询候选路线、预计到站时间和客载情况。",
+                    _missing_fields_answer(missing_fields),
                     conversation_id=conversation_id,
                     resolved_slots=resolved_slots,
                 )
@@ -247,7 +371,7 @@ class AiTravelService:
             return self._clarification_result(
                 effective_request,
                 ["context.items"],
-                "当前没有可核验的路线、ETA 或客载数据。请先提供起点和终点并查询路线。",
+                _context_question_answer(effective_request.question),
                 conversation_id=conversation_id,
                 resolved_slots=resolved_slots,
             )
@@ -634,6 +758,51 @@ def _missing_station_fields(request: AiTravelRequest) -> list[str]:
     if request.end_station_id is None:
         missing.append("end_station_id")
     return missing
+
+
+_STATION_HINT = (
+    "可以输入站名（例如 Yishun Int）、站码（例如 59009），"
+    "或者直接说「从 A 到 B」。"
+)
+
+_REALTIME_QUESTION_HINTS = (
+    "多久",
+    "下一班",
+    "下一趟",
+    "到站",
+    "等车",
+    "几站",
+    "挤",
+    "客载",
+    "满载",
+    "准点",
+)
+
+
+def _missing_fields_answer(missing_fields: list[str]) -> str:
+    """Turn missing slots into a concrete, actionable question."""
+
+    missing_start = "start_station_id" in missing_fields
+    missing_end = "end_station_id" in missing_fields
+    if missing_start and missing_end:
+        return f"还差起点和终点：你从哪个站出发、到哪个站？{_STATION_HINT}"
+    if missing_start:
+        return f"还差起点：你从哪个站出发？{_STATION_HINT}"
+    if missing_end:
+        return f"还差终点：你要到哪个站？{_STATION_HINT}"
+    return f"请补充站点信息。{_STATION_HINT}"
+
+
+def _context_question_answer(question: str | None) -> str:
+    """Answer a context-free question without the old one-size-fits-all text."""
+
+    text = (question or "").casefold()
+    if any(hint in text for hint in _REALTIME_QUESTION_HINTS):
+        return (
+            "要查实时信息，我需要知道具体站点或线路：你是在哪个站等车、想查哪条线？"
+            + _STATION_HINT
+        )
+    return CAPABILITY_ANSWER
 
 
 def _resolved_slots(resolution: IntentResolution) -> dict[str, Any]:

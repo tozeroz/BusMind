@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from app.schemas.ai_travel import AiMode, AiTravelRequest
 from app.schemas.recommendation import Preference, RouteRecommendation
+from app.services.ai_service.faq import find_faq_entry
 
 
 @dataclass(slots=True)
@@ -67,6 +68,17 @@ class IntentResolution:
 class RuleBasedTravelOrchestrator:
     _ALTERNATIVE_WORDS = ("换一条", "换一个", "另一条", "其他路线", "别的路线")
     _EXPLAIN_WORDS = ("为什么", "解释", "原因", "为何")
+    _COMPARE_WORDS = ("比较", "对比", "区别", "差别", "哪个更", "谁更", "哪个好", "胜过")
+    # Route intent beats FAQ: "从 A 到 B 怎么走，顺带说下票价" should still route.
+    _ROUTE_INTENT_WORDS = (
+        "怎么走",
+        "怎么去",
+        "怎么坐",
+        "路线推荐",
+        "帮我找",
+        "规划一条",
+        "换乘方案",
+    )
     _SUGGEST_WORDS = (
         "推荐",
         "怎么走",
@@ -107,6 +119,14 @@ class RuleBasedTravelOrchestrator:
             action = "alternative"
         elif any(word in question for word in self._EXPLAIN_WORDS):
             inferred_mode = AiMode.EXPLAIN
+        elif self._looks_like_compare(question):
+            # "比较 Bus 852 和 Bus 854" must produce a fixed table, not a
+            # free-form model comparison.
+            inferred_mode = AiMode.SUGGEST
+            action = "compare"
+        elif self._looks_like_faq(question):
+            inferred_mode = AiMode.QA
+            action = "faq"
         elif any(word in question for word in self._SUGGEST_WORDS):
             inferred_mode = AiMode.SUGGEST
         else:
@@ -142,6 +162,7 @@ class RuleBasedTravelOrchestrator:
         if (
             request.mode is None
             and mode == AiMode.QA
+            and action == "answer"
             and resolved_both
             and not has_non_route_task
             and (
@@ -180,6 +201,25 @@ class RuleBasedTravelOrchestrator:
             route_id=request.route_id or _extract_route_id(question),
             route_index=_extract_route_index(question),
         )
+
+    def _looks_like_faq(self, question: str) -> bool:
+        """Stable policy questions (fare, lost & found, ...) bypass routing."""
+
+        if find_faq_entry(question) is None:
+            return False
+        return not any(word in question for word in self._ROUTE_INTENT_WORDS)
+
+    def _looks_like_compare(self, question: str) -> bool:
+        """Only explicit multi-candidate comparisons, not "比较舒适"."""
+
+        if any(word in question for word in ("对比", "区别", "差别", "vs", "VS")):
+            return True
+        if any(word in question for word in ("哪个更", "谁更", "哪个好", "哪条更", "哪个快")):
+            return True
+        if "比较" in question:
+            # "比较 Bus 852 和 Bus 854" / "比较一下这两条" — "比较舒适" is an adverb.
+            return bool(re.search(r"(?:和|与|跟|同)\s*\S", question)) or "这两条" in question
+        return False
 
 
 def _extract_station_id(question: str, *, is_start: bool) -> int | None:
