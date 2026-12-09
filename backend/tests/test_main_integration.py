@@ -61,7 +61,10 @@ def test_ai_travel_route_is_mounted_in_formal_application():
     assert response.status_code == 200
     data = response.json()["data"]
     assert data["status"] == "needs_clarification"
-    assert data["missing_fields"] == ["context.items"]
+    assert data["domain"] == "arrival"
+    assert data["missing_fields"] == ["arrival_stop"]
+    assert "站" in data["answer"]
+    assert data["related_routes"] == []
     assert data["used_tools"] == []
 
 

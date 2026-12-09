@@ -61,6 +61,13 @@ class TransitRepository:
     def get_station(self, station_id: int) -> BusStation | None:
         return self.db.query(BusStation).filter(BusStation.station_id == station_id).first()
 
+    def get_arrival_services(self, station_id: int) -> list[dict]:
+        rows = (self.db.query(BusLine).join(LineStation, LineStation.line_id == BusLine.line_id)
+                .filter(LineStation.station_id == station_id).all())
+        return [{"line_id": int(row.line_id), "service_no": str(row.service_no),
+                 "direction": row.direction, "destination_stop_code": row.end_station}
+                for row in rows]
+
     def search_stations(self, keyword: str, limit: int = 8) -> list[BusStation]:
         """Find stations by partial station name or stop code.
 

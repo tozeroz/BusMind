@@ -1,0 +1,11 @@
+{
+  "check": "current review service general unavailable",
+  "endpoint": "127.0.0.1:8013/api/v1/ai/travel",
+  "question": "你好",
+  "domain": "general",
+  "failure_kind": "not_configured",
+  "cause": "review_ai explicitly disables external model",
+  "response_message": "当前环境尚未启用通用咨询，暂时不能聊天。公交到站、天气和官方乘车规则仍可分别查询。",
+  "external_model_called": false,
+  "tests": "85 passed"
+}

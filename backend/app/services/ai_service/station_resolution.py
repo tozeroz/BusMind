@@ -23,7 +23,7 @@ from app.services.intelligence_gateway import StationData
 
 
 _ROUTE_HINT = re.compile(
-    r"(?:从|由|怎么走|怎么去|如何走|怎么坐|路线|帮我找|推荐|换乘|直达|去往)"
+    r"(?:从|由|怎么走|怎么去|如何走|怎么坐|路线|帮我找|推荐|换乘|直达|去往|到(?!站(?:时间|时刻))|去|目的地|终点|起点)"
 )
 
 # The end lookahead stops before question words so "从 A 到 B 怎么走" captures
@@ -32,15 +32,15 @@ _END_LOOKAHEAD = r"(?=$|[，,。！？?；;]|怎么|如何|哪条|最快|不太�
 
 _PAIR_PATTERNS = (
     re.compile(
-        r"(?:从|由)\s*(?P<start>.+?)\s*(?:去往|到|往|至|去|抵达)\s*(?P<end>.+?)"
+        r"(?:从|由)\s*(?P<start>.+?)\s*(?:去往|到(?!站(?:时间|时刻))|往|至|去|抵达)\s*(?P<end>.+?)"
         + _END_LOOKAHEAD
     ),
     re.compile(
-        r"(?P<start>.+?)\s*(?:去往|到|往|至)\s*(?P<end>.+?)" + _END_LOOKAHEAD
+        r"(?P<start>.+?)\s*(?:去往|到(?!站(?:时间|时刻))|往|至)\s*(?P<end>.+?)" + _END_LOOKAHEAD
     ),
 )
 _END_ONLY = re.compile(
-    r"(?:去往|去|往|到|抵达)\s*(?P<end>.+?)" + _END_LOOKAHEAD
+    r"(?:去往|去|往|到(?!站(?:时间|时刻))|抵达)\s*(?P<end>.+?)" + _END_LOOKAHEAD
 )
 _START_ONLY = re.compile(
     r"(?:从|由)\s*(?P<start>.+?)(?=$|[，,。！？?；;]|出发|启程|怎么|如何|哪条|最快|不太挤|想|要|吧)"
@@ -77,6 +77,10 @@ def extract_station_name_plan(question: str | None) -> StationNamePlan:
     text = (question or "").strip()
     if not text or not _ROUTE_HINT.search(text):
         return StationNamePlan()
+
+    changed = re.search(r'^(?:目的地|终点)?\s*(?:改到|改成|换到|换成)\s*(.+?)' + _END_LOOKAHEAD, text)
+    if changed:
+        return StationNamePlan(end_name=normalize_station_name(changed.group(1)))
 
     for pattern in _PAIR_PATTERNS:
         match = pattern.search(text)

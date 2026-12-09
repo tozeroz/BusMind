@@ -54,14 +54,16 @@ class AiTravelService:
         self.orchestrator = orchestrator or RuleBasedTravelOrchestrator()
 
     async def answer(self, request: AiTravelRequest) -> AiTravelResult:
+        from app.services.ai_service.domains import dispatch
+        return await dispatch(self, request)
+
+    async def answer_route(self, request: AiTravelRequest, *, prefer_snapshot_answer: bool = False) -> AiTravelResult:
         snapshot = self.store.get(request.conversation_id)
         conversation_id = (
             snapshot.conversation_id if snapshot is not None else self.store.create_id()
         )
         resolution = self.orchestrator.resolve(request, snapshot)
-        if request.mode is None and (
-            request.start_station_id is None or request.end_station_id is None
-        ):
+        if request.mode in (None, AiMode.SUGGEST):
             before_ids = (request.start_station_id, request.end_station_id)
             request, named_pair, name_clarification = await self._resolve_named_stations(
                 request
@@ -74,7 +76,7 @@ class AiTravelService:
                     conversation_id=conversation_id,
                     resolved_slots={},
                 )
-            if (request.start_station_id, request.end_station_id) != before_ids:
+            if named_pair or (request.start_station_id, request.end_station_id) != before_ids:
                 # Re-run intent resolution now that names have ids; this also
                 # upgrades "从 A 到 B" from QA to SUGGEST/recommend.
                 resolution = self.orchestrator.resolve(
@@ -104,11 +106,17 @@ class AiTravelService:
             and (
                 resolution.action == "alternative"
                 or resolution.mode == AiMode.EXPLAIN
+                or (prefer_snapshot_answer and resolution.mode == AiMode.QA)
             )
         ):
             # Multi-turn explain/alternative should use the AI-scored snapshot,
             # not the page's older search context, so metrics match the card.
             routes = list(snapshot.routes)
+            if prefer_snapshot_answer and resolution.mode == AiMode.QA:
+                current_id = resolution.route_id or snapshot.selected_route_id
+                selected = [r for r in routes if r.route_id == current_id]
+                if selected:
+                    routes = selected
             evidence_source = "conversation_snapshot"
         elif (
             not routes
@@ -178,6 +186,9 @@ class AiTravelService:
                 fallback_routes = context_routes or (
                     list(snapshot.routes) if snapshot is not None else []
                 )
+                fallback_routes = [r for r in fallback_routes
+                    if r.boarding_station.station_id == effective_request.start_station_id
+                    and r.alighting_station.station_id == effective_request.end_station_id]
                 if not fallback_routes:
                     return self._clarification_result(
                         effective_request,
@@ -197,6 +208,9 @@ class AiTravelService:
                 )
             else:
                 routes = recommendation.items
+                actual_preference = getattr(recommendation, 'preference', effective_request.preference)
+                effective_request = effective_request.model_copy(update={'preference': actual_preference})
+                resolved_slots['preference'] = actual_preference.value
                 used_tools = [
                     "eta",
                     "passenger_load_prediction",
@@ -286,6 +300,7 @@ class AiTravelService:
                 start_station_id=effective_request.start_station_id,
                 end_station_id=effective_request.end_station_id,
                 preference=effective_request.preference,
+                preference_source=routes[0].personalization.get('source', 'default') if routes else 'default',
                 selected_route_id=selected_route_id,
                 alternative_history=alternative_history,
             )
@@ -321,7 +336,7 @@ class AiTravelService:
             except DeepSeekError as exc:
                 # Provider details stay in server logs; the user-facing reminder
                 # must not leak credentials, URLs or HTTP error bodies.
-                logger.warning("DeepSeek call failed; using local fallback: %s", exc)
+                logger.warning("DeepSeek call failed; using local fallback")
                 reminders.append("AI 服务暂不可用，已使用本地结果")
 
         return AiTravelResult(
@@ -361,12 +376,17 @@ class AiTravelService:
         if search_stations is None:
             return request, False, None
 
-        updates: dict[str, int] = {}
+        updates: dict[str, int | None] = {}
+        clarification = None
         for side, name, id_field in (
             ("start", plan.start_name, "start_station_id"),
             ("end", plan.end_name, "end_station_id"),
         ):
-            if name is None or getattr(request, id_field) is not None:
+            if name is None:
+                continue
+
+            if name.isdigit():
+                updates[id_field] = int(name)
                 continue
 
             try:
@@ -375,7 +395,7 @@ class AiTravelService:
                     candidates = await candidates
             except Exception as exc:  # pragma: no cover - depends on live database
                 logger.warning("station name search failed for %r: %s", name, exc)
-                return request, False, None
+                return request, False, StationNameClarification(f'{side}_station_name', '站点检索暂不可用，请稍后重试，或输入站码。')
 
             match = resolve_station_name(name, candidates or [])
             if match.kind == "resolved" and match.station is not None:
@@ -383,25 +403,23 @@ class AiTravelService:
                 continue
 
             missing_field = f"{side}_station_name"
+            updates[id_field] = None
             if match.kind == "ambiguous":
-                return request, False, StationNameClarification(
+                clarification = clarification or StationNameClarification(
                     missing_field,
                     build_ambiguous_answer(name, match.candidates),
                 )
-            return request, False, StationNameClarification(
-                missing_field,
-                build_not_found_answer(name),
-            )
+            else:
+                clarification = clarification or StationNameClarification(missing_field, build_not_found_answer(name))
 
         if not updates:
             return request, False, None
 
         updated = request.model_copy(update=updates)
-        has_pair = (
-            updated.start_station_id is not None
-            and updated.end_station_id is not None
-        )
-        return updated, has_pair, None
+        if clarification:
+            return updated, False, clarification
+        # One named slot can complete the other slot inherited from a snapshot.
+        return updated, bool(updates), None
 
     def _clarification_result(
         self,
@@ -420,11 +438,12 @@ class AiTravelService:
             ConversationSnapshot(
                 conversation_id=conversation_id,
                 routes=stored_routes,
-                start_station_id=request.start_station_id
+                start_station_id=None if 'start_station_name' in missing_fields else request.start_station_id
                 or (current.start_station_id if current else None),
-                end_station_id=request.end_station_id
+                end_station_id=None if 'end_station_name' in missing_fields else request.end_station_id
                 or (current.end_station_id if current else None),
                 preference=request.preference,
+                preference_source=current.preference_source if current else 'default',
                 selected_route_id=(
                     current.selected_route_id
                     if current and current.selected_route_id
@@ -479,6 +498,7 @@ class AiTravelService:
                 start_station_id=request.start_station_id,
                 end_station_id=request.end_station_id,
                 preference=request.preference,
+                preference_source=snapshot.preference_source if snapshot else 'default',
                 selected_route_id=current_id,
                 alternative_history=(
                     list(snapshot.alternative_history) if snapshot else []
@@ -552,6 +572,7 @@ class AiTravelService:
             f"建议选择 {line_names}。预计约 {best.predicted_eta_minutes:.1f} 分钟后到达上车站，"
             f"{load_text}，步行约 {best.walk_time_minutes:.1f} 分钟，"
             f"换乘 {best.transfer_count} 次，出行体验分 {best.experience_score:.1f}。"
+            + (' '.join(best.personalization.get('reasons', [])))
         )
 
     @staticmethod
@@ -586,6 +607,7 @@ def _routes_to_evidence(routes: list[RouteRecommendation]) -> list[dict[str, Any
             "experience_score": route.experience_score,
             "recommend_types": [item.value for item in route.recommend_types],
             "reason": route.reason,
+            "personalization": route.personalization,
         }
         for route in routes
     ]
@@ -609,6 +631,7 @@ def _build_evidence_context(
         },
         "evidence": {
             "source": source,
+            "user_preference_summary": routes[0].personalization if routes else {},
             "recommended_route_id": recommended_route_id,
             "routes": _routes_to_evidence(routes),
             "data_notes": {

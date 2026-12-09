@@ -21,6 +21,7 @@
         <span class="route-result-rank">{{ index + 1 }}</span>
         <div class="route-result-content">
           <strong :title="route.title">{{ route.title }}</strong>
+          <p class="personalization-note">{{ route.personalization?.applied ? route.personalization.reasons.join('；') : '当前路线未使用个人历史加分' }}</p>
           <div class="route-result-meta">
             <span>ETA {{ route.eta }} 分钟</span>
             <span>{{ route.score }} 分</span>
@@ -28,7 +29,7 @@
           </div>
         </div>
         <button class="route-result-action" type="button" @click="emit('select', route)">
-          查看
+          选择
         </button>
       </article>
     </div>
@@ -45,3 +46,7 @@ defineProps({
   }
 })
 </script>
+
+<style scoped>
+.personalization-note{margin:6px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:inherit}
+</style>

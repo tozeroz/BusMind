@@ -18,6 +18,10 @@ export const getUserQueryHistory = (params) => request.get('/users/me/query-hist
 export const getUserFavorites = (params) => request.get('/users/me/favorites', { params })
 export const addUserFavorite = (data) => request.post('/users/me/favorites', data)
 export const deleteUserFavorite = (favoriteId) => request.delete(`/users/me/favorites/${favoriteId}`)
+export const getTravelPreferences = () => request.get('/users/me/preferences')
+export const saveTravelPreferences = (data) => request.put('/users/me/preferences', data)
+export const recordRouteSelection = (selectionToken) => request.post('/users/me/route-selections', { selection_token: selectionToken })
+export const clearRouteSelections = () => request.delete('/users/me/route-selections')
 
 export const saveAuthToken = (token, storage = localStorage) => {
   storage.setItem(AUTH_TOKEN_KEY, token)
@@ -50,6 +54,7 @@ export const getStoredUser = () => {
 }
 
 export const clearAuthToken = () => {
+  localStorage.removeItem('busmind_local_query_history')
   localStorage.removeItem(AUTH_TOKEN_KEY)
   localStorage.removeItem('access_token')
   localStorage.removeItem(AUTH_USER_KEY)

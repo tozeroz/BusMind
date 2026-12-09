@@ -26,6 +26,8 @@
     </div>
 
     <section class="selected-route-reason">
+      <p v-if="route.historySaveMessage" role="status">{{ route.historySaveMessage }}</p>
+      <p v-if="route.personalization?.applied">{{ route.personalization.reasons.join('；') }}</p>
       <span>推荐说明</span>
       <p>{{ route.reason || '该路线根据预计到达时间、客流和出行体验综合计算得出。' }}</p>
     </section>

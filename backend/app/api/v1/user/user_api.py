@@ -29,9 +29,34 @@ from app.schemas.user_schema import (
     UserFavoriteDTO
 )
 from app.models.user import User
+from app.schemas.personalization import PreferenceSettings, RouteSelectionRequest
+from app.services.personalization_service import profile, save_settings, record_selection, clear_selections
 from app.services.scheduler_service import get_default_scheduler
 
 router = APIRouter(prefix="/users", tags=["User"])
+
+
+@router.get('/me/preferences', response_model=ApiResponse)
+async def get_preferences(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return build_response(0, 'success', profile(db, current_user.user_id))
+
+
+@router.put('/me/preferences', response_model=ApiResponse)
+async def put_preferences(request: PreferenceSettings, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return build_response(0, 'success', save_settings(db, current_user.user_id, request))
+
+
+@router.post('/me/route-selections', response_model=ApiResponse)
+async def select_route(request: RouteSelectionRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    try:
+        return build_response(0, 'success', record_selection(db, current_user.user_id, request.selection_token))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete('/me/route-selections', response_model=ApiResponse)
+async def delete_selections(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return build_response(0, 'success', clear_selections(db, current_user.user_id))
 
 def get_trace_id() -> str:
     return f"req_{uuid4().hex[:12]}"

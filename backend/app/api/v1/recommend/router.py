@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from app.dependencies.auth import get_optional_user, get_db
+from app.models.user import User
+from app.services.personalization_service import PersonalizedRecommendationService
 
 from app.api.v1.dependencies import (
     get_experience_service,
@@ -42,6 +46,8 @@ async def evaluate_travel_experience(
 async def recommend_routes(
     request: RecommendRoutesRequest,
     service: RecommendationService = Depends(get_recommendation_service),
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
 ) -> ApiResponse:
-    result = await service.recommend(request)
+    result = await PersonalizedRecommendationService(service, db, user.user_id if user else None).recommend(request)
     return success_response(result, "req_rec")

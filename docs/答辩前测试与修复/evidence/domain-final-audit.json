@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-09",
+  "previous_goal_turn": "progress: differentiated unavailable causes and verified current service not_configured",
+  "current_goal_turn": "real formal-homepage model response passed after explicit local test login authorization; desktop and narrow viewport evidence saved; 203 regression tests passed; review external gate disabled",
+  "completion_proven": true,
+  "blocking_condition": null,
+  "consecutive_goal_turns_with_same_blocking_condition": 0,
+  "remaining_required_work": [],
+  "available_independent_work": "completed; implementation, regression, actual business HTTP, frontend rendering and documents delivered with limitations",
+  "evidence": {
+    "tests": "domain-tests.xml",
+    "live_http": "domain-live.json",
+    "original_ui": "domain-ui.json",
+    "local_mock_ui": "domain-general-ui-local-mock.json",
+    "external_attempts": "domain-model.json",
+    "real_model_ui": "domain-general-ui-real.json"
+  },
+  "minimum_user_action": null,
+  "goal_disposition": "complete; original required scope verified",
+  "previous_blocking_condition": "additional external model-send authorization remains unanswered; two single-call approvals already consumed",
+  "additional_model_calls_authorized": 2,
+  "additional_model_calls_used": 2,
+  "additional_model_calls_remaining": 0,
+  "requirements_audit": {
+    "1_baseline_and_matrix": "verified; dirty user changes preserved",
+    "2_scope": "six domains delivered",
+    "3_two_layer_classification": "domain tests + existing mode/action regression",
+    "4_routes_and_personalization": "regression + same route/map UI evidence",
+    "5_arrivals": "shared service + provenance/state/mapping tests + real LTA",
+    "6_weather": "shared NEA + followups/mixed/partial failure tests + real HTTP/UI",
+    "7_faq": "24 distinct entries, 8 topics, official pages verified",
+    "8_general": "minimal payload, guard/failures, real model UI attempt 4",
+    "9_context": "cross-domain/new conversation/account isolation tests and HTTP",
+    "10_frontend": "formal /home, desktop/narrow UI, all types and states",
+    "11_tests": "203 backend, frontend checks/build,84 OpenAPI ops,18 real HTTP",
+    "12_documents": "updated current capabilities/examples/design/contracts/FAQ maintenance/matrix/evidence/commands/demo",
+    "13_completion": "all required items evidenced; external failure modes versus controlled tests distinguished"
+  }
+}

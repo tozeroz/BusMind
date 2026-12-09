@@ -1,0 +1,24 @@
+{
+  "mode": "local_model_stub; no external model call",
+  "entry": "formal /home AI panel",
+  "requestedViewports": [
+    "1366x768",
+    "393x852"
+  ],
+  "desktop": {
+    "height": 768,
+    "lastReply": "通用咨询\n\n出门前检查钥匙、交通卡和水杯，按清单分类放入随身包，再确认手机电量。\n\n提醒：隔离页面验收：本次是本地模型模拟响应，未调用外部模型。\n\n模型回答 · 非官方信息",
+    "routeCards": 0,
+    "scrollWidth": 1366,
+    "width": 1366
+  },
+  "mobile": {
+    "height": 852,
+    "lastReply": "通用咨询\n\n出门前检查钥匙、交通卡和水杯，按清单分类放入随身包，再确认手机电量。\n\n提醒：隔离页面验收：本次是本地模型模拟响应，未调用外部模型。\n\n模型回答 · 非官方信息",
+    "routeCards": 0,
+    "scrollWidth": 394,
+    "width": 394
+  },
+  "mixedWeather": "actual business route and NEA weather; source/time/validity rendered before switching back to general",
+  "externalModelVerified": false
+}

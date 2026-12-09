@@ -22,13 +22,12 @@ export const hasExplicitBalancedPreference = (text) => {
   return /(?:均衡|综合)(?:一点|一些|优先|就行|方案|的)?(?=$|[，。！？,\s]|走|来|吧|呢)/.test(value)
 }
 
-// Follow-up turns should inherit the conversation preference unless the user
-// explicitly asks for a new one.  A first turn still sends the default.
-export const preferenceForTurn = (text, hasConversation) => {
+// Unspecified turns leave preference resolution to the backend so saved/history
+// settings can apply; explicit words, including balanced, always take priority.
+export const preferenceForTurn = (text) => {
   const inferred = preferenceFromText(text)
   if (
-    hasConversation
-    && inferred === AI_PREFERENCES.BALANCED
+    inferred === AI_PREFERENCES.BALANCED
     && !hasExplicitBalancedPreference(text)
   ) {
     return null

@@ -3,6 +3,7 @@ import { askAiTravel } from '@/api/ai'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
 import { preferenceForTurn } from '../preferenceFromText'
 import { pickRecommendedRoute } from '../routeSelection'
+import { replyMetadata } from '../replyMetadata'
 
 const welcomeMessage = () => ({
   id: Date.now(),
@@ -34,6 +35,8 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
     const replyId = userId + 1
     messages.value.push({ id: userId, role: 'user', content: text })
     messages.value.push({ id: replyId, role: 'assistant', content: '\u6b63\u5728\u6574\u7406\u884c\u7a0b\u8bc1\u636e...' })
+    currentRoute.value = null
+    status.value = 'loading'
     isSending.value = true
 
     try {
@@ -64,11 +67,13 @@ export function useAiTravelConversation({ getJourneyContext, normalizeRoute }) {
 
       const reminders = Array.isArray(data.reminders) ? data.reminders.filter(Boolean) : []
       const reminderText = reminders.length ? `\n\n\u63d0\u9192\uff1a${reminders.join('\uff1b')}` : ''
-      const degradedText = fallback.value ? '\n\n\u5f53\u524d AI \u670d\u52a1\u5df2\u964d\u7ea7\uff0c\u4ee5\u540e\u7aef\u672c\u5730\u6a21\u677f\u56de\u7b54\u3002' : ''
+      const degradedText = fallback.value && (!data.domain || data.domain === 'route') ? '\n\n\u5f53\u524d AI \u670d\u52a1\u5df2\u964d\u7ea7\uff0c\u4ee5\u540e\u7aef\u672c\u5730\u6a21\u677f\u56de\u7b54\u3002' : ''
       updateReply(replyId, `${data.answer || '\u540e\u7aef\u672a\u8fd4\u56de\u56de\u7b54\u3002'}${reminderText}${degradedText}`)
 
-      const relatedRoute = pickRecommendedRoute(data)
+      Object.assign(messages.value.find(message => message.id === replyId), replyMetadata(data))
+      const relatedRoute = (!data.domain || data.domain === 'route') ? pickRecommendedRoute(data) : null
       if (relatedRoute) currentRoute.value = normalizeRoute(relatedRoute)
+      else currentRoute.value = null
       return data
     } catch (error) {
       status.value = 'error'

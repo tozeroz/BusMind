@@ -123,3 +123,32 @@ def test_ai_automatic_mode_resolves_station_names(client_without_deepseek):
     assert data["related_routes"]
     assert data["answer"]
 
+
+def test_named_slots_override_page_and_complete_followup(client_without_deepseek):
+    client = client_without_deepseek
+    first = client.post('/api/v1/ai/travel',json={'question':'从东门站',}).json()['data']
+    assert first['missing_fields'] == ['end_station_id']
+    second = client.post('/api/v1/ai/travel',json={'question':'到创新中心站','conversation_id':first['conversation_id']}).json()['data']
+    assert second['status'] in ('completed','degraded')
+    assert second['related_routes']
+    assert second['resolved_slots']['start_station_id'] == 1
+    assert second['resolved_slots']['end_station_id'] == 12
+    changed = client.post('/api/v1/ai/travel',json={'question':'改到图书馆站','conversation_id':second['conversation_id'],
+        'start_station_id':5,'end_station_id':12}).json()['data']
+    assert changed['resolved_slots']['start_station_id'] == 1
+    assert changed['resolved_slots']['end_station_id'] == 2
+    override = client.post('/api/v1/ai/travel',json={'question':'从东门站到创新中心站怎么走',
+        'start_station_id':12,'end_station_id':1}).json()['data']
+    assert override['related_routes']
+    assert override['resolved_slots']['start_station_id'] == 1
+    assert override['resolved_slots']['end_station_id'] == 12
+
+
+def test_correct_unknown_slot_keeps_other_named_slot(client_without_deepseek):
+    client = client_without_deepseek
+    first = client.post('/api/v1/ai/travel',json={'question':'从不存在的XYZ到创新中心站怎么走'}).json()['data']
+    assert first['status'] == 'needs_clarification'
+    second = client.post('/api/v1/ai/travel',json={'question':'从东门站','conversation_id':first['conversation_id']}).json()['data']
+    assert second['resolved_slots']['end_station_id'] == 12
+    assert second['related_routes']
+

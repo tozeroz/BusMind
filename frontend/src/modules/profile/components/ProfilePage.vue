@@ -15,10 +15,11 @@
           <button class="profile-primary-button" type="button" @click="goToLogin">重新登录</button>
         </section>
         <template v-else>
-          <ProfileHero :display-name="displayName" :avatar-text="avatarText" :role-text="roleText" />
+          <ProfileHero :display-name="displayName" :avatar-text="avatarText" :role-text="roleText" :travel-profile="travelProfile" />
           <p v-if="message" class="profile-message" role="status">{{ message }}</p>
           <div v-if="loading" class="profile-loading">正在加载个人数据…</div>
-          <div v-else class="profile-dashboard-grid">
+          <TravelPreferencesCard v-if="!loading" :profile="travelProfile" :form="preferenceForm" :saving="preferenceSaving" @save="savePreferences(false)" @reset="savePreferences(true)" @clear="clearSelections" />
+          <div v-if="!loading" class="profile-dashboard-grid">
             <div class="profile-column">
               <ProfileAccountCard :user="user" :form="profileForm" :editing="editing" :saving="saving" @edit="editing=true" @cancel="cancelEdit" @save="saveProfile" />
             </div>
@@ -41,11 +42,13 @@ import ProfileHero from './ProfileHero.vue'
 import ProfileAccountCard from './ProfileAccountCard.vue'
 import FavoriteRoutesCard from './FavoriteLinesCard.vue'
 import RecentActivityCard from './QueryHistoryCard.vue'
+import TravelPreferencesCard from './TravelPreferencesCard.vue'
 
 const {
   user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
   displayName, avatarText, roleText,
-  goToLogin, saveProfile, cancelEdit, removeFavorite
+  goToLogin, saveProfile, cancelEdit, removeFavorite,
+  travelProfile, preferenceForm, preferenceSaving, savePreferences, clearSelections
 } = useProfilePage()
 </script>
 
