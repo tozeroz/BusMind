@@ -23,6 +23,12 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    // 编辑器/工具以“临时文件 + 原子替换”方式保存时会短暂生成 .tmpdir/.tmp，
+    // 监听它们会触发 EBUSY 并让 dev server 退出；构建产物目录同样不需要监听
+    // （dist 里带有几十 MB 的 pmtiles，监听会直接卡死 watcher）。
+    watch: {
+      ignored: ['**/*.tmpdir/**', '**/*.tmp', '**/.*.tmpdir/**', '**/dist/**', '**/dist-*/**']
+    },
     proxy: {
       '/api': {
         target: process.env.BUSMIND_API_PROXY_TARGET || 'http://127.0.0.1:8001',
