@@ -14,6 +14,7 @@
           站点编号 <span class="mono mono--ink num">{{ stationId || '—' }}</span>
           · 站点编码 <span class="mono mono--ink num">{{ stationCode }}</span>
         </p>
+        <p v-if="stationAddressText" class="card-sub card-sub--geo">{{ stationAddressText }}</p>
       </div>
       <button class="card-close" type="button" @click="closeCard">关闭</button>
     </header>
@@ -171,6 +172,15 @@ const stationId = computed(() => {
 const stationCode = computed(() => (
   String(props.station?.stationCode || props.station?.busStopCode || '').trim() || '—'
 ))
+
+const stationAddressText = computed(() => {
+  const zone = String(props.station?.zone || '').trim()
+  const address = String(props.station?.address || props.station?.road_name || '').trim()
+  return [
+    zone ? `区域 ${zone}` : '',
+    address ? `地址 ${address}` : ''
+  ].filter(Boolean).join(' · ')
+})
 
 const loadLineId = computed(() => {
   const station = props.station || {}
@@ -415,6 +425,12 @@ onMounted(() => {
   font-size: 10px;
   line-height: 1.5;
   color: var(--muted);
+}
+
+.card-sub--geo {
+  margin-top: 3px;
+  letter-spacing: 0.2px;
+  color: var(--muted-2);
 }
 
 .card-sub .mono {

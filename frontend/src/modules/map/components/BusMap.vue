@@ -30,6 +30,7 @@ import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { getMapLines, getMapStations, getRoadSegments } from '@/api/map'
+import { getLocationMapStations } from '@/api/location'
 import { getRealtimeVehicles } from '@/api/vehicle'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
@@ -1064,6 +1065,8 @@ async function getCachedMapStations() {
   if (mapDataCache.stops) return mapDataCache.stops
   if (!mapDataCache.stopsPromise) {
     mapDataCache.stopsPromise = runWithRetry(() => getMapStations())
+      // /map/stations 失败时改用 /locations/map/stations 兜底。
+      .catch(() => getLocationMapStations())
       .then((response) => {
         const stations = response?.data?.stations || response?.data?.items || []
         const validStations = stations.filter((station) => Number.isFinite(Number(station.longitude)) && Number.isFinite(Number(station.latitude)))

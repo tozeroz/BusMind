@@ -103,9 +103,15 @@ const transferText = computed(() => {
 })
 
 const walkText = computed(() => {
-  if (isEmpty(props.route?.walk_time_minutes)) return '—'
-  const value = Number(props.route.walk_time_minutes)
-  return Number.isFinite(value) ? `${Math.round(value)} m` : '—'
+  if (!isEmpty(props.route?.walk_time_minutes)) {
+    const value = Number(props.route.walk_time_minutes)
+    if (Number.isFinite(value)) return `${Math.round(value)} 分钟`
+  }
+  if (!isEmpty(props.route?.walking_distance_m)) {
+    const meters = Number(props.route.walking_distance_m)
+    if (Number.isFinite(meters)) return `${Math.round(meters)} m`
+  }
+  return '—'
 })
 
 const toFive = (value) => {

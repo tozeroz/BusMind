@@ -187,13 +187,19 @@ function routeMeta(route) {
     ?? route?.eta
   )
   const transfers = Number(route?.transfer_count)
-  const walkMinutes = Number(route?.walk_time_minutes)
-  const walkMeters = Number.isFinite(Number(route?.walk_distance_m))
-    ? Number(route.walk_distance_m)
-    : (Number.isFinite(walkMinutes) ? Math.round(walkMinutes * 80) : null)
+  const rawWalkMinutes = route?.walk_time_minutes
+  const walkMinutes = rawWalkMinutes === null || rawWalkMinutes === undefined || rawWalkMinutes === ''
+    ? null
+    : Number(rawWalkMinutes)
+  const walkMetersRaw = route?.walking_distance_m ?? route?.walk_distance_m
+  const walkMeters = walkMetersRaw === null || walkMetersRaw === undefined || walkMetersRaw === ''
+    ? null
+    : Number(walkMetersRaw)
   const durationText = Number.isFinite(minutes) ? `${Math.round(minutes)} 分钟` : '时长待定'
   const transferText = Number.isFinite(transfers) ? `换乘 ${transfers} 次` : '换乘待定'
-  const walkText = Number.isFinite(walkMeters) ? `步行 ${walkMeters} m` : '步行待定'
+  const walkText = Number.isFinite(walkMinutes)
+    ? `步行 ${Math.round(walkMinutes)} 分钟`
+    : (Number.isFinite(walkMeters) ? `步行 ${walkMeters} m` : '步行待定')
   return `${durationText} · ${transferText} · ${walkText}`
 }
 

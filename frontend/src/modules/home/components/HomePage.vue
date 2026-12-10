@@ -133,12 +133,16 @@
               </div>
 
               <div class="home-search-actions">
-                <button class="home-outline-button home-locate-button" type="button" @click="getCurrentLocation">定位</button>
+                <button class="home-outline-button home-locate-button" type="button" :disabled="nearbyInfo.loading" @click="getCurrentLocation">定位</button>
                 <button class="home-primary-button" type="submit" :disabled="isSearching">
                   <span>{{ isSearching ? '检索中…' : '查询路线' }}</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
+
+              <p v-if="nearbyInfo.summary || nearbyInfo.loading" class="home-nearby-note" role="status">
+                {{ nearbyInfo.loading ? '正在定位并查找附近站点…' : nearbyInfo.summary }}
+              </p>
 
               <p class="home-search-notice" role="status">{{ notice || '\u00a0' }}</p>
             </form>
@@ -397,13 +401,19 @@ import WeatherDetailPanel from '@/modules/home/components/WeatherDetailPanel.vue
 import AiAssistantPanel from '@/modules/ai-assistant/components/AiAssistantPanel.vue'
 import AiAssistantTrigger from '@/modules/ai-assistant/components/AiAssistantTrigger.vue'
 import { useAiTravelConversation } from '@/modules/ai-assistant/composables/useAiTravelConversation'
-import { searchLocations } from '@/api/location'
-import { evaluateTravelExperience, getEta, getRealtimePassengerLoad } from '@/api/intelligence'
-import { getCachedBusArrival, getTrafficHeatmap } from '@/api/map'
+import { getLocationDetail, getNearbyLocations, searchLocations } from '@/api/location'
+import { estimateWalkingTime, evaluateTravelExperience, getEta, getRealtimePassengerLoad } from '@/api/intelligence'
+import { getCachedBusArrival, getTrafficHeatmap, postTrafficHeatmap } from '@/api/map'
 import { getProgressiveRouteRecommendations } from '@/api/recommendation'
 import { getPassengerFlowTrend } from '@/api/history'
 import { recordRouteSelection } from '@/api/user'
-import { getLineDetail, getStationDetail } from '@/api/transit'
+import {
+  getAllStationCoordinates,
+  getLineDetail,
+  getStationDetail,
+  getStationLines,
+  searchNearbyStations
+} from '@/api/transit'
 import { getApiHealth } from '@/api/health'
 import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
@@ -423,6 +433,65 @@ const stationSuggestionOpen = reactive({ start: false, end: false })
 const stationSuggestionLoading = reactive({ start: false, end: false })
 const stationSuggestionSequence = { start: 0, end: 0 }
 const stationSuggestionTimers = { start: null, end: null }
+
+/* 定位与附近站点：附近站点/地点接口 + 全量站点坐标兜底候选 */
+const DEFAULT_NEARBY_LOCATION = Object.freeze({ latitude: 1.3521, longitude: 103.8198 })
+const NEARBY_RADIUS_KM = 2
+const STATION_COORDINATE_TTL_MS = 5 * 60 * 1000
+const nearbyInfo = reactive({ summary: '', loading: false })
+const lastKnownOrigin = reactive({ latitude: null, longitude: null })
+const stationCoordinateCache = { stations: [], fetchedAt: 0, promise: null }
+let nearbyRequestSequence = 0
+
+const toRadians = (value) => value * Math.PI / 180
+
+const stationCoordinateOf = (station) => {
+  const rawLatitude = station?.latitude ?? station?.lat
+  const rawLongitude = station?.longitude ?? station?.lng
+  if (
+    rawLatitude === null || rawLatitude === undefined || rawLatitude === ''
+    || rawLongitude === null || rawLongitude === undefined || rawLongitude === ''
+  ) {
+    return null
+  }
+  const latitude = finiteCoordinate(rawLatitude)
+  const longitude = finiteCoordinate(rawLongitude)
+  return latitude === null || longitude === null ? null : { latitude, longitude }
+}
+
+const distanceMetersBetween = (origin, target) => {
+  const earthRadius = 6371000
+  const deltaLat = toRadians(target.latitude - origin.latitude)
+  const deltaLng = toRadians(target.longitude - origin.longitude)
+  const a = Math.sin(deltaLat / 2) ** 2
+    + Math.cos(toRadians(origin.latitude)) * Math.cos(toRadians(target.latitude)) * Math.sin(deltaLng / 2) ** 2
+  return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
+
+const formatNearbyDistance = (meters) => (
+  meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.max(0, Math.round(meters))} m`
+)
+
+const withNearbyDistance = (origin) => (station) => {
+  const coordinate = stationCoordinateOf(station)
+  if (!coordinate) return null
+  const declared = Number(station?.distance_km)
+  const distanceMeters = Number.isFinite(declared) && declared >= 0
+    ? declared * 1000
+    : distanceMetersBetween(origin, coordinate)
+  return { ...station, latitude: coordinate.latitude, longitude: coordinate.longitude, distanceMeters }
+}
+
+const dedupeStations = (stations) => {
+  const seen = new Set()
+  return stations.filter((station) => {
+    const id = stationIdOf(station)
+    const key = id ? `id:${id}` : `name:${stationNameOf(station)}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
 const notice = ref('')
 const recommendation = ref(null)
 const isSearching = ref(false)
@@ -455,6 +524,8 @@ const selectedInfo = reactive({
   stationCode: '',
   busStopCode: '',
   stationStatus: '',
+  address: '',
+  zone: '',
   latitude: null,
   longitude: null
 })
@@ -775,6 +846,55 @@ function describeSearchError(error) {
   }
 }
 
+const selectedHeatmapContext = () => {
+  const route = selectedRecommendedRoute.value
+  if (route) {
+    const segments = Array.isArray(route.segments) ? route.segments : []
+    const routeSegments = segments
+      .map((segment, index) => ({
+        segment_order: Number(segment.segment_order) || index + 1,
+        line_id: Number(segment.line_id ?? route.line_ids?.[index]),
+        boarding_station_id: Number(segment.boarding_station_id ?? route.boarding_station?.station_id),
+        alighting_station_id: Number(segment.alighting_station_id ?? route.alighting_station?.station_id)
+      }))
+      .filter((segment) => (
+        Number.isInteger(segment.line_id) && segment.line_id > 0
+        && Number.isInteger(segment.boarding_station_id) && segment.boarding_station_id > 0
+        && Number.isInteger(segment.alighting_station_id) && segment.alighting_station_id > 0
+      ))
+    if (routeSegments.length) {
+      return {
+        routeId: String(route.routeId || route.route_id || route.id || 'route'),
+        segments: routeSegments
+      }
+    }
+  }
+
+  const line = selectedLineDetail.value
+  if (line) {
+    const lineId = Number(line.line_id ?? line.id)
+    const boardingStationId = Number(line.boarding_station_id ?? line.origin_station_id ?? selectedLineStation.id)
+    const alightingStationId = Number(line.alighting_station_id ?? line.destination_station_id)
+    if (
+      Number.isInteger(lineId) && lineId > 0
+      && Number.isInteger(boardingStationId) && boardingStationId > 0
+      && Number.isInteger(alightingStationId) && alightingStationId > 0
+      && boardingStationId !== alightingStationId
+    ) {
+      return {
+        routeId: `line-${lineId}`,
+        segments: [{
+          segment_order: 1,
+          line_id: lineId,
+          boarding_station_id: boardingStationId,
+          alighting_station_id: alightingStationId
+        }]
+      }
+    }
+  }
+  return null
+}
+
 async function toggleLayer(key) {
   layers[key] = !layers[key]
   const mapApi = busMapRef.value
@@ -794,6 +914,29 @@ async function toggleLayer(key) {
   if (key === 'heatmap') {
     if (!layers.heatmap) {
       mapApi?.hideTrafficHeatmap?.()
+      return
+    }
+    const heatmapContext = selectedHeatmapContext()
+    if (heatmapContext) {
+      try {
+        const response = await postTrafficHeatmap({
+          route_id: heatmapContext.routeId,
+          route_segments: heatmapContext.segments,
+          match_radius_m: 120,
+          stale_after_minutes: 15
+        })
+        const heatmap = unwrapData(response, {})
+        const count = mapApi?.showTrafficHeatmap?.(heatmap.traffic_segments || []) || 0
+        if (!count) {
+          layers.heatmap = false
+          notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
+        } else {
+          notice.value = `已按选中线路计算 ${count} 个道路热力分段`
+        }
+      } catch {
+        layers.heatmap = false
+        notice.value = '道路热力图加载失败，地图其他图层不受影响'
+      }
       return
     }
     try {
@@ -1245,6 +1388,7 @@ const loadStationSuggestions = async (type) => {
 }
 
 const handleStationInput = (type) => {
+  if (type === 'start') nearbyInfo.summary = ''
   selectedJourneyStations[type] = null
   resolvedJourney[type === 'start' ? 'startStationId' : 'endStationId'] = null
   clearJourneyResults()
@@ -1393,28 +1537,131 @@ const checkBackendHealth = async () => {
   }
 }
 
-const getCurrentLocation = async () => {
-  const currentName = query.start.trim() || 'Aft Braddell Rd'
-  query.start = currentName
-  const remembered = selectedJourneyStations.start
-  if (remembered && stationNameOf(remembered) === currentName) {
-    busMapRef.value?.focusStopByName(currentName)
-    notice.value = `\u5df2\u5b9a\u4f4d\u5230\u7ad9\u70b9\uff1a${currentName}`
+const requestBrowserCoordinate = () => new Promise((resolve, reject) => {
+  if (!navigator.geolocation?.getCurrentPosition) {
+    reject(new Error('geolocation unavailable'))
     return
   }
+  let settled = false
+  const timer = window.setTimeout(() => {
+    if (settled) return
+    settled = true
+    reject(new Error('geolocation timeout'))
+  }, 6000)
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      const latitude = finiteCoordinate(position?.coords?.latitude)
+      const longitude = finiteCoordinate(position?.coords?.longitude)
+      if (latitude === null || longitude === null) {
+        reject(new Error('invalid coordinate'))
+        return
+      }
+      resolve({ latitude, longitude, source: 'browser' })
+    },
+    (error) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      reject(error instanceof Error ? error : new Error('geolocation failed'))
+    },
+    { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+  )
+})
+
+const loadStationCoordinates = async () => {
+  const now = Date.now()
+  if (stationCoordinateCache.stations.length && now - stationCoordinateCache.fetchedAt < STATION_COORDINATE_TTL_MS) {
+    return stationCoordinateCache.stations
+  }
+  if (!stationCoordinateCache.promise) {
+    stationCoordinateCache.promise = getAllStationCoordinates()
+      .then((response) => {
+        const stations = unwrapList(response, 'stations')
+          .map((station) => {
+            const coordinate = stationCoordinateOf(station)
+            return coordinate ? { ...station, latitude: coordinate.latitude, longitude: coordinate.longitude } : null
+          })
+          .filter(Boolean)
+        stationCoordinateCache.stations = stations
+        stationCoordinateCache.fetchedAt = Date.now()
+        return stations
+      })
+      .catch(() => [])
+      .finally(() => {
+        stationCoordinateCache.promise = null
+      })
+  }
+  return stationCoordinateCache.promise
+}
+
+const getCurrentLocation = async () => {
+  if (nearbyInfo.loading) return
+  const sequence = ++nearbyRequestSequence
+  nearbyInfo.loading = true
+  nearbyInfo.summary = ''
+  notice.value = '正在获取定位与附近站点…'
+
+  let origin = null
+  let usedFallback = false
+  try {
+    origin = await requestBrowserCoordinate()
+  } catch {
+    origin = { ...DEFAULT_NEARBY_LOCATION, source: 'fallback' }
+    usedFallback = true
+  }
+  if (sequence !== nearbyRequestSequence) return
+  lastKnownOrigin.latitude = origin.latitude
+  lastKnownOrigin.longitude = origin.longitude
 
   try {
-    const focusedStop = busMapRef.value?.focusStopByName(currentName)
-    const targetStation = focusedStop || await searchStation(currentName)
-    if (!targetStation) {
-      notice.value = `\u6ca1\u6709\u627e\u5230\u5339\u914d\u7ad9\u70b9\uff1a${currentName}`
+    const [nearbyStationsOutcome, nearbyLocationsOutcome, coordinateStations] = await Promise.all([
+      searchNearbyStations({
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+        radius_km: NEARBY_RADIUS_KM
+      }).catch(() => null),
+      getNearbyLocations({
+        latitude: origin.latitude,
+        longitude: origin.longitude,
+        radius_km: NEARBY_RADIUS_KM
+      }).catch(() => null),
+      loadStationCoordinates()
+    ])
+    if (sequence !== nearbyRequestSequence) return
+
+    const nearbyStations = dedupeStations([
+      ...unwrapList(nearbyStationsOutcome, 'stations'),
+      ...unwrapList(nearbyLocationsOutcome, 'stations')
+    ]).map(withNearbyDistance(origin)).filter(Boolean)
+
+    const candidateStations = nearbyStations.length
+      ? nearbyStations
+      : dedupeStations(coordinateStations).map(withNearbyDistance(origin)).filter(Boolean)
+    candidateStations.sort((a, b) => a.distanceMeters - b.distanceMeters)
+
+    const nearest = candidateStations[0]
+    if (!nearest) {
+      nearbyInfo.summary = ''
+      notice.value = '未获取到附近站点，可手动输入起点'
       return
     }
 
-    const selected = rememberJourneyStation('start', targetStation)
-    notice.value = `\u5df2\u5b9a\u4f4d\u5230\u7ad9\u70b9\uff1a${selected.station_name}`
-  } catch (error) {
-    notice.value = getApiErrorMessage(error, `\u65e0\u6cd5\u5b9a\u4f4d\u5230\u7ad9\u70b9\uff1a${currentName}`)
+    const selected = rememberJourneyStation('start', nearest, { focus: true })
+    const count = nearbyStations.length
+      || candidateStations.filter((station) => station.distanceMeters <= NEARBY_RADIUS_KM * 1000).length
+    nearbyInfo.summary = `附近 ${count} 个站点 · 最近 ${stationNameOf(nearest)} 约 ${formatNearbyDistance(nearest.distanceMeters)}`
+    const sourceNote = usedFallback ? '定位不可用，已使用默认中心；' : ''
+    notice.value = selected
+      ? `${sourceNote}已将 ${selected.station_name} 设为起点`
+      : `${sourceNote}已找到附近站点 ${stationNameOf(nearest)}`
+  } catch {
+    nearbyInfo.summary = ''
+    notice.value = '附近站点获取失败，可手动输入起点'
+  } finally {
+    if (sequence === nearbyRequestSequence) nearbyInfo.loading = false
   }
 }
 
@@ -1442,30 +1689,74 @@ const loadSelectedStationDetail = async (stop) => {
   const stationId = stationIdOf(stop)
   if (!stationId) return
 
-  try {
-    const detail = unwrapData(await getStationDetail(stationId), {})
-    if (String(selectedInfo.id) !== String(stationId)) return
+  const [stationOutcome, locationOutcome] = await Promise.allSettled([
+    getStationDetail(stationId),
+    getLocationDetail(stationId)
+  ])
+  if (String(selectedInfo.id) !== String(stationId)) return
 
+  if (stationOutcome.status === 'fulfilled') {
+    const detail = unwrapData(stationOutcome.value, {})
     selectedInfo.name = detail.station_name || selectedInfo.name
     selectedInfo.stationCode = detail.station_code || detail.bus_stop_code || ''
     selectedInfo.busStopCode = detail.bus_stop_code || detail.station_code || ''
     selectedInfo.stationStatus = detail.status || ''
-  } catch {
-    if (String(selectedInfo.id) !== String(stationId)) return
+    if (detail.zone) selectedInfo.zone = detail.zone
+    if (detail.address) selectedInfo.address = detail.address
+  } else {
     selectedInfo.stationStatus = '\u8be6\u60c5\u6682\u65f6\u4e0d\u53ef\u7528'
+  }
+
+  // 地点详情只补充区域/地址，失败时保持站点接口与地图数据。
+  if (locationOutcome.status === 'fulfilled') {
+    const location = unwrapData(locationOutcome.value, {})
+    if (location?.zone) selectedInfo.zone = location.zone
+    if (location?.address) selectedInfo.address = location.address
   }
 }
 
+const stationLinesCache = new Map()
+
 const loadSelectedStationRoutes = async () => {
   if (selectedInfo.lineIds.length) {
-    await busMapRef.value?.ensureLineGeometry?.(selectedInfo.lineIds)
+    try {
+      await busMapRef.value?.ensureLineGeometry?.(selectedInfo.lineIds)
+    } catch {
+      // 线路几何加载失败不影响下方站点经过线路列表。
+    }
   }
-  const routes = busMapRef.value?.getStopRoutes(selectedInfo.id) || []
-  selectedInfo.routesList = routes.map(route => ({
-    ...route.properties,
-    id: route.id,
-    color: route.properties.color || route.properties.display_color
-  }))
+  const stationId = selectedInfo.id
+  if (!stationId) return
+
+  let routes = []
+  try {
+    if (!stationLinesCache.has(String(stationId))) {
+      const response = await getStationLines(stationId)
+      stationLinesCache.set(String(stationId), unwrapList(response, 'lines'))
+    }
+    routes = stationLinesCache.get(String(stationId)) || []
+  } catch {
+    stationLinesCache.delete(String(stationId))
+    routes = []
+  }
+  if (String(selectedInfo.id) !== String(stationId)) return
+
+  if (routes.length) {
+    selectedInfo.routesList = routes.map(route => ({
+      ...route,
+      id: route.id || route.line_id,
+      line_id: route.line_id,
+      color: route.color || route.display_color || route.line_color
+    }))
+  } else {
+    // 站点经过线路接口不可用时回退到地图已加载的线路要素。
+    routes = busMapRef.value?.getStopRoutes(stationId) || []
+    selectedInfo.routesList = routes.map(route => ({
+      ...route.properties,
+      id: route.id,
+      color: route.properties.color || route.properties.display_color
+    }))
+  }
   isRoutesExpanded.value = true
 }
 
@@ -1488,6 +1779,8 @@ const resetPanel = () => {
   selectedInfo.stationCode = ''
   selectedInfo.busStopCode = ''
   selectedInfo.stationStatus = ''
+  selectedInfo.address = ''
+  selectedInfo.zone = ''
   selectedInfo.latitude = null
   selectedInfo.longitude = null
   isStationDetailOpen.value = false
@@ -1532,6 +1825,8 @@ const selectStation = (stop) => {
   selectedInfo.stationCode = stop.station_code || stop.bus_stop_code || ''
   selectedInfo.busStopCode = stop.bus_stop_code || stop.station_code || ''
   selectedInfo.stationStatus = stop.status || 'active'
+  selectedInfo.address = stop.address || stop.road_name || ''
+  selectedInfo.zone = stop.zone || ''
   selectedInfo.latitude = finiteCoordinate(stop.lat ?? stop.latitude)
   selectedInfo.longitude = finiteCoordinate(stop.lng ?? stop.longitude)
   loadSelectedStationDetail(stop)
@@ -1726,7 +2021,62 @@ const handleSelectRoute = (route) => {
   }
 }
 
+const walkEstimateKeys = new Set()
+
+const requestWalkingEstimate = (route) => {
+  const rawWalkMinutes = route?.walk_time_minutes
+  if (
+    rawWalkMinutes !== null && rawWalkMinutes !== undefined && rawWalkMinutes !== ''
+    && Number.isFinite(Number(rawWalkMinutes))
+  ) {
+    return
+  }
+  const routeKey = String(route?.routeId || route?.route_id || route?.id || '')
+  const targetStationId = Number(
+    route?.boarding_station?.station_id
+    ?? route?.segments?.[0]?.boarding_station_id
+    ?? resolvedJourney.startStationId
+  )
+  if (!routeKey || !Number.isInteger(targetStationId) || targetStationId <= 0) return
+  if (walkEstimateKeys.has(routeKey)) return
+  walkEstimateKeys.add(routeKey)
+
+  const origin = stationCoordinateOf(lastKnownOrigin)
+    || stationCoordinateOf(selectedJourneyStations.start)
+    || DEFAULT_NEARBY_LOCATION
+  estimateWalkingTime({
+    origin_longitude: origin.longitude,
+    origin_latitude: origin.latitude,
+    target_station_id: targetStationId,
+    walking_speed_mps: 1.2,
+    route_mode: 'straight_line'
+  }).then((response) => {
+    const data = unwrapData(response, {})
+    const minutes = Number(data.walk_time_minutes)
+    if (!Number.isFinite(minutes) || minutes < 0) return
+    const applyWalkEstimate = (target) => {
+      if (!target) return
+      target.walk_time_minutes = minutes
+      if (Number.isFinite(Number(data.walk_distance_meters))) {
+        target.walking_distance_m = Number(data.walk_distance_meters)
+      }
+    }
+    routeOptions.value.forEach((item) => {
+      if (String(item.routeId || item.route_id || item.id) === routeKey) applyWalkEstimate(item)
+    })
+    const selected = selectedRecommendedRoute.value
+    if (String(selected?.routeId || selected?.route_id || selected?.id) === routeKey) {
+      applyWalkEstimate(selected)
+    }
+    notice.value = `已补充步行约 ${Math.max(1, Math.round(minutes))} 分钟`
+  }).catch(() => {
+    // 步行估算失败时保留路线卡现有的「步行 380 m」文案。
+    walkEstimateKeys.delete(routeKey)
+  })
+}
+
 const applyRecommendedRoute = (route) => {
+  requestWalkingEstimate(route)
   isAiChatOpen.value = false
   clearStationEtaRefreshTimer()
   selectedLineDetail.value = null
@@ -2074,6 +2424,15 @@ onBeforeUnmount(() => {
 .home-primary-button:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+
+.home-nearby-note {
+  margin-top: -8px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .home-search-notice {
