@@ -55,7 +55,7 @@
         <p v-else class="empty-line">经停线路已收起 · 点下方「查看经过线路」展开。</p>
       </section>
 
-      <div class="action-row">
+      <div v-if="!compact" class="action-row">
         <button class="text-action" type="button" @click="showRoutes">{{ routesActionLabel }}</button>
         <button
           class="text-action"
@@ -65,9 +65,9 @@
         >{{ isStationFavorite ? '已收藏该站点 ★' : '收藏此站点 ☆' }}</button>
       </div>
 
-      <p class="source">数据来源 LTA · 更新于 {{ updatedAt }}</p>
+      <p v-if="!compact" class="source">数据来源 LTA · 更新于 {{ updatedAt }}</p>
 
-      <section v-if="stationId" class="forecast-block" aria-labelledby="station-flow-title">
+      <section v-if="stationId && !compact" class="forecast-block" aria-labelledby="station-flow-title">
         <header class="section-head">
           <span id="station-flow-title" class="label">客流预测 / FLOW FORECAST</span>
           <span class="section-count">{{ flowPredictions.length ? '未来 4 小时' : 'HISTORY' }}</span>
@@ -92,7 +92,7 @@
         <p v-else class="empty-line">暂无客流预测 · 可先参考实时到站与地图客流。</p>
       </section>
 
-      <section v-if="stationId" class="forecast-block" aria-labelledby="station-load-title">
+      <section v-if="stationId && !compact" class="forecast-block" aria-labelledby="station-load-title">
         <header class="section-head">
           <span id="station-load-title" class="label">载客预测 / LOAD FORECAST</span>
           <span class="section-count">{{ loadLineId ? 'NEXT BUS' : 'NO LINE' }}</span>
@@ -152,6 +152,11 @@ const props = defineProps({
   },
   // 放进右侧抽屉时由抽屉提供标题与关闭按钮，卡片自身不再重复。
   embedded: {
+    type: Boolean,
+    default: false
+  },
+  // compact：放进右侧“起点/目的地”上下分栏时，隐藏预测块，保证两段同屏可见。
+  compact: {
     type: Boolean,
     default: false
   }

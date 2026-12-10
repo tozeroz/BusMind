@@ -75,10 +75,6 @@
         </p>
       </section>
 
-      <button class="map-action" type="button" @click="emit('close')">
-        <span>收起详情</span>
-        <span aria-hidden="true">→</span>
-      </button>
     </div>
   </article>
 </template>
@@ -386,39 +382,6 @@ const personalizationText = computed(() => {
   font-size: 11.5px;
   line-height: 1.65;
   overflow-wrap: anywhere;
-}
-
-.map-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 40px;
-  margin-top: 20px;
-  padding: 0 14px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: #f7f5ef;
-  font-size: 11.5px;
-  letter-spacing: 0.3px;
-  text-align: left;
-}
-
-.map-action:hover {
-  background: #242428;
-}
-
-.map-action span:last-child {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.map-note {
-  margin-top: 8px;
-  color: var(--muted-2);
-  font-size: 9px;
-  line-height: 1.5;
 }
 
 @media (max-width: 520px) {

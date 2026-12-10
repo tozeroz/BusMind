@@ -253,19 +253,36 @@
 
           <div class="context-drawer__body">
             <template v-if="drawerTab === 'station'">
-              <SelectedStationDetailCard
-                v-if="isStationDetailOpen"
-                embedded
-                :station="selectedInfo"
-                :is-routes-expanded="isRoutesExpanded"
-                @show-routes="handleShowRoutes"
-                @close-routes="handleCloseRoutes"
-                @select-route="handleSelectRoute"
-              />
-              <div v-else class="context-empty">
-                <p class="context-empty__title">还没有选中的站点</p>
-                <p class="context-empty__text">在地图上点击任意站点，这里会显示站点编号、经过线路、实时到站与客流预测。</p>
-                <button class="home-outline-button" type="button" @click="focusMapToCurrentLocation">定位到我的位置</button>
+              <div class="station-pair">
+                <section class="station-slot">
+                  <p class="label station-slot__label">起点 / ORIGIN</p>
+                  <SelectedStationDetailCard
+                    v-if="isStationDetailOpen"
+                    embedded
+                    compact
+                    :station="selectedInfo"
+                    :is-routes-expanded="isRoutesExpanded"
+                    @show-routes="handleShowRoutes"
+                    @close-routes="handleCloseRoutes"
+                    @select-route="handleSelectRoute"
+                  />
+                  <p v-else class="station-slot__hint">在地图上左键点选起点站点</p>
+                </section>
+
+                <section class="station-slot station-slot--destination">
+                  <p class="label station-slot__label">目的地 / DESTINATION</p>
+                  <div v-if="destinationInfo.active" class="destination-card">
+                    <h3 class="destination-card__name">{{ destinationInfo.name }}</h3>
+                    <p class="destination-card__meta">
+                      <span class="mono">{{ destinationInfo.code || '—' }}</span>
+                      <span v-if="destinationInfo.area"> · {{ destinationInfo.area }}</span>
+                      <span v-if="destinationInfo.distanceText"> · {{ destinationInfo.distanceText }}</span>
+                    </p>
+                    <p v-if="destinationInfo.address" class="destination-card__address">{{ destinationInfo.address }}</p>
+                    <p v-if="destinationInfo.routesText" class="destination-card__routes">{{ destinationInfo.routesText }}</p>
+                  </div>
+                  <p v-else class="station-slot__hint">在地图上右键点选目的地站点</p>
+                </section>
               </div>
             </template>
 
@@ -604,6 +621,17 @@ const drawerVisible = ref(false)
 const drawerTab = ref('station')
 // 当前关注/选中的线路，仅用于热力图等联动，不参与站点对象的字段。
 const focusedLineId = ref(null)
+// 右键选中的目的地（与左键选中的起点分开保存，站点页签上下两段展示）
+const destinationInfo = reactive({
+  active: false,
+  id: '',
+  name: '',
+  code: '',
+  area: '',
+  address: '',
+  routesText: '',
+  distanceText: ''
+})
 const contextTabs = Object.freeze([
   { key: 'station', label: '站点' },
   { key: 'line', label: '线路' },
@@ -1417,7 +1445,6 @@ const searchRoutes = async () => {
   busMapRef.value?.clearSelection()
   recommendation.value = null
   selectedRecommendedRoute.value = null
-  isStationDetailOpen.value = false
   clearStationEtaRefreshTimer()
   routeOptions.value = []
   rawRouteOptions.value = []
@@ -1848,7 +1875,6 @@ const selectStation = (stop) => {
 const clearJourneyResults = () => {
   selectedLineRequestSequence += 1
   recommendation.value = null
-  selectedLineDetail.value = null
   selectedLineLoads.value = []
   selectedLineLoadError.value = ''
   isSelectedLineLoading.value = false
@@ -1874,10 +1900,37 @@ const selectMapDestination = (stop) => {
   panelMode.value = 'search'
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
-  isStationDetailOpen.value = false
   isRoutesExpanded.value = false
   clearStationEtaRefreshTimer()
-  notice.value = `\u5df2\u5c06 ${selected.station_name} \u8bbe\u4e3a\u76ee\u7684\u5730\uff0c\u53ef\u76f4\u63a5\u70b9\u51fb\u68c0\u7d22`
+
+  // 右键目的地单独保存，站点页签里与左键起点上下分开展示。
+  destinationInfo.active = true
+  destinationInfo.id = String(selected.stop_id ?? '')
+  destinationInfo.name = selected.station_name || ''
+  destinationInfo.code = selected.station_code || selected.bus_stop_code || ''
+  destinationInfo.area = String(selected.zone || '').toUpperCase()
+  destinationInfo.address = selected.address || selected.road_name || ''
+  const lines = [selected.service_nos, selected.line_names, selected.line_ids].flat().filter(Boolean)
+  destinationInfo.routesText = lines.length ? `${new Set(lines.map(String)).size} 条线路经过` : ''
+
+  const origin = selectedJourneyStations.start || {}
+  const originLat = Number(origin.latitude ?? origin.lat)
+  const originLng = Number(origin.longitude ?? origin.lng)
+  const destLat = Number(selected.latitude ?? selected.lat)
+  const destLng = Number(selected.longitude ?? selected.lng)
+  if ([originLat, originLng, destLat, destLng].every(Number.isFinite)) {
+    const meters = distanceMetersBetween(
+      { latitude: originLat, longitude: originLng },
+      { latitude: destLat, longitude: destLng }
+    )
+    destinationInfo.distanceText = meters >= 1000
+      ? `距起点 ${(meters / 1000).toFixed(1)} km`
+      : `距起点 ${Math.round(meters)} m`
+  } else {
+    destinationInfo.distanceText = ''
+  }
+
+  notice.value = `已把 ${selected.station_name} 设为目的，可直接点击检索`
 }
 
 const selectRoad = (route) => {
@@ -3346,6 +3399,84 @@ onBeforeUnmount(() => {
 
 .context-drawer .context-drawer__body > * {
   border: 0;
+}
+
+
+/* ---------------------------- 站点页签上下两段 ---------------------------- */
+
+.station-pair {
+  display: grid;
+  gap: 0;
+}
+
+.station-slot {
+  padding: 14px 16px 16px;
+}
+
+.station-slot--destination {
+  border-top: 1px solid var(--line);
+}
+
+.station-slot__label {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.station-slot__hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 12px 0 4px;
+}
+
+.destination-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.destination-card__name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.destination-card__meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.destination-card__address {
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.destination-card__routes {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 同一行内的按钮统一高度，避免高矮不齐 */
+.home-search-actions > button,
+.context-drawer .btn,
+.context-empty .home-outline-button {
+  height: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-text-button {
+  min-height: 18px;
+  line-height: 1.4;
+}
+
+.context-tabs .context-tab {
+  height: 40px;
 }
 
 </style>
