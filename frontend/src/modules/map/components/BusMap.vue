@@ -1565,9 +1565,10 @@ onMounted(() => {
   map.on('load', () => {
     addRouteSources()
     addStopSources()
+    // 图层顺序：热力图在最底层，线路与方向提示压在上面，最后才是站点与车辆。
+    addTrafficHeatmapLayers()
     addRouteLayers()
     addDirectionLayer()
-    addTrafficHeatmapLayers()
     addStopLayers()
     addVehicleLayers()
     bindRouteLayerEvents()
