@@ -15,6 +15,7 @@
         @select-route="selectMapRoute"
         @load-error="notice = $event"
         @initial-data-loaded="refreshArrivals"
+        @vehicles-updated="handleVehiclesUpdated"
       />
 
       <!-- 客流趋势 / FLOW -->
@@ -1783,12 +1784,21 @@ const resetPanel = () => {
   favoriteMessage.value = ''
   userRating.value = 0
   busMapRef.value?.hideRoutes()
+  layers.routes = false
 }
 
 const openChartPanel = (mode) => {
   panelMode.value = mode
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
+}
+
+const handleVehiclesUpdated = (count) => {
+  if (!selectedRecommendedRoute.value) return
+  const title = selectedRecommendedRoute.value.title || '当前路线'
+  notice.value = count > 0
+    ? `已在地图中定位：${title} · 在线车辆 ${count} 辆`
+    : `已在地图中定位：${title} · 该路段暂无在线车辆`
 }
 
 const selectStation = (stop) => {
@@ -1820,6 +1830,20 @@ const selectStation = (stop) => {
   selectedInfo.zone = stop.zone || ''
   selectedInfo.latitude = finiteCoordinate(stop.lat ?? stop.latitude)
   selectedInfo.longitude = finiteCoordinate(stop.lng ?? stop.longitude)
+
+  // 选中站点即在地图上展示经过该站点的线路，并把图层状态同步为"已开启"。
+  layers.routes = true
+  const stationLineIds = Array.isArray(stop.line_ids) ? stop.line_ids.filter(Boolean) : []
+  const mapApi = busMapRef.value
+  const showStationLines = () => {
+    busMapRef.value?.showStationRoutes?.({ stop_id: stop.stop_id, stop_name: stop.stop_name })
+  }
+  if (mapApi?.ensureLineGeometry && stationLineIds.length) {
+    mapApi.ensureLineGeometry(stationLineIds).then(showStationLines).catch(() => {})
+  } else {
+    showStationLines()
+  }
+
   loadSelectedStationDetail(stop)
   loadSelectedStationRoutes()
   loadStationFlowChart(stop)
@@ -1889,6 +1913,7 @@ const handleShowRoutes = async () => {
 const handleCloseRoutes = () => {
   isRoutesExpanded.value = false
   busMapRef.value?.hideRoutes()
+  layers.routes = false
 }
 
 const handleShowEta = () => {
@@ -2085,6 +2110,7 @@ const applyRecommendedRoute = (route) => {
       .then(() => { selected.historySaveMessage = '已保存到个人选择历史' })
       .catch(error => { selected.historySaveMessage = getApiErrorMessage(error, '选择历史保存失败，请重新选择重试') })
   }
+  layers.routes = true
   notice.value = '正在加载线路数据…'
 
   const lineIds = Array.isArray(route.line_ids) && route.line_ids.length

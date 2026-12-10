@@ -35,7 +35,7 @@ import { getRealtimeVehicles } from '@/api/vehicle'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
 
-const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded'])
+const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded', 'vehicles-updated'])
 
 const mapContainer = ref(null)
 const isTrafficHeatmapVisible = ref(false)
@@ -465,22 +465,45 @@ function dedupeCoordinates(points, minMeters = 4) {
   return kept
 }
 
-/** Chaikin 切角平滑：不会像 Catmull-Rom 那样在急转弯处过冲，拐角越走越圆。 */
-function chaikinSmooth(points, iterations = 2) {
-  let current = points
-  for (let round = 0; round < iterations; round += 1) {
-    if (current.length < 3) break
-    const next = [current[0]]
-    for (let index = 0; index < current.length - 1; index += 1) {
-      const from = current[index]
-      const to = current[index + 1]
-      next.push([from[0] * 0.75 + to[0] * 0.25, from[1] * 0.75 + to[1] * 0.25])
-      next.push([from[0] * 0.25 + to[0] * 0.75, from[1] * 0.25 + to[1] * 0.75])
+/**
+ * 向心 Catmull-Rom（alpha = 0.5）：曲线严格穿过每个原始折点，
+ * 既能把折线抹顺，又不会像切角算法那样把线拉离线站点。
+ */
+function centripetalCatmullRom(points, samplesPerSegment = 6) {
+  if (points.length < 3) return points
+  const result = [points[0]]
+  const dist = (a, b) => Math.max(1e-6, Math.sqrt(planarDistanceMeters(a, b)))
+
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const p0 = points[index - 1] || points[index]
+    const p1 = points[index]
+    const p2 = points[index + 1]
+    const p3 = points[index + 2] || points[index + 1]
+
+    const t0 = 0
+    const t1 = t0 + dist(p0, p1)
+    const t2 = t1 + dist(p1, p2)
+    const t3 = t2 + dist(p2, p3)
+
+    let prev = p1
+    for (let step = 1; step <= samplesPerSegment; step += 1) {
+      const t = t1 + ((t2 - t1) * step) / samplesPerSegment
+      const lerp = (a, b, ta, tb) => {
+        const weight = (t - ta) / (tb - ta)
+        return [a[0] + (b[0] - a[0]) * weight, a[1] + (b[1] - a[1]) * weight]
+      }
+      const a1 = lerp(p0, p1, t0, t1)
+      const a2 = lerp(p1, p2, t1, t2)
+      const a3 = lerp(p2, p3, t2, t3)
+      const b1 = lerp(a1, a2, t0, t2)
+      const b2 = lerp(a2, a3, t1, t3)
+      const next = lerp(b1, b2, t1, t2)
+      if (planarDistanceMeters(prev, next) > 0.5) result.push(next)
+      prev = next
     }
-    next.push(current[current.length - 1])
-    current = next
   }
-  return current
+
+  return result
 }
 
 function smoothRouteCoordinates(coordinates, options = {}) {
@@ -490,10 +513,11 @@ function smoothRouteCoordinates(coordinates, options = {}) {
   const cleaned = dedupeCoordinates(points, Number(options.minMeters) || 4)
   if (cleaned.length < 3) return cleaned
 
-  // 点数越多迭代越少，避免全量线路时几何膨胀。
-  const iterations = Number(options.iterations)
-    || (cleaned.length > 800 ? 1 : cleaned.length > 200 ? 2 : 3)
-  return chaikinSmooth(cleaned, iterations)
+  // 点数越多采样越少，避免全量线路时几何膨胀；采样点始终穿过原始折点。
+  const samples = Number(options.iterations)
+    ? Math.max(3, Number(options.iterations) * 2)
+    : (cleaned.length > 800 ? 4 : cleaned.length > 200 ? 6 : 8)
+  return centripetalCatmullRom(cleaned, samples)
 }
 
 // ---------------------- 热力分段贴合线路 ----------------------
@@ -600,7 +624,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': '#F3F1EB',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.2, 17, 8],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.4, 14, 3.4, 17, 4.6],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.18]
     }
@@ -616,7 +640,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': routeColorExpression,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.8, 14, 3, 17, 4.2],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0, 17, 0.08]
     }
@@ -669,7 +693,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': '#F3F1EB',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.2, 14, 7.8, 17, 10.5],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 4.2, 17, 5.6],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.16]
     }
@@ -685,7 +709,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': routeColorExpression,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 14, 4.5, 17, 6.4],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 14, 2.4, 17, 3.2],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0, 17, 0.02]
     }
@@ -955,6 +979,22 @@ function vehicleCoordinates(vehicle) {
   return [lng, lat]
 }
 
+/** 判断车辆是否落在当前选中线路附近（默认 1.5km），避免把整条长线的远端车辆也画进来。 */
+function isNearSelectedRoutes(coordinates) {
+  if (!vehicleLineFilter || !vehicleLineFilter.length) return true
+  const routeLines = vehicleLineFilter
+    .map((lineId) => findRouteFeature(Number(lineId)))
+    .map((feature) => feature?.geometry?.coordinates)
+    .filter((line) => Array.isArray(line) && line.length >= 2)
+  if (!routeLines.length) return true
+
+  const NEAR_METERS = 1500
+  return routeLines.some((line) => {
+    const nearest = projectOntoPolyline(coordinates, line)
+    return nearest ? nearest.distance <= NEAR_METERS : false
+  })
+}
+
 async function refreshVehicles() {
   if (!areVehiclesVisible) return
   try {
@@ -973,6 +1013,7 @@ async function refreshVehicles() {
       if (!coordinates) continue
       const lineId = Number(vehicle.line_id ?? vehicle.lineId ?? 0)
       if (filter && !filter.has(String(lineId))) continue
+      if (!isNearSelectedRoutes(coordinates)) continue
       features.push({
         type: 'Feature',
         geometry: { type: 'Point', coordinates },
@@ -989,6 +1030,7 @@ async function refreshVehicles() {
     if (map && map.getSource('vehicles')) {
       setSourceData('vehicles', { type: 'FeatureCollection', features })
     }
+    emit('vehicles-updated', features.length)
   } catch (error) {
     // 车辆图层属于可选增强，失败时保持静默，不影响地图主流程。
   }
@@ -1101,6 +1143,7 @@ function focusRoutesByIds(routeIds, options = {}) {
 
   setSourceData('routes', emptyFeatureCollection)
   setSourceData('routes-path', createFeatureCollection(features))
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2])
   setLayerPaintProperty('routes', 'line-opacity', 1)
   setSourceData('stops-highlight', createFeatureCollection([...routeStops.values()]))
   setSourceData(
@@ -1486,6 +1529,9 @@ function showStationRoutes(stop) {
   selectedStopForRoutes = resolvedStop
   areRoutesVisible = true
   highlightStopReachableRoutes(resolvedStop)
+  // 一个站点可能有几十条经过线路，站点模式下再细一档，避免叠成黑块。
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 0.8, 14, 1.1, 17, 1.5])
+  setLayerPaintProperty('routes', 'line-opacity', 0.7)
   // 站点模式会同时显示多条线路，不展示车辆；只有选中单条路线时才显示。
   setVehiclesVisible(false)
   const feature = findStopFeature(resolvedStop.stop_id)
@@ -1520,7 +1566,8 @@ async function showAllRoutes() {
 
   setSourceData('routes', busRoutesGeoJSON)
   // 全量线路时压淡一层，避免几百条墨线糊成一片；聚焦单条线路时再恢复不透明。
-  setLayerPaintProperty('routes', 'line-opacity', 0.55)
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2])
+  setLayerPaintProperty('routes', 'line-opacity', 0.45)
   setSourceData('routes-path', emptyFeatureCollection)
   setSourceData('stops-highlight', emptyFeatureCollection)
   setSourceData('stops-highlight-selected', emptyFeatureCollection)
