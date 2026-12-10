@@ -31,6 +31,8 @@
             class="layer-chip"
             :class="{ 'is-active': layers[chip.key] }"
             :aria-pressed="layers[chip.key]"
+            :disabled="chip.key === 'heatmap' && !layers.heatmap && !canUseHeatmap"
+            :title="chip.key === 'heatmap' && !layers.heatmap && !canUseHeatmap ? '先选中一条线路再开启热力图' : undefined"
             @click="toggleLayer(chip.key)"
           >{{ chip.label }}</button>
           </div>
@@ -637,6 +639,14 @@ const contextTabs = Object.freeze([
   { key: 'line', label: '线路' },
   { key: 'route', label: '路线' }
 ])
+// 热力图必须依附于一条具体线路：推荐路线、线路详情或地图上聚焦的线路。
+const canUseHeatmap = computed(() => Boolean(
+  selectedRecommendedRoute.value?.line_ids?.length
+  || selectedRecommendedRoute.value?.line_id
+  || selectedLineDetail.value?.line_id
+  || focusedLineId.value
+))
+
 const currentTabLabel = computed(() => (
   contextTabs.find((tab) => tab.key === drawerTab.value)?.label || '详情'
 ))
@@ -925,6 +935,11 @@ async function toggleLayer(key) {
   if (key === 'heatmap') {
     if (!layers.heatmap) {
       mapApi?.hideTrafficHeatmap?.()
+      return
+    }
+    if (!canUseHeatmap.value) {
+      layers.heatmap = false
+      notice.value = '先选中一条线路，再开启热力图'
       return
     }
     await loadHeatmapForSelection()
@@ -3477,6 +3492,21 @@ onBeforeUnmount(() => {
 
 .context-tabs .context-tab {
   height: 40px;
+}
+
+
+/* 未选中线路时热力图不可用 */
+.layer-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.layer-chip:disabled:hover {
+  background: transparent;
+}
+
+.layer-chip.is-active:disabled {
+  opacity: 0.38;
 }
 
 </style>
