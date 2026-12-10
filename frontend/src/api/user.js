@@ -41,6 +41,8 @@ export const saveAuthSession = ({ accessToken, user, remember = false }) => {
 export const getAuthToken = () =>
   sessionStorage.getItem(AUTH_TOKEN_KEY)
   || sessionStorage.getItem('access_token')
+  || localStorage.getItem(AUTH_TOKEN_KEY)
+  || localStorage.getItem('access_token')
   || ''
 
 export const getStoredUser = () => {

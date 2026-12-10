@@ -22,7 +22,9 @@ const service = axios.create({
 service.interceptors.request.use((config) => {
   const token =
     sessionStorage.getItem(AUTH_TOKEN_KEY) ||
-    sessionStorage.getItem('access_token')
+    sessionStorage.getItem('access_token') ||
+    localStorage.getItem(AUTH_TOKEN_KEY) ||
+    localStorage.getItem('access_token')
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
