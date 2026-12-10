@@ -16,6 +16,7 @@
         @load-error="notice = $event"
         @initial-data-loaded="refreshArrivals"
         @vehicles-updated="handleVehiclesUpdated"
+        @blank-click="handleBlankMapClick"
       />
 
       <!-- 图层 / LAYERS -->
@@ -206,7 +207,7 @@
         </div>
       </aside>
 
-      <!-- 右侧上下文抽屉：站点 / 线路 / 路线 / 客流 -->
+      <!-- 右侧上下文抽屉：站点 / 线路 / 路线（客流固定在底部） -->
       <aside
         class="home-right-dock"
         :class="{ 'is-fill': isAiChatOpen, 'is-open': isRightPanelOpen }"
@@ -230,20 +231,25 @@
 
         <section v-else-if="drawerVisible" class="context-drawer">
           <header class="context-drawer__head">
-            <div class="context-tabs" role="tablist" aria-label="详情分类">
-              <button
-                v-for="tab in contextTabs"
-                :key="tab.key"
-                class="context-tab"
-                type="button"
-                role="tab"
-                :aria-selected="drawerTab === tab.key"
-                :class="{ 'is-active': drawerTab === tab.key }"
-                @click="drawerTab = tab.key"
-              >{{ tab.label }}</button>
+            <div>
+              <p class="label context-drawer__kicker">详情 / DETAIL</p>
+              <h2 class="context-drawer__title">{{ currentTabLabel }}</h2>
             </div>
             <button class="context-close" type="button" @click="closeDrawer">关闭</button>
           </header>
+
+          <div class="context-tabs" role="tablist" aria-label="详情分类">
+            <button
+              v-for="tab in contextTabs"
+              :key="tab.key"
+              class="context-tab"
+              type="button"
+              role="tab"
+              :aria-selected="drawerTab === tab.key"
+              :class="{ 'is-active': drawerTab === tab.key }"
+              @click="drawerTab = tab.key"
+            >{{ tab.label }}</button>
+          </div>
 
           <div class="context-drawer__body">
             <template v-if="drawerTab === 'station'">
@@ -273,7 +279,7 @@
                 :loads="selectedLineLoads"
                 :loading="isSelectedLineLoading"
                 :error="selectedLineLoadError"
-                @close="closeSelectedLineDetail"
+                @close="closeDrawer"
               />
               <div v-else class="context-empty">
                 <p class="context-empty__title">还没有选中的线路</p>
@@ -282,7 +288,7 @@
               </div>
             </template>
 
-            <template v-else-if="drawerTab === 'route'">
+            <template v-else>
               <SelectedRouteDetailCard
                 v-if="selectedRecommendedRoute"
                 embedded
@@ -301,31 +307,30 @@
                 <button class="home-outline-button" type="button" @click="searchRoutes">去查询路线</button>
               </div>
             </template>
-
-            <template v-else>
-              <div class="flow-panel">
-                <header class="flow-panel__head">
-                  <p class="label">客流趋势 / FLOW</p>
-                  <span class="mono">{{ flowStationLabel }}</span>
-                </header>
-                <div class="home-flow-bars" aria-hidden="true">
-                  <span
-                    v-for="(bar, index) in flowBars"
-                    :key="index"
-                    class="home-flow-bar"
-                    :style="{ height: `${bar.height}%`, opacity: bar.opacity }"
-                  ></span>
-                </div>
-                <div class="home-flow-axis mono" aria-hidden="true">
-                  <span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
-                </div>
-                <div class="home-flow-total">
-                  <strong class="num">{{ flowTotalText }}</strong>
-                  <span>人次 / 30 分钟</span>
-                </div>
-              </div>
-            </template>
           </div>
+
+          <!-- 客流固定区：始终展示当前站点的客流趋势，不占用页签 -->
+          <section class="context-flow" aria-label="站点客流趋势">
+            <header class="context-flow__head">
+              <p class="label">客流趋势 / FLOW</p>
+              <span class="context-flow__station">{{ flowStationLabel }}</span>
+            </header>
+            <div class="home-flow-bars" aria-hidden="true">
+              <span
+                v-for="(bar, index) in flowBars"
+                :key="index"
+                class="home-flow-bar"
+                :style="{ height: `${bar.height}%`, opacity: bar.opacity }"
+              ></span>
+            </div>
+            <div class="home-flow-axis mono" aria-hidden="true">
+              <span>00</span><span>06</span><span>12</span><span>18</span><span>23</span>
+            </div>
+            <div class="home-flow-total">
+              <strong class="num">{{ flowTotalText }}</strong>
+              <span>人次 / 30 分钟</span>
+            </div>
+          </section>
         </section>
       </aside>
 
@@ -595,25 +600,33 @@ const updatedClock = ref(formatSgtClock())
 let clockTimer = null
 
 // 右侧上下文抽屉：一个容器 + 四个页签，替代原来互斥弹出的多张卡片。
-const drawerVisible = ref(true)
-const drawerTab = ref('flow')
+const drawerVisible = ref(false)
+const drawerTab = ref('station')
 const contextTabs = Object.freeze([
   { key: 'station', label: '站点' },
   { key: 'line', label: '线路' },
-  { key: 'route', label: '路线' },
-  { key: 'flow', label: '客流' }
+  { key: 'route', label: '路线' }
 ])
+const currentTabLabel = computed(() => (
+  contextTabs.find((tab) => tab.key === drawerTab.value)?.label || '详情'
+))
 
 const isRightPanelOpen = computed(() => Boolean(isAiChatOpen.value || drawerVisible.value))
 
 const closeDrawer = () => {
+  drawerVisible.value = false
+}
+
+// 点击地图空白处：清空之前的选择并收起抽屉。
+const handleBlankMapClick = () => {
+  drawerVisible.value = false
   selectedRecommendedRoute.value = null
-  closeSelectedLineDetail()
+  selectedLineDetail.value = null
   closeStationDetail()
-  // 关闭详情 = 回到“客流”页签；右侧抽屉常驻，地图上的高亮线路与车辆一起收起。
-  drawerTab.value = 'flow'
   busMapRef.value?.hideRoutes()
   layers.routes = false
+  busMapRef.value?.hideTrafficHeatmap()
+  layers.heatmap = false
 }
 
 const lifeTips = computed(() => localTips.value.filter((item) => item.label !== '天气'))
@@ -884,50 +897,47 @@ async function toggleLayer(key) {
       mapApi?.hideTrafficHeatmap?.()
       return
     }
-    const heatmapContext = selectedHeatmapContext()
+    await loadHeatmapForSelection()
+  }
+}
+
+/**
+ * 按当前上下文加载热力分段：优先用推荐路线/线路详情的上下车站做批量计算，
+ * 否则退回按 line_id 拉取；选中路线导致地图重新聚焦时也会再调一次，
+ * 避免“勾选了热力图但被聚焦动作覆盖掉”的情况。
+ */
+const loadHeatmapForSelection = async () => {
+  const mapApi = busMapRef.value
+  if (!mapApi?.showTrafficHeatmap) return
+  const heatmapContext = selectedHeatmapContext()
+  try {
+    let response
     if (heatmapContext) {
-      try {
-        const response = await postTrafficHeatmap({
-          route_id: heatmapContext.routeId,
-          route_segments: heatmapContext.segments,
-          match_radius_m: 120,
-          stale_after_minutes: 15
-        })
-        const heatmap = unwrapData(response, {})
-        const count = mapApi?.showTrafficHeatmap?.(heatmap.traffic_segments || []) || 0
-        if (!count) {
-          layers.heatmap = false
-          notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
-        } else {
-          notice.value = `已按选中线路计算 ${count} 个道路热力分段`
-        }
-      } catch {
-        layers.heatmap = false
-        notice.value = '道路热力图加载失败，地图其他图层不受影响'
-      }
-      return
-    }
-    const focusedLineId = Number(
-      selectedLineDetail.value?.line_id
-      ?? selectedInfo.lineId
-      ?? 0
-    )
-    try {
-      const response = await getTrafficHeatmap(
-        Number.isInteger(focusedLineId) && focusedLineId > 0 ? { line_id: focusedLineId } : {}
+      response = await postTrafficHeatmap({
+        route_id: heatmapContext.routeId,
+        route_segments: heatmapContext.segments,
+        match_radius_m: 120,
+        stale_after_minutes: 15
+      })
+    } else {
+      const lineId = Number(
+        selectedLineDetail.value?.line_id
+        ?? selectedInfo.lineId
+        ?? 0
       )
-      const heatmap = unwrapData(response, {})
-      const count = mapApi?.showTrafficHeatmap?.(heatmap.traffic_segments || []) || 0
-      if (!count) {
-        layers.heatmap = false
-        notice.value = '当前暂无可用的道路拥堵热力数据'
-      } else {
-        notice.value = `已显示 ${count} 个道路热力分段`
-      }
-    } catch (error) {
-      layers.heatmap = false
-      notice.value = getApiErrorMessage(error, '道路热力图加载失败')
+      response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId } : {})
     }
+    const heatmap = unwrapData(response, {})
+    const count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
+    if (!count) {
+      layers.heatmap = false
+      notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
+    } else {
+      notice.value = `已显示 ${count} 个道路热力分段`
+    }
+  } catch (error) {
+    layers.heatmap = false
+    notice.value = getApiErrorMessage(error, '道路热力图加载失败')
   }
 }
 
@@ -1788,8 +1798,6 @@ const selectStation = (stop) => {
   panelMode.value = 'station'
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
-  selectedRecommendedRoute.value = null
-  selectedLineDetail.value = null
   isStationDetailOpen.value = true
   isRoutesExpanded.value = true
   drawerVisible.value = true
@@ -1872,8 +1880,6 @@ const selectMapDestination = (stop) => {
 
 const selectRoad = (route) => {
   clearStationEtaRefreshTimer()
-  isStationDetailOpen.value = false
-  selectedRecommendedRoute.value = null
   openChartPanel('road')
   selectedInfo.id = route.line_id || route.id
   selectedInfo.lineId = Number(route.line_id || route.id) || null
@@ -2020,8 +2026,6 @@ const handleSelectRoute = (route) => {
   if (!Number.isInteger(stationId) || stationId <= 0) return
 
   clearStationEtaRefreshTimer()
-  selectedRecommendedRoute.value = null
-  isStationDetailOpen.value = false
   isRoutesExpanded.value = false
   panelMode.value = 'search'
   isInfoPanelOpen.value = true
@@ -2104,8 +2108,6 @@ const applyRecommendedRoute = (route) => {
   requestWalkingEstimate(route)
   isAiChatOpen.value = false
   clearStationEtaRefreshTimer()
-  selectedLineDetail.value = null
-  isStationDetailOpen.value = false
   selectedRecommendedRoute.value = {
     ...route,
     id: route.id || route.line_id,
@@ -2141,7 +2143,7 @@ const applyRecommendedRoute = (route) => {
       const focusedRoute = busMapRef.value?.focusRoutesByIds?.(lineIds)
         || busMapRef.value?.focusRouteById(route.id || route.line_id)
       if (focusedRoute) current.coordinates = focusedRoute.coordinates
-      notice.value = `已在地图中定位：${current.title}`
+      if (layers.heatmap) loadHeatmapForSelection()
     })
     .catch(() => {
       notice.value = '路线已选中，地图线路几何加载失败'
@@ -3231,6 +3233,124 @@ onBeforeUnmount(() => {
     width: auto;
     max-width: none;
   }
+}
+
+
+/* ---------------------------- 模块标题与抽屉统一 ---------------------------- */
+
+.home-left-panel .home-dock-head {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.home-left-panel .home-dock-title {
+  font-size: 34px;
+}
+
+.home-section-head .label,
+.home-left-panel .home-section > .label {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+.context-drawer {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.context-drawer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.context-drawer__title {
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.context-close {
+  padding: 4px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.context-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.context-tab {
+  padding: 11px 10px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.context-tab.is-active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--ink);
+}
+
+.context-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.context-flow {
+  flex: 0 0 auto;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.context-flow__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.context-flow__station {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.8px;
+  color: var(--muted-2);
+  text-transform: uppercase;
+}
+
+.context-flow .home-flow-bars {
+  height: 64px;
+  margin-top: 10px;
+}
+
+.context-flow .home-flow-total strong {
+  font-size: 18px;
+}
+
+/* 抽屉宽度与左面板保持一致 */
+.home-right-dock {
+  width: clamp(300px, 23vw, 352px);
+  max-width: calc(100vw - 420px);
+}
+
+.context-drawer .context-drawer__body > * {
+  border: 0;
 }
 
 </style>

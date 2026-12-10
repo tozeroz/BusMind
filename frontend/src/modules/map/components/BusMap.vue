@@ -27,7 +27,7 @@ import { getRealtimeVehicles } from '@/api/vehicle'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
 
-const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded', 'vehicles-updated'])
+const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded', 'vehicles-updated', 'blank-click'])
 
 const mapContainer = ref(null)
 const isTrafficHeatmapVisible = ref(false)
@@ -1451,6 +1451,16 @@ onMounted(() => {
     addVehicleLayers()
     bindRouteLayerEvents()
     bindStopLayerEvents()
+    // 点击地图空白处（既不是站点也不是线路）时，通知页面收起详情。
+    map.on('click', (event) => {
+      const hitLayers = ['stops-hit', 'routes-hit'].filter((id) => map.getLayer(id))
+      if (!hitLayers.length) {
+        emit('blank-click')
+        return
+      }
+      const hits = map.queryRenderedFeatures(event.point, { layers: hitLayers })
+      if (!hits.length) emit('blank-click')
+    })
 
     if (busStopsGeoJSON.features.length) setSourceData('stops', busStopsGeoJSON)
     if (!isStopBoundsFitted && busStopsGeoJSON.features.length) {
