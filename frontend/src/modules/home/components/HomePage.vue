@@ -619,11 +619,10 @@ const favoriteMessage = ref('')
 const favoriteLoading = ref(false)
 const arrivalRefreshing = ref(false)
 const defaultFlow = reactive({ chart: [], total: null, stationName: '', stationCode: '' })
-const layers = reactive({ routes: true, stops: true, vehicles: true, heatmap: false })
+const layers = reactive({ routes: false, stops: true, heatmap: false })
 const layerChips = Object.freeze([
   { key: 'routes', label: '线路' },
   { key: 'stops', label: '站点' },
-  { key: 'vehicles', label: '车辆' },
   { key: 'heatmap', label: '热力图' }
 ])
 
@@ -905,10 +904,6 @@ async function toggleLayer(key) {
   }
   if (key === 'stops') {
     mapApi?.setStopsVisible?.(layers.stops)
-    return
-  }
-  if (key === 'vehicles') {
-    mapApi?.setVehiclesVisible?.(layers.vehicles)
     return
   }
   if (key === 'heatmap') {
