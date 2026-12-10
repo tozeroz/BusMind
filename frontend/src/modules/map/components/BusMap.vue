@@ -54,6 +54,12 @@ let areStopsVisible = true
 let areVehiclesVisible = false
 let vehicleRefreshTimer = null
 let vehicleLineFilter = null
+// 选中线路的运行方向提示：沿线路匀速移动的小箭头
+let directionFrame = null
+let directionRoute = null
+let directionPhase = 0
+const DIRECTION_SPACING_M = 220
+const DIRECTION_SPEED_MPS = 45
 
 const emptyFeatureCollection = {
   type: 'FeatureCollection',
@@ -876,6 +882,122 @@ function lineColorForId(lineId) {
   return vehiclePalette[id % vehiclePalette.length]
 }
 
+function cumulativeLengths(coordinates) {
+  const lengths = [0]
+  for (let index = 1; index < coordinates.length; index += 1) {
+    lengths.push(lengths[index - 1] + planarDistanceMeters(coordinates[index - 1], coordinates[index]))
+  }
+  return lengths
+}
+
+function pointAtDistance(coordinates, lengths, distance) {
+  const total = lengths[lengths.length - 1]
+  if (!Number.isFinite(total) || total <= 0) return null
+  const target = ((distance % total) + total) % total
+  let low = 0
+  let high = lengths.length - 1
+  while (low < high - 1) {
+    const mid = Math.floor((low + high) / 2)
+    if (lengths[mid] <= target) low = mid
+    else high = mid
+  }
+  const from = coordinates[low]
+  const to = coordinates[Math.min(low + 1, coordinates.length - 1)]
+  const segmentLength = lengths[low + 1] - lengths[low] || 1
+  const ratio = (target - lengths[low]) / segmentLength
+  const point = [from[0] + (to[0] - from[0]) * ratio, from[1] + (to[1] - from[1]) * ratio]
+  const bearing = (Math.atan2(to[0] - from[0], to[1] - from[1]) * 180) / Math.PI
+  return { point, bearing }
+}
+
+function renderDirectionFrame() {
+  if (!directionRoute || !map || !map.getSource('route-direction')) return
+  const { coordinates, lengths, total } = directionRoute
+  const features = []
+  const count = Math.min(60, Math.max(3, Math.round(total / DIRECTION_SPACING_M)))
+  const spacing = total / count
+  for (let index = 0; index < count; index += 1) {
+    const sampled = pointAtDistance(coordinates, lengths, directionPhase + index * spacing)
+    if (!sampled) continue
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: sampled.point },
+      properties: { angle: -sampled.bearing }
+    })
+  }
+  setSourceData('route-direction', { type: 'FeatureCollection', features })
+}
+
+function tickDirection() {
+  if (!directionRoute) return
+  directionPhase += DIRECTION_SPEED_MPS / 60
+  renderDirectionFrame()
+  directionFrame = window.requestAnimationFrame(tickDirection)
+}
+
+function startDirectionAnimation(coordinates) {
+  stopDirectionAnimation()
+  const clean = normalizeCoordinates(coordinates)
+  if (clean.length < 2 || !map || !map.getSource('route-direction')) return
+  const lengths = cumulativeLengths(clean)
+  const total = lengths[lengths.length - 1]
+  if (!Number.isFinite(total) || total < 40) return
+  directionRoute = { coordinates: clean, lengths, total }
+  directionPhase = 0
+  if (map.getLayer('route-direction-arrows')) {
+    map.setLayoutProperty('route-direction-arrows', 'visibility', 'visible')
+  }
+  renderDirectionFrame()
+  directionFrame = window.requestAnimationFrame(tickDirection)
+}
+
+function stopDirectionAnimation() {
+  if (directionFrame) {
+    window.cancelAnimationFrame(directionFrame)
+    directionFrame = null
+  }
+  directionRoute = null
+  directionPhase = 0
+  if (map && map.getLayer('route-direction-arrows')) {
+    map.setLayoutProperty('route-direction-arrows', 'visibility', 'none')
+  }
+  if (map && map.getSource('route-direction')) {
+    setSourceData('route-direction', emptyFeatureCollection)
+  }
+}
+
+function addDirectionLayer() {
+  if (map.getSource('route-direction')) return
+  // 选中线路用移动箭头表示方向，隐藏原来的静态箭头，避免两套叠加。
+  if (map.getLayer('route-path-arrows')) {
+    map.setLayoutProperty('route-path-arrows', 'visibility', 'none')
+  }
+  map.addSource('route-direction', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+  map.addLayer({
+    id: 'route-direction-arrows',
+    type: 'symbol',
+    source: 'route-direction',
+    layout: {
+      'text-field': '>',
+      'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9, 15, 13, 18, 15],
+      'text-rotate': ['get', 'angle'],
+      'text-rotation-alignment': 'map',
+      'text-keep-upright': false,
+      'text-allow-overlap': true,
+      'text-ignore-placement': true,
+      'visibility': 'none'
+    },
+    paint: {
+      'text-color': '#0D0D0E',
+      'text-halo-color': '#F3F1EB',
+      'text-halo-width': 1.6
+    }
+  })
+}
+
 function addVehicleLayers() {
   if (map.getSource('vehicles')) return
 
@@ -934,6 +1056,8 @@ function setStopsVisible(visible) {
 
 function setVehiclesVisible(visible) {
   areVehiclesVisible = Boolean(visible)
+  // 没有聚焦线路时（站点模式、全部线路、关闭详情）停止方向动画。
+  if (!areVehiclesVisible) stopDirectionAnimation()
   const value = areVehiclesVisible ? 'visible' : 'none'
   ;['vehicles', 'vehicle-labels'].forEach((id) => {
     if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', value)
@@ -1144,6 +1268,7 @@ function focusRoutesByIds(routeIds, options = {}) {
   )
 
   scheduleFocusOnCoordinates(coordinates, features.length > 1 ? 13.6 : 14)
+  startDirectionAnimation(coordinates)
   syncVehiclesForRoutes(ids)
 
   return {
@@ -1446,6 +1571,7 @@ onMounted(() => {
     addRouteSources()
     addStopSources()
     addRouteLayers()
+    addDirectionLayer()
     addTrafficHeatmapLayers()
     addStopLayers()
     addVehicleLayers()
@@ -1478,6 +1604,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopDirectionAnimation()
   if (vehicleRefreshTimer) {
     window.clearInterval(vehicleRefreshTimer)
     vehicleRefreshTimer = null
