@@ -973,7 +973,21 @@ const loadHeatmapForSelection = async () => {
       response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId } : {})
     }
     const heatmap = unwrapData(response, {})
-    const count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
+    let count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
+
+    // 推荐路线的上下车站信息可能不完整，POST 返回空时按线路再取一次。
+    if (!count && heatmapContext) {
+      const lineId = Number(
+        selectedLineDetail.value?.line_id
+        ?? focusedLineId.value
+        ?? 0
+      )
+      if (lineId > 0) {
+        const fallback = await getTrafficHeatmap({ line_id: lineId })
+        count = mapApi.showTrafficHeatmap(unwrapData(fallback, {}).traffic_segments || []) || 0
+      }
+    }
+
     if (!count) {
       layers.heatmap = false
       notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
@@ -1976,6 +1990,12 @@ const openLineDetail = async (route) => {
 const selectMapRoute = (route) => {
   selectRoad(route)
   openLineDetail(route)
+  const lineId = Number(route?.line_id ?? route?.id)
+  if (Number.isInteger(lineId) && lineId > 0) {
+    busMapRef.value?.ensureLineGeometry?.([lineId])
+      .then(() => busMapRef.value?.focusRouteById?.(lineId))
+      .catch(() => {})
+  }
 }
 
 const handleShowRoutes = async () => {
@@ -2192,6 +2212,7 @@ const applyRecommendedRoute = (route) => {
   const lineIds = Array.isArray(route.line_ids) && route.line_ids.length
     ? route.line_ids
     : [route.id || route.line_id].filter(Boolean)
+  focusedLineId.value = Number(lineIds[0]) || focusedLineId.value
   const routeKey = route.routeId || route.id || route.line_id
   const mapApi = busMapRef.value
   if (!mapApi?.ensureLineGeometry || !lineIds.length) {

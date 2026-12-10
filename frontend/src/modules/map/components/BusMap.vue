@@ -924,7 +924,7 @@ function renderDirectionFrame() {
     features.push({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: sampled.point },
-      properties: { angle: -sampled.bearing }
+      properties: { ratio: 0 }
     })
   }
   setSourceData('route-direction', { type: 'FeatureCollection', features })
@@ -980,22 +980,15 @@ function addDirectionLayer() {
   })
   map.addLayer({
     id: 'route-direction-arrows',
-    type: 'symbol',
+    type: 'circle',
     source: 'route-direction',
-    layout: {
-      'text-field': '>',
-      'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9, 15, 13, 18, 15],
-      'text-rotate': ['get', 'angle'],
-      'text-rotation-alignment': 'map',
-      'text-keep-upright': false,
-      'text-allow-overlap': true,
-      'text-ignore-placement': true,
-      'visibility': 'none'
-    },
+    layout: { visibility: 'none' },
     paint: {
-      'text-color': '#0D0D0E',
-      'text-halo-color': '#F3F1EB',
-      'text-halo-width': 1.6
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2, 14, 3.2, 18, 4.4],
+      'circle-color': '#0D0D0E',
+      'circle-stroke-color': '#F3F1EB',
+      'circle-stroke-width': 1.4,
+      'circle-opacity': 0.92
     }
   })
 }
