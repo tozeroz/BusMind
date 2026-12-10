@@ -1006,6 +1006,87 @@ function addDirectionLayer() {
   })
 }
 
+function addJourneyMarkerLayers() {
+  if (map.getSource('journey-markers')) return
+  map.addSource('journey-markers', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+
+  // 起点：实心墨点 + 外圈
+  map.addLayer({
+    id: 'journey-origin-ring',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'origin'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 9, 17, 13],
+      'circle-color': 'rgba(13, 13, 14, 0)',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 1.4,
+      'circle-opacity': 0.85
+    }
+  })
+  map.addLayer({
+    id: 'journey-origin',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'origin'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 17, 6.5],
+      'circle-color': '#0D0D0E',
+      'circle-stroke-color': '#FBFAF7',
+      'circle-stroke-width': 2
+    }
+  })
+
+  // 目的地：空心白点 + 粗墨环 + 外圈
+  map.addLayer({
+    id: 'journey-destination-ring',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'destination'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 10, 17, 14],
+      'circle-color': 'rgba(251, 250, 247, 0)',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 1.2,
+      'circle-opacity': 0.75
+    }
+  })
+  map.addLayer({
+    id: 'journey-destination',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'destination'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4.5, 17, 7],
+      'circle-color': '#FBFAF7',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 2.6
+    }
+  })
+}
+
+function setJourneyMarkers({ origin = null, destination = null } = {}) {
+  if (!map || !map.getSource('journey-markers')) return
+  const features = []
+  const pushMarker = (item, role) => {
+    if (!item) return
+    const latitude = Number(item.latitude)
+    const longitude = Number(item.longitude)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [longitude, latitude] },
+      properties: { role, name: item.name || '' }
+    })
+  }
+  pushMarker(origin, 'origin')
+  pushMarker(destination, 'destination')
+  setSourceData('journey-markers', { type: 'FeatureCollection', features })
+}
+
 function addVehicleLayers() {
   if (map.getSource('vehicles')) return
 
@@ -1581,6 +1662,7 @@ onMounted(() => {
     addRouteLayers()
     addTrafficHeatmapLayers()
     addStopLayers()
+    addJourneyMarkerLayers()
     addVehicleLayers()
     // 方向圆点最后添加，保证它在热力图、线路、站点、车辆之上。
     addDirectionLayer()
@@ -1792,6 +1874,7 @@ defineExpose({
   hideTrafficHeatmap,
   setStopsVisible,
   setVehiclesVisible,
+  setJourneyMarkers,
   getStopRoutes
 })
 </script>

@@ -14,7 +14,7 @@
         @select-stop-destination="selectMapDestination"
         @select-route="selectMapRoute"
         @load-error="notice = $event"
-        @initial-data-loaded="refreshArrivals"
+        @initial-data-loaded="handleInitialDataLoaded"
         @vehicles-updated="handleVehiclesUpdated"
         @blank-click="handleBlankMapClick"
       />
@@ -61,9 +61,10 @@
                 <label for="home-start-input">起点 / FROM</label>
                 <span class="home-field-note">左键地图选点</span>
               </div>
-              <div class="station-autocomplete">
-                <input
-                  id="home-start-input"
+              <div class="home-field-row">
+                <div class="station-autocomplete">
+                  <input
+                    id="home-start-input"
                   ref="startInputRef"
                   v-model="query.start"
                   placeholder="输入当前位置"
@@ -72,18 +73,20 @@
                   @focus="openStationSuggestions('start')"
                   @blur="closeStationSuggestions('start')"
                 />
-                <div v-if="stationSuggestionOpen.start" class="station-suggestion-list">
-                  <button
-                    v-for="station in stationSuggestions.start"
-                    :key="station.station_id"
-                    type="button"
-                    @mousedown.prevent="chooseStationSuggestion('start', station)"
-                  >
-                    <strong>{{ station.station_name }}</strong>
-                    <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
-                  </button>
-                  <p v-if="stationSuggestionLoading.start">正在搜索站点…</p>
+                  <div v-if="stationSuggestionOpen.start" class="station-suggestion-list">
+                    <button
+                      v-for="station in stationSuggestions.start"
+                      :key="station.station_id"
+                      type="button"
+                      @mousedown.prevent="chooseStationSuggestion('start', station)"
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.start">正在搜索站点…</p>
+                  </div>
                 </div>
+                <button class="home-locate-inline" type="button" :disabled="nearbyInfo.loading" @click="locateStation('start')">定位</button>
               </div>
             </div>
 
@@ -92,9 +95,10 @@
                 <label for="home-end-input">终点 / TO</label>
                 <span class="home-field-note">站点或线路</span>
               </div>
-              <div class="station-autocomplete">
-                <input
-                  id="home-end-input"
+              <div class="home-field-row">
+                <div class="station-autocomplete">
+                  <input
+                    id="home-end-input"
                   ref="endInputRef"
                   v-model="query.end"
                   placeholder="输入站点或线路"
@@ -103,23 +107,24 @@
                   @focus="openStationSuggestions('end')"
                   @blur="closeStationSuggestions('end')"
                 />
-                <div v-if="stationSuggestionOpen.end" class="station-suggestion-list">
-                  <button
-                    v-for="station in stationSuggestions.end"
-                    :key="station.station_id"
-                    type="button"
-                    @mousedown.prevent="chooseStationSuggestion('end', station)"
-                  >
-                    <strong>{{ station.station_name }}</strong>
-                    <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
-                  </button>
-                  <p v-if="stationSuggestionLoading.end">正在搜索站点…</p>
+                  <div v-if="stationSuggestionOpen.end" class="station-suggestion-list">
+                    <button
+                      v-for="station in stationSuggestions.end"
+                      :key="station.station_id"
+                      type="button"
+                      @mousedown.prevent="chooseStationSuggestion('end', station)"
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.end">正在搜索站点…</p>
+                  </div>
                 </div>
+                <button class="home-locate-inline" type="button" :disabled="nearbyInfo.loading" @click="locateStation('end')">定位</button>
               </div>
             </div>
 
             <div class="home-search-actions">
-              <button class="home-outline-button home-locate-button" type="button" :disabled="nearbyInfo.loading" @click="getCurrentLocation">定位</button>
               <button class="home-primary-button" type="submit" :disabled="isSearching">
                 <span>{{ isSearching ? '检索中…' : '查询路线' }}</span>
                 <span aria-hidden="true">→</span>
@@ -408,6 +413,11 @@ const refreshArrivals = () => {
   triggerArrivalRefresh().catch(() => {})
 }
 
+const handleInitialDataLoaded = () => {
+  refreshArrivals()
+  syncJourneyMarkers()
+}
+
 const busMapRef = ref(null)
 const query = reactive({ start: 'Aft Braddell Rd', end: 'New Tech Pk' })
 const selectedJourneyStations = reactive({ start: null, end: null })
@@ -663,6 +673,10 @@ const handleBlankMapClick = () => {
   drawerVisible.value = false
   selectedRecommendedRoute.value = null
   selectedLineDetail.value = null
+  selectedJourneyStations.start = null
+  selectedJourneyStations.end = null
+  destinationInfo.active = false
+  syncJourneyMarkers()
   closeStationDetail()
   busMapRef.value?.hideRoutes()
   layers.routes = false
@@ -1407,6 +1421,7 @@ const rememberJourneyStation = (type, station, { focus = true } = {}) => {
   stationSuggestionOpen[type] = false
   clearJourneyResults()
   if (focus) busMapRef.value?.focusStopByName(stationName)
+  syncJourneyMarkers()
   return normalizedStation
 }
 
@@ -1437,6 +1452,7 @@ const handleStationInput = (type) => {
   selectedJourneyStations[type] = null
   resolvedJourney[type === 'start' ? 'startStationId' : 'endStationId'] = null
   clearJourneyResults()
+  syncJourneyMarkers()
   if (stationSuggestionTimers[type]) window.clearTimeout(stationSuggestionTimers[type])
   stationSuggestionTimers[type] = window.setTimeout(() => loadStationSuggestions(type), 180)
 }
@@ -1642,7 +1658,7 @@ const loadStationCoordinates = async () => {
   return stationCoordinateCache.promise
 }
 
-const getCurrentLocation = async () => {
+const getCurrentLocation = async (targetType = 'start') => {
   if (nearbyInfo.loading) return
   const sequence = ++nearbyRequestSequence
   nearbyInfo.loading = true
@@ -1694,7 +1710,7 @@ const getCurrentLocation = async () => {
       return
     }
 
-    const selected = rememberJourneyStation('start', nearest, { focus: true })
+    const selected = rememberJourneyStation(targetType, nearest, { focus: true })
     const count = nearbyStations.length
       || candidateStations.filter((station) => station.distanceMeters <= NEARBY_RADIUS_KM * 1000).length
     nearbyInfo.summary = `附近 ${count} 个站点 · 最近 ${stationNameOf(nearest)} 约 ${formatNearbyDistance(nearest.distanceMeters)}`
@@ -1708,6 +1724,31 @@ const getCurrentLocation = async () => {
   } finally {
     if (sequence === nearbyRequestSequence) nearbyInfo.loading = false
   }
+}
+
+const locateStation = (type) => {
+  const station = selectedJourneyStations[type]
+  const label = type === 'start' ? '起点' : '终点'
+  if (station?.station_name) {
+    busMapRef.value?.focusStopByName?.(station.station_name)
+    notice.value = `已定位到${label}：${station.station_name}`
+    return
+  }
+  getCurrentLocation(type)
+}
+
+const syncJourneyMarkers = () => {
+  const toMarker = (station) => {
+    if (!station) return null
+    const latitude = Number(station.latitude ?? station.lat)
+    const longitude = Number(station.longitude ?? station.lng)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+    return { latitude, longitude, name: station.station_name || '' }
+  }
+  busMapRef.value?.setJourneyMarkers?.({
+    origin: toMarker(selectedJourneyStations.start),
+    destination: toMarker(selectedJourneyStations.end)
+  })
 }
 
 const focusMapToCurrentLocation = () => {
@@ -1837,6 +1878,7 @@ const resetPanel = () => {
   favoriteMessage.value = ''
   userRating.value = 0
   busMapRef.value?.hideRoutes()
+  busMapRef.value?.setJourneyMarkers?.({ origin: null, destination: null })
   layers.routes = false
 }
 
@@ -2008,6 +2050,7 @@ const handleShowRoutes = async () => {
 const handleCloseRoutes = () => {
   isRoutesExpanded.value = false
   busMapRef.value?.hideRoutes()
+  busMapRef.value?.setJourneyMarkers?.({ origin: null, destination: null })
   layers.routes = false
 }
 
@@ -3550,6 +3593,40 @@ onBeforeUnmount(() => {
 
 .home-layer-bar .layer-bar__main {
   min-width: 0;
+}
+
+
+/* 起终点输入右侧的定位按钮 */
+.home-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.home-field-row .station-autocomplete {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-locate-inline {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.home-locate-inline:hover:not(:disabled) {
+  background: rgba(13, 13, 14, 0.05);
+}
+
+.home-locate-inline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 </style>
