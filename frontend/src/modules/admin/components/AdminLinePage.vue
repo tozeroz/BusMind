@@ -9,10 +9,10 @@
     <header class="page-head">
       <div>
         <h1 class="page-head__title">公交线路</h1>
-        <p class="page-head__sub">查看线路、起终点与站点详情；数据来自真实接口。</p>
+        <p class="page-head__sub">查看线路、起终点与站点详情。</p>
       </div>
       <div class="page-head__actions">
-        <span class="source-badge"><i class="source-dot"></i>真实接口数据</span>
+        
         <button class="btn btn--sm" type="button" :disabled="diagnosing" @click="runDiagnostic">
           {{ diagnosing ? '诊断中…' : 'LTA 诊断' }}
         </button>

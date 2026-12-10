@@ -31,9 +31,9 @@
         <p class="label">数据源 / DATA</p>
         <p class="data-line"><i class="data-dot"></i>LTA DataMall 在线</p>
         <p class="mono console-mono">{{ syncLabel }}</p>
-        <p class="mono console-mono">{{ stopsLabel }} STOPS / {{ linesLabel }} LINES</p>
+        <p class="mono console-mono">{{ stopsLabel }} 个站点 / {{ linesLabel }} 条线路</p>
         <p class="tiny console-scheduler">
-          调度器 {{ schedulerInterval }}s · {{ schedulerLabel }}
+          自动刷新 {{ schedulerInterval }} 秒 · {{ schedulerLabel }}
         </p>
         <div class="data-refresh">
           <button

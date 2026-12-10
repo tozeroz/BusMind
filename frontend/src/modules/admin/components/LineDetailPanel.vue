@@ -73,14 +73,14 @@
 
       <footer class="detail-foot">
         <hr class="rule" />
-        <p class="mono">PATCH /lines/{{ line.line_id }} · POST /lines/{{ line.line_id }}/stations</p>
-        <p class="mono">UPDATED {{ updatedLabel }} · LTA</p>
+        <p class="tiny">数据更新于 {{ updatedLabel }} · 来源 LTA</p>
       </footer>
     </div>
   </aside>
 </template>
 
 <script setup>
+import { directionLabel } from '@/utils/labels'
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -103,14 +103,10 @@ const lineTitle = computed(() => props.line.line_name || `Line ${props.line.line
 const lineMeta = computed(() => [
   props.line.line_code || props.line.line_id,
   `服务号 ${props.line.service_no || props.line.line_code || '—'}`,
-  `方向 ${props.line.direction ?? '—'}`
+  directionLabel(props.line.direction)
 ].join(' · '))
 const operatorText = computed(() => props.line.operator || '—')
-const directionText = computed(() => {
-  if (props.line.direction === 2) return '2'
-  if (props.line.direction === 1) return '1'
-  return props.line.direction ?? '—'
-})
+const directionText = computed(() => directionLabel(props.line.direction))
 const distanceText = computed(() => {
   const distance = Number(props.line.distance_km)
   return Number.isFinite(distance) && distance > 0 ? `${distance} km` : '—'

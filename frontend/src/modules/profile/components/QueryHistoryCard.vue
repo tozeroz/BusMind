@@ -43,7 +43,7 @@
       <RouterLink class="btn-link history-empty__action" to="/home">去查询路线 →</RouterLink>
     </div>
 
-    <p class="history-foot">仅保留最近 50 条 · 可在设置中关闭记录</p>
+    <p class="history-foot">仅保留最近 50 条查询记录</p>
   </section>
 </template>
 

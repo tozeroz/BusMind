@@ -21,7 +21,7 @@
         <div class="route-option__main">
           <div class="route-option__top">
             <strong class="route-option__title">{{ route.title || '推荐路线' }}</strong>
-            <span class="route-option__status">{{ route.status || '可选路线' }}</span>
+            
           </div>
           <p class="route-option__meta">
             <span class="num">{{ durationText }}</span>
@@ -44,7 +44,6 @@
       <section class="reason-block" aria-labelledby="route-reason-title">
         <header class="section-head">
           <span id="route-reason-title" class="label">推荐说明</span>
-          <span class="mono">{{ route.routeId || route.id ? `ROUTE / ${route.routeId || route.id}` : 'ROUTE' }}</span>
         </header>
         <p v-if="historyMessage" class="history-note" role="status">{{ historyMessage }}</p>
         <p v-if="personalizationText" class="personalization">{{ personalizationText }}</p>

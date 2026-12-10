@@ -13,7 +13,7 @@
         <p class="page-head__sub">查看实时车辆位置、运行状态、客载与延误；可写入模拟状态。</p>
       </div>
       <div class="page-head__actions">
-        <span class="source-badge"><i class="source-dot"></i>真实接口数据</span>
+        
         <button class="btn btn--sm" type="button" :disabled="loading" @click="refreshRealtime">
           {{ loading ? '刷新中…' : '刷新' }}
         </button>
@@ -157,7 +157,7 @@
           </div>
           <footer class="vehicle-pager">
             <span class="tiny num">共 {{ filteredVehicles.length }} 辆 · 按线路筛选可缩小范围</span>
-            <span class="mono">GET /vehicles · GET /vehicles/line/{id}</span>
+            
           </footer>
         </template>
       </div>
@@ -171,13 +171,13 @@
         <div class="detail-body">
           <h2 class="detail-title">{{ selectedVehicle.vehicle_code || `Vehicle ${selectedVehicle.vehicle_id}` }}</h2>
           <p class="detail-meta">
-            车辆 ID {{ selectedVehicle.vehicle_id }} · {{ selectedLineText }}
+            {{ selectedLineText }}
           </p>
           <hr class="rule" />
 
           <dl class="kv-list detail-kv">
             <div><dt>线路 / 服务号</dt><dd>{{ selectedLineText }} · {{ selectedVehicle.service_no || selectedVehicle.line_id || '—' }}</dd></div>
-            <div><dt>状态 / 数据源</dt><dd>{{ statusText(selectedVehicle.status) }} · {{ selectedVehicle.data_status || '—' }}</dd></div>
+            <div><dt>状态 / 数据源</dt><dd>{{ statusText(selectedVehicle.status) }} · {{ dataStatusLabel(selectedVehicle.data_status) }}</dd></div>
             <div><dt>当前站 / 下一站</dt><dd>{{ currentStation }} / {{ nextStation }}</dd></div>
             <div><dt>速度 / 进度</dt><dd>{{ speedText(selectedVehicle) }} · {{ progressText }}</dd></div>
             <div><dt>客载 / 容量</dt><dd>{{ selectedVehicle.onboard_count ?? 0 }} / {{ selectedVehicle.capacity ?? 0 }}</dd></div>
@@ -189,7 +189,7 @@
           <section class="simulation">
             <div class="between">
               <p class="label">模拟状态 / SIMULATION</p>
-              <span class="mono">PATCH /simulation/vehicle-status/{{ selectedVehicle.vehicle_id }}</span>
+              
             </div>
             <div class="sim-grid">
               <label class="field">
@@ -223,8 +223,7 @@
 
           <footer class="detail-foot">
             <hr class="rule" />
-            <p class="mono">PATCH /vehicles/{{ selectedVehicle.vehicle_id }} · PATCH /simulation/vehicle-status/{{ selectedVehicle.vehicle_id }}</p>
-            <p class="mono">UPDATED {{ updatedText }} · {{ selectedVehicle.data_status || 'estimated' }}</p>
+            <p class="tiny">数据更新于 {{ updatedText }} · {{ dataStatusLabel(selectedVehicle.data_status) }}</p>
           </footer>
         </div>
       </aside>
@@ -258,6 +257,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { getApiErrorMessage } from '@/api/response'
+import { dataStatusLabel } from '@/utils/labels'
 import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminVehicles } from '@/modules/admin/composables/useAdminVehicles'
 import AdminConfirm from './AdminConfirm.vue'

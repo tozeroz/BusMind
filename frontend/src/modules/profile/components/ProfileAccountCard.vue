@@ -19,7 +19,7 @@
       </div>
       <div>
         <dt>角色</dt>
-        <dd class="mono">{{ user.role || '—' }}</dd>
+        <dd>{{ roleLabel(user.role) }}</dd>
       </div>
       <div>
         <dt>注册时间</dt>
@@ -31,11 +31,11 @@
       </div>
     </dl>
 
-    <p class="profile-account__note mono">账号信息来自个人资料设置</p>
-  </section>
+      </section>
 </template>
 
 <script setup>
+import { roleLabel } from '@/utils/labels'
 defineProps({
   user: { type: Object, required: true },
   form: { type: Object, required: true }

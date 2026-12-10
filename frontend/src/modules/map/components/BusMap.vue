@@ -935,15 +935,16 @@ function setVehiclesVisible(visible) {
 }
 
 /**
- * 车辆跟着线路走：只有地图上正在显示线路时才显示车辆，
- * 并且只显示这些线路上的车；线路隐藏时车辆一起隐藏。
+ * 车辆只在"选中某条路线"时出现，并且只显示这条路线所经线路上的车。
+ * 传空数组或 null 表示没有任何选中路线 —— 直接隐藏车辆，不做全域展示。
  */
 function syncVehiclesForRoutes(lineIds = null) {
   const ids = (Array.isArray(lineIds) ? lineIds : [lineIds])
     .map((value) => Number(value))
     .filter((value) => Number.isInteger(value) && value > 0)
   vehicleLineFilter = ids.length ? [...new Set(ids)] : null
-  setVehiclesVisible(areRoutesVisible && Boolean(map))
+  const shouldShow = areRoutesVisible && vehicleLineFilter !== null && Boolean(map)
+  setVehiclesVisible(shouldShow)
 }
 
 function vehicleCoordinates(vehicle) {
@@ -1485,7 +1486,8 @@ function showStationRoutes(stop) {
   selectedStopForRoutes = resolvedStop
   areRoutesVisible = true
   highlightStopReachableRoutes(resolvedStop)
-  syncVehiclesForRoutes(resolvedStop.line_ids || null)
+  // 站点模式会同时显示多条线路，不展示车辆；只有选中单条路线时才显示。
+  setVehiclesVisible(false)
   const feature = findStopFeature(resolvedStop.stop_id)
   if (feature) {
     scheduleFocusOnCoordinates([feature.geometry.coordinates], 15)
@@ -1522,7 +1524,8 @@ async function showAllRoutes() {
   setSourceData('routes-path', emptyFeatureCollection)
   setSourceData('stops-highlight', emptyFeatureCollection)
   setSourceData('stops-highlight-selected', emptyFeatureCollection)
-  syncVehiclesForRoutes(null)
+  // 总览全部线路时不显示车辆，避免上百个点糊满地图。
+  setVehiclesVisible(false)
 }
 
 function hideRoutes() {

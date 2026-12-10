@@ -17,7 +17,7 @@
         <p class="page-head__sub">按线路查看历史客流、未来预测、到站预测、满载预测与仿真写入。</p>
       </div>
       <div class="page-head__actions">
-        <span class="source-badge"><i class="source-dot"></i>真实接口数据</span>
+        
         <button class="btn btn--sm" type="button" :disabled="loading" @click="reload">
           {{ loading ? '刷新中…' : '刷新' }}
         </button>
@@ -355,7 +355,7 @@
             <p class="label">仿真运维 / SIMULATION OPS</p>
             <h2 class="section-title">写入预测结果</h2>
           </div>
-          <span class="mono">POST /simulation/prediction-results</span>
+          
         </div>
 
         <section class="card ops-card">

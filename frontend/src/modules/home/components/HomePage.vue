@@ -186,11 +186,7 @@
                 <span class="home-status-dot" aria-hidden="true"></span>
                 <span>{{ ltaStatusText }}</span>
               </p>
-              <p class="mono home-status-meta">UPDATED {{ updatedClock }} SGT</p>
-              <p class="mono home-status-meta">AI ASSISTANT READY</p>
               <p class="home-status-tools">
-                <button type="button" @click="focusMapToCurrentLocation">定位当前</button>
-                <span aria-hidden="true">·</span>
                 <button type="button" @click="reloadMapData">重载地图</button>
               </p>
             </footer>
@@ -266,8 +262,7 @@
             </section>
 
             <footer class="home-station-footer">
-              <p class="tiny">客流与到站数据 · {{ updatedClock }} 更新</p>
-              <p class="mono">GET /map/stations · GET /map/bus-arrival</p>
+              <p class="tiny">客流与到站数据更新于 {{ updatedClock }}</p>
             </footer>
           </template>
 
@@ -287,7 +282,7 @@
               <p><span>目的地</span><strong>{{ selectedInfo.routes || '—' }}</strong></p>
               <p><span>客流状态</span><strong>{{ selectedInfo.crowd || '—' }}</strong></p>
               <p><span>实时到站</span><strong>{{ selectedInfo.eta || '—' }}</strong></p>
-              <p><span>运行状态</span><strong>{{ selectedInfo.status || '—' }}</strong></p>
+              <p><span>运行状态</span><strong>{{ lineStatusLabel(selectedInfo.status) }}</strong></p>
             </div>
 
             <button class="home-outline-button" type="button" @click="resetPanel">返回检索</button>
@@ -419,6 +414,7 @@ import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
 import { buildWeatherAdvice, buildWeatherSummary, formatWeatherTime } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
+import { lineStatusLabel } from '@/utils/labels'
 import { addUserFavorite, triggerArrivalRefresh } from '@/api/user'
 
 const refreshArrivals = () => {

@@ -93,8 +93,7 @@
       </div>
 
       <p class="tiny form-note">
-        线路编号创建后不可修改；服务号与线路编号使用同一值。字段名与后端
-        <span class="mono">POST /lines</span> / <span class="mono">PATCH /lines/{id}</span> 保持一致。
+        线路编号创建后不可修改；服务号与线路编号使用同一值。
       </p>
     </form>
 

@@ -25,7 +25,7 @@
 
       <div class="sider-note">
         <strong>真实接口</strong>
-        <span>POST /api/v1/ai/travel</span>
+        <span>在线</span>
       </div>
     </aside>
 

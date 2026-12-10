@@ -74,7 +74,7 @@
         </section>
       </template>
 
-      <p class="profile-source mono">数据来源：账号资料 · 偏好设置 · 收藏 · 查询历史</p>
+      
     </aside>
 
     <section class="profile-main">
@@ -148,7 +148,7 @@
           <RouterLink class="btn-link" to="/home">返回首页 →</RouterLink>
         </div>
         <hr class="rule" />
-        <p class="profile-auth__code mono">错误码 401 · 登录态在下一次请求时失效</p>
+        
       </section>
 
       <template v-else>
@@ -192,7 +192,7 @@
           <QueryHistoryCard :histories="histories" />
         </div>
 
-        <p class="profile-main__foot mono">BUSMIND / PROFILE</p>
+        
       </template>
     </section>
   </div>
