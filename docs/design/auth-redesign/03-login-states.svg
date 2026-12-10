@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 登录表单三种状态设计稿">
+  <title>登录表单 · 状态规范（默认 / 错误 / 提交中）</title>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="62" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">登录表单 · 状态规范</text>
+    <text x="48" y="84" font-size="10" letter-spacing="1.6" fill="#8A8A8D">FORM STATES / 与 01-login-desktop 同一套网格与字阶</text>
+    <text x="1392" y="62" font-size="9.5" letter-spacing="2" fill="#8A8A8D" text-anchor="end">STATES / 03</text>
+    <rect x="48" y="100" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  </g>
+
+  <!-- ============ CARD 1 : DEFAULT ============ -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="48" y="128" width="432" height="652" fill="#FBFAF7" stroke="#0000001A"/>
+    <text x="88" y="172" font-size="9" letter-spacing="2" fill="#6B6B6E">① 默认 / DEFAULT</text>
+    <text x="440" y="172" font-size="9" letter-spacing="1.4" fill="#B4B4B7" text-anchor="end">01</text>
+    <rect x="88" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="86" y="252" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">欢迎回来</text>
+    <text x="88" y="276" font-size="11" fill="#6B6B6E">登录后按账号角色进入对应端</text>
+
+    <text x="88" y="320" font-size="8.5" letter-spacing="1.6" fill="#6B6B6E">账号 / ACCOUNT</text>
+    <text x="88" y="354" font-size="13.5" fill="#A8A8AB">请输入账号</text>
+    <rect x="88" y="368" width="352" height="1" fill="#000000" opacity="0.28"/>
+
+    <text x="88" y="404" font-size="8.5" letter-spacing="1.6" fill="#6B6B6E">密码 / PASSWORD</text>
+    <text x="88" y="438" font-size="13.5" fill="#A8A8AB" letter-spacing="3">••••••••••</text>
+    <rect x="88" y="452" width="352" height="1" fill="#000000" opacity="0.28"/>
+
+    <rect x="88" y="500" width="13" height="13" fill="none" stroke="#101012" stroke-opacity="0.55"/>
+    <text x="110" y="511" font-size="11" fill="#3A3A3D">保持登录</text>
+    <text x="440" y="511" font-size="11" fill="#101012" text-anchor="end">忘记密码 →</text>
+
+    <rect x="88" y="528" width="352" height="52" fill="#0E0E0F"/>
+    <text x="112" y="561" font-size="14" font-weight="700" letter-spacing="1" fill="#F7F5EF">登录</text>
+    <text x="416" y="561" font-size="14" fill="#F7F5EF" text-anchor="end">→</text>
+
+    <g font-size="9.5" fill="#8A8A8D">
+      <text x="88" y="620">— 输入区无边框、无圆角，仅 1px 下划线</text>
+      <text x="88" y="640">— 未输入时占位符 28% 黑，不做灰底</text>
+      <text x="88" y="660">— 主按钮为实心黑块，全宽，箭头右对齐</text>
+    </g>
+    <text x="88" y="730" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#B4B4B7">RADIUS 0 · BORDER 0 · UNDERLINE 1px/28%</text>
+  </g>
+
+  <!-- ============ CARD 2 : ERROR ============ -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="504" y="128" width="432" height="652" fill="#FBFAF7" stroke="#0000001A"/>
+    <text x="544" y="172" font-size="9" letter-spacing="2" fill="#6B6B6E">② 校验失败 / ERROR</text>
+    <text x="896" y="172" font-size="9" letter-spacing="1.4" fill="#B4B4B7" text-anchor="end">02</text>
+    <rect x="544" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="542" y="252" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">欢迎回来</text>
+    <text x="544" y="276" font-size="11" fill="#6B6B6E">登录后按账号角色进入对应端</text>
+
+    <text x="544" y="320" font-size="8.5" letter-spacing="1.6" fill="#8C2F2F">账号 / ACCOUNT</text>
+    <text x="544" y="354" font-size="13.5" fill="#101012">admin</text>
+    <rect x="544" y="367" width="352" height="2" fill="#8C2F2F"/>
+
+    <text x="544" y="404" font-size="8.5" letter-spacing="1.6" fill="#8C2F2F">密码 / PASSWORD</text>
+    <text x="544" y="438" font-size="13.5" fill="#101012" letter-spacing="3">••••••••••</text>
+    <rect x="544" y="451" width="352" height="2" fill="#8C2F2F"/>
+
+    <text x="544" y="480" font-size="11" fill="#8C2F2F">账号或密码错误，请重新输入</text>
+
+    <rect x="544" y="500" width="13" height="13" fill="none" stroke="#101012" stroke-opacity="0.55"/>
+    <text x="566" y="511" font-size="11" fill="#3A3A3D">保持登录</text>
+    <text x="896" y="511" font-size="11" fill="#101012" text-anchor="end">忘记密码 →</text>
+
+    <rect x="544" y="528" width="352" height="52" fill="#0E0E0F"/>
+    <text x="568" y="561" font-size="14" font-weight="700" letter-spacing="1" fill="#F7F5EF">重新登录</text>
+    <text x="872" y="561" font-size="14" fill="#F7F5EF" text-anchor="end">→</text>
+
+    <g font-size="9.5" fill="#8A8A8D">
+      <text x="544" y="620">— 错误只用一处强调色 #8C2F2F，不整块变红</text>
+      <text x="544" y="640">— 下划线加粗到 2px，标签同步变色</text>
+      <text x="544" y="660">— 错误行固定占位，按钮位置不跳动</text>
+    </g>
+    <text x="544" y="730" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#B4B4B7">ERROR #8C2F2F · UNDERLINE 2px · TEXT 11</text>
+  </g>
+
+  <!-- ============ CARD 3 : LOADING ============ -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="960" y="128" width="432" height="652" fill="#FBFAF7" stroke="#0000001A"/>
+    <text x="1000" y="172" font-size="9" letter-spacing="2" fill="#6B6B6E">③ 提交中 / LOADING</text>
+    <text x="1352" y="172" font-size="9" letter-spacing="1.4" fill="#B4B4B7" text-anchor="end">03</text>
+    <rect x="1000" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="998" y="252" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">欢迎回来</text>
+    <text x="1000" y="276" font-size="11" fill="#6B6B6E">登录后按账号角色进入对应端</text>
+
+    <text x="1000" y="320" font-size="8.5" letter-spacing="1.6" fill="#6B6B6E">账号 / ACCOUNT</text>
+    <text x="1000" y="354" font-size="13.5" fill="#101012">admin</text>
+    <rect x="1000" y="368" width="352" height="1" fill="#000000" opacity="0.28"/>
+
+    <text x="1000" y="404" font-size="8.5" letter-spacing="1.6" fill="#6B6B6E">密码 / PASSWORD</text>
+    <text x="1000" y="438" font-size="13.5" fill="#101012" letter-spacing="3">••••••••••</text>
+    <rect x="1000" y="452" width="352" height="1" fill="#000000" opacity="0.28"/>
+
+    <rect x="1000" y="500" width="13" height="13" fill="none" stroke="#101012" stroke-opacity="0.3"/>
+    <text x="1022" y="511" font-size="11" fill="#A2A2A5">保持登录</text>
+    <text x="1352" y="511" font-size="11" fill="#B4B4B7" text-anchor="end">忘记密码 →</text>
+
+    <rect x="1000" y="528" width="352" height="52" fill="#0E0E0F" opacity="0.55"/>
+    <circle cx="1040" cy="554" r="6" fill="none" stroke="#F7F5EF" stroke-width="1.6" stroke-dasharray="26 12" opacity="0.9"/>
+    <text x="1058" y="561" font-size="14" font-weight="700" letter-spacing="1" fill="#F7F5EF">登录中…</text>
+
+    <g font-size="9.5" fill="#8A8A8D">
+      <text x="1000" y="620">— 禁用态整体 55% 透明度，不改变尺寸</text>
+      <text x="1000" y="640">— 按钮内保留箭头位置，避免宽度跳动</text>
+      <text x="1000" y="660">— 文案由“登录”改为“登录中…”，不加全屏遮罩</text>
+    </g>
+    <text x="1000" y="730" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#B4B4B7">DISABLED 55% · NO LAYOUT SHIFT</text>
+  </g>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="48" y="808" width="1344" height="1" fill="#000000" opacity="0.14"/>
+    <text x="48" y="840" font-size="10" letter-spacing="0.6" fill="#6B6B6E">统一规则：圆角 0 · 边框 0 · 强调色仅用于错误 · 主按钮唯一实心黑 · 字重只用 400 / 700 · 全站不出现阴影与渐变</text>
+    <text x="1392" y="840" font-size="9" letter-spacing="1.4" fill="#A2A2A5" text-anchor="end">BUSMIND / AUTH SYSTEM</text>
+  </g>
+</svg>

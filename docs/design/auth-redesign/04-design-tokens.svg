@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 登录与注册页设计规范">
+  <title>设计规范 · 颜色 / 字阶 / 间距</title>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="62" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">设计规范 · 登录 / 注册</text>
+    <text x="48" y="84" font-size="10" letter-spacing="1.6" fill="#8A8A8D">DESIGN TOKENS / 黑白编辑风 · 零圆角 · 零阴影 · 单一强调色</text>
+    <text x="1392" y="62" font-size="9.5" letter-spacing="2" fill="#8A8A8D" text-anchor="end">TOKENS / 04</text>
+    <rect x="48" y="100" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  </g>
+
+  <!-- ================= COLORS ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="136" font-size="9" letter-spacing="2" fill="#6B6B6E">01 / 颜色</text>
+    <rect x="48" y="148" width="592" height="1" fill="#000000" opacity="0.1"/>
+
+    <g>
+      <rect x="48" y="168" width="184" height="72" fill="#0D0D0E"/>
+      <text x="48" y="262" font-size="11" fill="#101012">Ink 主色</text>
+      <text x="48" y="278" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#0D0D0E</text>
+
+      <rect x="252" y="168" width="184" height="72" fill="#F3F1EB" stroke="#0000001A"/>
+      <text x="252" y="262" font-size="11" fill="#101012">Paper 页面底</text>
+      <text x="252" y="278" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#F3F1EB</text>
+
+      <rect x="456" y="168" width="184" height="72" fill="#FBFAF7" stroke="#0000001A"/>
+      <text x="456" y="262" font-size="11" fill="#101012">Surface 表单面</text>
+      <text x="456" y="278" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#FBFAF7</text>
+
+      <rect x="48" y="304" width="184" height="72" fill="#FBFAF7" stroke="#0000001A"/>
+      <rect x="48" y="304" width="184" height="72" fill="none" stroke="#000000" stroke-opacity="0.28" stroke-width="1"/>
+      <text x="48" y="398" font-size="11" fill="#101012">Hairline 分割 / 下划线</text>
+      <text x="48" y="414" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#000 12% / 28%</text>
+
+      <rect x="252" y="304" width="184" height="72" fill="#6B6B6E"/>
+      <text x="252" y="398" font-size="11" fill="#101012">Muted 辅助文字</text>
+      <text x="252" y="414" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#6B6B6E</text>
+
+      <rect x="456" y="304" width="184" height="72" fill="#8C2F2F"/>
+      <text x="456" y="398" font-size="11" fill="#101012">Alert 仅错误态</text>
+      <text x="456" y="414" font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">#8C2F2F</text>
+    </g>
+
+    <g font-size="10" fill="#6B6B6E">
+      <text x="48" y="456">— 全站不出现阴影、渐变、玻璃模糊（仅在深色海报区允许轻微噪点）</text>
+      <text x="48" y="476">— 强调色只用于错误：文案 + 下划线，不做整块红底</text>
+      <text x="48" y="496">— 对比度：纸面 #FBFAF7 上的 #101012 约 17:1，标签 #6B6B6E 约 5.1:1</text>
+    </g>
+  </g>
+
+  <!-- ================= TYPE ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="704" y="136" font-size="9" letter-spacing="2" fill="#6B6B6E">02 / 字阶</text>
+    <rect x="704" y="148" width="344" height="1" fill="#000000" opacity="0.1"/>
+
+    <text x="704" y="214" font-family="Impact, Haettenschweiler, sans-serif" font-size="44" letter-spacing="-1" fill="#101012">BUSMIND</text>
+    <text x="704" y="236" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">DISPLAY · IMPACT · 132 / 126 / 82</text>
+
+    <text x="704" y="292" font-size="28" font-weight="700" letter-spacing="-0.6" fill="#101012">欢迎回来</text>
+    <text x="704" y="312" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">H1 · 700 · 42 DESKTOP / 30 MOBILE</text>
+
+    <text x="704" y="356" font-size="18" font-weight="700" fill="#101012">创建智行公交账号</text>
+    <text x="704" y="374" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">H2 · 700 · 36 / 24</text>
+
+    <text x="704" y="414" font-size="13.5" fill="#101012">登录后按账号角色进入乘客端或管理端</text>
+    <text x="704" y="432" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">BODY · 400 · 13.5–15 / LINE 1.5</text>
+
+    <text x="704" y="470" font-size="9" letter-spacing="1.8" fill="#6B6B6E">账号 / ACCOUNT</text>
+    <text x="704" y="488" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">LABEL · 9–10 · TRACKING +1.8</text>
+
+    <text x="704" y="524" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.8" fill="#101012">SINGAPORE · 1.3521N 103.8198E</text>
+    <text x="704" y="542" font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#8A8A8D">MONO · 8.5–9 · 坐标 / 版本 / 状态</text>
+
+    <g font-size="10" fill="#6B6B6E">
+      <text x="704" y="576">— 只使用 400 / 700 两档字重，标题负字距 -0.5 ~ -1</text>
+      <text x="704" y="596">— 中文正文最小 11px；数字统一 tabular-nums</text>
+    </g>
+  </g>
+
+  <!-- ================= SPACING ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="1096" y="136" font-size="9" letter-spacing="2" fill="#6B6B6E">03 / 间距与结构</text>
+    <rect x="1096" y="148" width="296" height="1" fill="#000000" opacity="0.1"/>
+
+    <g fill="#101012" opacity="0.85">
+      <rect x="1096" y="172" width="4" height="10"/>
+      <rect x="1096" y="200" width="8" height="10"/>
+      <rect x="1096" y="228" width="12" height="10"/>
+      <rect x="1096" y="256" width="16" height="10"/>
+      <rect x="1096" y="284" width="24" height="10"/>
+      <rect x="1096" y="312" width="32" height="10"/>
+      <rect x="1096" y="340" width="48" height="10"/>
+    </g>
+    <g font-family="Consolas, Courier New, monospace" font-size="9" fill="#8A8A8D">
+      <text x="1160" y="181">4</text>
+      <text x="1160" y="209">8</text>
+      <text x="1160" y="237">12</text>
+      <text x="1160" y="265">16</text>
+      <text x="1160" y="293">24</text>
+      <text x="1160" y="321">32</text>
+      <text x="1160" y="349">48</text>
+    </g>
+
+    <rect x="1096" y="376" width="296" height="1" fill="#000000" opacity="0.1"/>
+    <g font-size="10" fill="#3A3A3D">
+      <text x="1096" y="402">栅格 12 列 / 间距 24</text>
+      <text x="1096" y="422">页边距 48（桌面）/ 24（移动）</text>
+      <text x="1096" y="442">表单列宽 432 / 双列 316 + 32</text>
+      <text x="1096" y="462">控件高度 40 / 按钮 52–60</text>
+    </g>
+
+    <rect x="1096" y="488" width="296" height="1" fill="#000000" opacity="0.1"/>
+    <g font-size="10" fill="#3A3A3D">
+      <text x="1096" y="514">圆角 0（标签胶囊除外）</text>
+      <text x="1096" y="534">边框 0，仅用 1px 下划线</text>
+      <text x="1096" y="554">场景分隔用 1px 12% 黑线</text>
+      <text x="1096" y="574">无阴影、无浮层投影</text>
+    </g>
+
+    <rect x="1096" y="600" width="296" height="1" fill="#000000" opacity="0.1"/>
+    <g font-size="10" fill="#6B6B6E">
+      <text x="1096" y="626">响应式：≥1200 左右分栏</text>
+      <text x="1096" y="646">760–1200 海报收窄，表单保持单列</text>
+      <text x="1096" y="666">&lt;760 海报变顶部色块，表单通栏</text>
+    </g>
+  </g>
+
+  <rect x="48" y="808" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="840" font-size="10" letter-spacing="0.6" fill="#6B6B6E">落地建议：把以上数值收敛成 CSS 变量（--ink / --paper / --hairline / --fs-* / --sp-*），组件只引用变量，不再写字面量。</text>
+    <text x="1392" y="840" font-size="9" letter-spacing="1.4" fill="#A2A2A5" text-anchor="end">BUSMIND / AUTH SYSTEM</text>
+  </g>
+</svg>

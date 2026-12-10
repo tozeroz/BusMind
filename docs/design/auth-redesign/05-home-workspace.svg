@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 登录后首页设计稿">
+  <title>首页 · 地图工作台 1440×900</title>
+  <defs>
+    <clipPath id="mapClip"><rect x="0" y="64" width="1440" height="836"/></clipPath>
+  </defs>
+
+  <!-- ================= MAP ================= -->
+  <rect width="1440" height="900" fill="#EFEDE6"/>
+  <g clip-path="url(#mapClip)">
+    <rect x="0" y="64" width="1440" height="836" fill="#EFEDE6"/>
+    <!-- minor grid -->
+    <g stroke="#E1DED4" stroke-width="1">
+      <path d="M0 144 H1440 M0 224 H1440 M0 384 H1440 M0 464 H1440 M0 624 H1440 M0 704 H1440 M0 784 H1440 M0 864 H1440"/>
+      <path d="M120 64 V900 M280 64 V900 M440 64 V900 M600 64 V900 M760 64 V900 M920 64 V900 M1080 64 V900 M1240 64 V900 M1400 64 V900"/>
+    </g>
+    <!-- blocks -->
+    <g fill="#E7E4DB">
+      <rect x="140" y="170" width="110" height="50"/>
+      <rect x="300" y="170" width="120" height="50"/>
+      <rect x="620" y="170" width="120" height="50"/>
+      <rect x="780" y="250" width="110" height="110"/>
+      <rect x="460" y="400" width="120" height="50"/>
+      <rect x="620" y="400" width="120" height="170"/>
+      <rect x="940" y="480" width="120" height="120"/>
+      <rect x="120" y="640" width="140" height="120"/>
+      <rect x="300" y="800" width="120" height="60"/>
+      <rect x="780" y="640" width="120" height="60"/>
+      <rect x="1120" y="640" width="140" height="120"/>
+    </g>
+    <!-- water -->
+    <path d="M0 736 C160 720 300 760 440 812 C560 856 700 872 840 900 L0 900 Z" fill="#DCE3E4"/>
+    <!-- main roads -->
+    <g stroke="#FFFFFF" stroke-width="13" stroke-linecap="square">
+      <path d="M0 300 H1440"/>
+      <path d="M0 560 H1440"/>
+      <path d="M520 64 V900"/>
+      <path d="M880 64 V900"/>
+    </g>
+    <g stroke="#D9D6CC" stroke-width="1">
+      <path d="M0 293 H1440 M0 307 H1440"/>
+      <path d="M0 553 H1440 M0 567 H1440"/>
+      <path d="M513 64 V900 M527 64 V900"/>
+      <path d="M873 64 V900 M887 64 V900"/>
+    </g>
+    <!-- routes -->
+    <path d="M250 786 L330 742 L430 700 L470 620 L520 600 L610 560 L700 548 L780 520 L880 470 L960 380 L1000 300 L1040 240" fill="none" stroke="#0D0D0E" stroke-width="3.5"/>
+    <path d="M250 786 L330 742 L430 700 L470 620 L520 600" fill="none" stroke="#0D0D0E" stroke-width="8" opacity="0.16"/>
+    <g fill="#FBFAF7" stroke="#0D0D0E" stroke-width="2">
+      <circle cx="250" cy="786" r="6"/>
+      <circle cx="520" cy="600" r="6"/>
+      <circle cx="620" cy="556" r="6"/>
+      <circle cx="880" cy="470" r="6"/>
+      <circle cx="1000" cy="300" r="6"/>
+    </g>
+    <g fill="#0D0D0E">
+      <circle cx="250" cy="786" r="2.4"/>
+      <circle cx="880" cy="470" r="2.4"/>
+    </g>
+    <!-- dashed alternate -->
+    <path d="M300 860 L420 760 L560 720 L700 660 L840 620 L1000 560 L1120 470" fill="none" stroke="#8A8A8D" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+    <!-- labels -->
+    <g font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#5F5F63">
+      <text x="176" y="196">YISHUN</text>
+      <text x="632" y="196">ANG MO KIO</text>
+      <text x="700" y="470">BISHAN</text>
+      <text x="948" y="486">PAYA LEBAR</text>
+      <text x="1004" y="286">ORCHARD</text>
+      <text x="128" y="700">WOODLANDS</text>
+      <text x="1150" y="700">TAMPINES</text>
+      <text x="530" y="588">75009</text>
+      <text x="626" y="548">62129</text>
+      <text x="892" y="462">BISHAN INT</text>
+      <text x="1010" y="318">ORCHARD RD</text>
+      <text x="250" y="806">YISHUN STN</text>
+    </g>
+    <!-- scale + attribution -->
+    <g font-family="Consolas, Courier New, monospace" font-size="8.5" fill="#5F5F63">
+      <rect x="700" y="862" width="80" height="4" fill="#0D0D0E" opacity="0.55"/>
+      <text x="700" y="856">0</text>
+      <text x="780" y="856" text-anchor="end">500 M</text>
+      <text x="1416" y="880" text-anchor="end">MAP DATA © LTA · OSM</text>
+    </g>
+  </g>
+
+  <!-- ================= TOP BAR ================= -->
+  <rect x="0" y="0" width="1440" height="64" fill="#0D0D0E"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <rect x="24" y="22" width="20" height="20" fill="#F4F2EB"/>
+    <text x="34" y="37" font-size="11" font-weight="700" fill="#0D0D0E" text-anchor="middle">B</text>
+    <text x="54" y="38" font-size="12.5" font-weight="700" letter-spacing="0.4">智行公交</text>
+    <text x="54" y="52" font-family="Consolas, Courier New, monospace" font-size="8" letter-spacing="1.6" opacity="0.5">BUSMIND</text>
+
+    <g font-size="11.5" opacity="0.55">
+      <text x="240" y="39">个人中心</text>
+      <text x="320" y="39">AI 助手</text>
+    </g>
+    <text x="168" y="39" font-size="11.5" font-weight="700">首页</text>
+    <rect x="168" y="47" width="24" height="2" fill="#F4F2EB"/>
+  </g>
+  <g font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="1.2" fill="#F4F2EB">
+    <text x="1120" y="38" opacity="0.55">LTA REALTIME</text>
+    <text x="1236" y="38" opacity="0.75">14:14 SGT</text>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <text x="1390" y="38" font-size="11" text-anchor="end">yaya</text>
+    <rect x="1392" y="24" width="18" height="18" fill="none" stroke="#F4F2EB" stroke-opacity="0.45"/>
+    <text x="1401" y="37" font-size="9" text-anchor="middle" opacity="0.8">Y</text>
+  </g>
+
+    <!-- ================= LEFT DOCK ================= -->
+  <rect x="24" y="88" width="360" height="788" fill="#FFFFFF" stroke="#00000026"/>
+  <rect x="24" y="88" width="4" height="788" fill="#0D0D0E"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#101012">
+    <text x="56" y="128" font-size="9.5" letter-spacing="2" fill="#5F5F63">目的地 / DESTINATION</text>
+    <text x="54" y="170" font-size="30" font-weight="700" letter-spacing="-0.6">规划路线</text>
+
+    <text x="56" y="212" font-size="9.5" letter-spacing="1.8" fill="#5F5F63">起点 / FROM</text>
+    <text x="56" y="240" font-size="15">Yishun Stn · 75009</text>
+    <rect x="56" y="252" width="296" height="1" fill="#000000" opacity="0.3"/>
+
+    <text x="56" y="290" font-size="9.5" letter-spacing="1.8" fill="#5F5F63">终点 / TO</text>
+    <text x="56" y="318" font-size="15" fill="#5F5F63">输入站点或线路</text>
+    <rect x="56" y="330" width="296" height="1" fill="#000000" opacity="0.3"/>
+
+    <rect x="56" y="352" width="88" height="38" fill="none" stroke="#101012" stroke-opacity="0.45"/>
+    <text x="100" y="376" font-size="12" text-anchor="middle">定位</text>
+    <rect x="152" y="352" width="200" height="38" fill="#0E0E0F"/>
+    <text x="176" y="376" font-size="12" font-weight="700" fill="#F7F5EF">查询路线</text>
+    <text x="332" y="376" font-size="12" fill="#F7F5EF" text-anchor="end">→</text>
+
+    <rect x="56" y="418" width="296" height="1" fill="#000000" opacity="0.14"/>
+    <text x="56" y="452" font-size="9.5" letter-spacing="2" fill="#5F5F63">当前天气 / WEATHER</text>
+    <text x="352" y="452" font-size="9.5" fill="#101012" text-anchor="end">刷新 →</text>
+    <text x="54" y="508" font-size="46" font-weight="700" letter-spacing="-2">26.6°</text>
+    <text x="196" y="486" font-size="13">多云 · Cloudy</text>
+    <text x="196" y="506" font-size="10.5" fill="#5F5F63">体感 27.4° · 湿度 78%</text>
+    <text x="196" y="524" font-size="10.5" fill="#5F5F63">风 3.2 m/s · 23:00 观测</text>
+
+    <rect x="56" y="556" width="296" height="1" fill="#000000" opacity="0.14"/>
+    <text x="56" y="590" font-size="9.5" letter-spacing="2" fill="#5F5F63">生活提示 / LIFE</text>
+    <g font-size="11.5">
+      <text x="56" y="622" fill="#5F5F63">穿衣</text>
+      <text x="352" y="622" text-anchor="end">薄外套即可</text>
+      <text x="56" y="654" fill="#5F5F63">出行</text>
+      <text x="352" y="654" text-anchor="end">午后有阵雨，建议带伞</text>
+      <text x="56" y="686" fill="#5F5F63">客流</text>
+      <text x="352" y="686" text-anchor="end">当前中等 · 18:00 后上升</text>
+    </g>
+
+    <rect x="56" y="716" width="296" height="1" fill="#000000" opacity="0.14"/>
+    <circle cx="61" cy="748" r="3.5" fill="#0D0D0E"/>
+    <text x="74" y="752" font-size="9.5" letter-spacing="1.4" fill="#3A3A3D">LTA · 实时数据在线</text>
+    <text x="56" y="782" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.8" fill="#6B6B6E">UPDATED 23:12 SGT · 4079 STOPS</text>
+    <text x="56" y="806" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.8" fill="#6B6B6E">AI ASSISTANT READY</text>
+  </g>
+<!-- ================= ROUTE RESULTS ================= -->
+  <rect x="400" y="88" width="392" height="430" fill="#FBFAF7" stroke="#0000001F"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="424" y="124" font-size="9" letter-spacing="2" fill="#6B6B6E">推荐路线 / ROUTES</text>
+    <text x="768" y="124" font-size="9" letter-spacing="1.2" fill="#9A9A9D" text-anchor="end">3 条 · 综合排序</text>
+    <rect x="424" y="140" width="344" height="1" fill="#000000" opacity="0.12"/>
+
+    <g>
+      <text x="424" y="180" font-family="Consolas, Courier New, monospace" font-size="10" fill="#9A9A9D">01</text>
+      <text x="452" y="180" font-size="14" font-weight="700" fill="#101012">75009 → 62129</text>
+      <text x="768" y="180" font-size="11" fill="#101012" text-anchor="end">查看 →</text>
+      <text x="452" y="200" font-size="10" fill="#6B6B6E">28 分钟 · 换乘 1 次 · 步行 380 m</text>
+      <text x="452" y="220" font-size="9.5" letter-spacing="0.6" fill="#5F5F63">舒适 4.2 / 拥挤 2.1 / 可靠 4.5</text>
+    </g>
+    <rect x="424" y="240" width="344" height="1" fill="#000000" opacity="0.1"/>
+
+    <g>
+      <text x="424" y="280" font-family="Consolas, Courier New, monospace" font-size="10" fill="#9A9A9D">02</text>
+      <text x="452" y="280" font-size="14" font-weight="700" fill="#101012">75009 → 100 → 62129</text>
+      <text x="768" y="280" font-size="11" fill="#101012" text-anchor="end">查看 →</text>
+      <text x="452" y="300" font-size="10" fill="#6B6B6E">31 分钟 · 换乘 2 次 · 步行 210 m</text>
+      <text x="452" y="320" font-size="9.5" letter-spacing="0.6" fill="#5F5F63">舒适 3.6 / 拥挤 3.4 / 可靠 4.0</text>
+    </g>
+    <rect x="424" y="340" width="344" height="1" fill="#000000" opacity="0.1"/>
+
+    <g>
+      <text x="424" y="380" font-family="Consolas, Courier New, monospace" font-size="10" fill="#9A9A9D">03</text>
+      <text x="452" y="380" font-size="14" font-weight="700" fill="#101012">步行 420 m → 62129</text>
+      <text x="768" y="380" font-size="11" fill="#101012" text-anchor="end">查看 →</text>
+      <text x="452" y="400" font-size="10" fill="#6B6B6E">34 分钟 · 换乘 0 次 · 步行 420 m</text>
+      <text x="452" y="420" font-size="9.5" letter-spacing="0.6" fill="#5F5F63">舒适 4.6 / 拥挤 1.4 / 可靠 4.8</text>
+    </g>
+    <rect x="424" y="440" width="344" height="1" fill="#000000" opacity="0.1"/>
+    <text x="424" y="474" font-size="9" letter-spacing="0.8" fill="#5F5F63">排序：时间 40% · 舒适 30% · 换乘 20% · 步行 10%</text>
+    <text x="424" y="502" font-size="9.5" fill="#5F5F63">本次出行体验</text>
+    <text x="512" y="502" font-size="12" letter-spacing="2" fill="#101012">☆ ☆ ☆ ☆ ☆</text>
+    <text x="768" y="502" font-size="9.5" fill="#101012" text-anchor="end">收藏线路 ☆</text>
+  </g>
+
+
+  <!-- layer switcher -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="620" y="778" font-size="9" letter-spacing="1.8" fill="#5F5F63">图层 / LAYERS</text>
+    <rect x="620" y="786" width="64" height="28" fill="#0E0E0F"/>
+    <text x="652" y="805" font-size="10" fill="#F7F5EF" text-anchor="middle">线路</text>
+    <rect x="692" y="786" width="64" height="28" fill="#FFFFFF" stroke="#00000026"/>
+    <text x="724" y="805" font-size="10" fill="#101012" text-anchor="middle">站点</text>
+    <rect x="764" y="786" width="64" height="28" fill="#FFFFFF" stroke="#00000026"/>
+    <text x="796" y="805" font-size="10" fill="#101012" text-anchor="middle">车辆</text>
+    <rect x="836" y="786" width="64" height="28" fill="#FFFFFF" stroke="#00000026"/>
+    <text x="868" y="805" font-size="10" fill="#101012" text-anchor="middle">热力图</text>
+  </g>
+  <!-- ================= FLOW CARD ================= -->
+  <rect x="1088" y="88" width="328" height="180" fill="#FBFAF7" stroke="#0000001F"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="1112" y="118" font-size="9" letter-spacing="2" fill="#6B6B6E">客流趋势 / FLOW</text>
+    <text x="1392" y="118" font-size="9" letter-spacing="1.2" fill="#5F5F63" text-anchor="end">YISHUN · 75009</text>
+    <text x="1392" y="152" font-size="16" font-weight="700" fill="#101012" text-anchor="end">1,284</text>
+    <text x="1392" y="168" font-size="9" fill="#5F5F63" text-anchor="end">人次 / 30 分钟</text>
+    <g fill="#0D0D0E">
+      <rect x="1112" y="224" width="16" height="24" opacity="0.25"/>
+      <rect x="1134" y="214" width="16" height="34" opacity="0.3"/>
+      <rect x="1156" y="204" width="16" height="44" opacity="0.35"/>
+      <rect x="1178" y="192" width="16" height="56" opacity="0.4"/>
+      <rect x="1200" y="182" width="16" height="66" opacity="0.45"/>
+      <rect x="1222" y="196" width="16" height="52" opacity="0.4"/>
+      <rect x="1244" y="208" width="16" height="40" opacity="0.35"/>
+      <rect x="1266" y="198" width="16" height="50" opacity="0.4"/>
+      <rect x="1288" y="186" width="16" height="62" opacity="0.45"/>
+      <rect x="1310" y="172" width="16" height="76" opacity="0.55"/>
+      <rect x="1332" y="160" width="16" height="88" opacity="0.7"/>
+      <rect x="1354" y="180" width="16" height="68" opacity="0.5"/>
+    </g>
+    <rect x="1112" y="248" width="280" height="1" fill="#000000" opacity="0.2"/>
+    <g font-family="Consolas, Courier New, monospace" font-size="8" fill="#9A9A9D">
+      <text x="1112" y="262">00</text>
+      <text x="1180" y="262">06</text>
+      <text x="1250" y="262">12</text>
+      <text x="1320" y="262">18</text>
+      <text x="1392" y="262" text-anchor="end">23</text>
+    </g>
+  </g>
+
+  <!-- ================= AI ASSISTANT ================= -->
+  <rect x="1056" y="560" width="360" height="316" fill="#FBFAF7" stroke="#0000001F"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="1080" y="592" font-size="9" letter-spacing="2" fill="#6B6B6E">AI 助手 / ASSISTANT</text>
+    <text x="1392" y="592" font-size="12" fill="#5F5F63" text-anchor="end">×</text>
+    <rect x="1080" y="604" width="312" height="1" fill="#000000" opacity="0.1"/>
+
+    <text x="1080" y="632" font-family="Consolas, Courier New, monospace" font-size="8" letter-spacing="1.4" fill="#9A9A9D">Q</text>
+    <text x="1098" y="632" font-size="11.5" fill="#101012">从 Yishun 到 Orchard 怎么走最舒服？</text>
+
+    <text x="1080" y="668" font-family="Consolas, Courier New, monospace" font-size="8" letter-spacing="1.4" fill="#9A9A9D">A</text>
+    <g font-size="11.5" fill="#3A3A3D">
+      <text x="1098" y="668">推荐 75009 → 62129，1 次换乘。</text>
+      <text x="1098" y="688">全程 28 分钟，步行 380 m，</text>
+      <text x="1098" y="708">舒适度 4.2，18:00 后客流上升。</text>
+    </g>
+
+    <g font-size="9.5" fill="#6B6B6E">
+      <text x="1080" y="742">少换乘</text>
+      <text x="1130" y="742">·</text>
+      <text x="1140" y="742">最快</text>
+      <text x="1176" y="742">·</text>
+      <text x="1186" y="742">最舒适</text>
+      <text x="1236" y="742">·</text>
+      <text x="1246" y="742">避开拥挤</text>
+    </g>
+
+    <rect x="1080" y="776" width="312" height="1" fill="#000000" opacity="0.28"/>
+    <text x="1080" y="800" font-size="11" fill="#A8A8AB">继续提问…</text>
+    <text x="1392" y="800" font-size="12" fill="#101012" text-anchor="end">→</text>
+    <text x="1080" y="852" font-family="Consolas, Courier New, monospace" font-size="8" letter-spacing="0.8" fill="#7A7A7D">DEEPSEEK · 上下文已连接实时数据</text>
+  </g>
+</svg>
