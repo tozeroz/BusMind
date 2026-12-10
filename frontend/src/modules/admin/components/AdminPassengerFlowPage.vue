@@ -1,174 +1,442 @@
+<!--
+  文件：src/modules/admin/components/AdminPassengerFlowPage.vue
+  用途：管理端「客流趋势」页面。
+  存放内容：线路/粒度筛选、客流摘要、历史客流、客流预测、客载记录与预测记录表。
+  实现功能：接入 getPassengerFlowTrend / getPassengerFlowPrediction /
+           getPassengerLoadHistory / getPredictionHistory，并用纯 SVG 图表展示。
+-->
 <template>
-  <section class="admin-flow-page">
-    <aside class="station-filter-panel">
-      <header>
-        <div>
-          <p class="eyebrow">&#x7AD9;&#x70B9;&#x7B5B;&#x9009;</p>
-          <h2>&#x5168;&#x90E8;&#x7AD9;&#x70B9;</h2>
-        </div>
-        <span>{{ filteredStations.length }} / {{ stations.length }}</span>
-      </header>
-
-      <label class="station-search">
-        <span>&#x7AD9;&#x70B9;&#x540D;</span>
-        <input v-model="filters.keyword" type="search" placeholder="Station name / code" />
-      </label>
-
-      <p v-if="errorMessage" class="form-tip">{{ errorMessage }}</p>
-
-      <div class="station-list-scroll">
-        <article
-          v-for="station in filteredStations"
-          :key="station.station_id"
-          :class="['station-row', { 'is-selected': isSelected(station) }]"
-        >
-          <div>
-            <strong>{{ station.station_name }}</strong>
-            <span>{{ station.station_code || station.bus_stop_code || `Station ${station.station_id}` }}</span>
-            <small>{{ station.road_name || station.address || station.zone || '--' }}</small>
-          </div>
-          <button class="ghost-button" type="button" :disabled="detailLoading" @click="selectStation(station)">
-            {{ isSelected(station) ? '\u5df2\u9009\u62e9' : '\u8be6\u60c5' }}
-          </button>
-        </article>
-        <p v-if="stationLoading" class="station-state">&#x6B63;&#x5728;&#x52A0;&#x8F7D;&#x7AD9;&#x70B9;...</p>
-        <p v-else-if="!filteredStations.length" class="station-state">&#x6CA1;&#x6709;&#x5339;&#x914D;&#x7684;&#x7AD9;&#x70B9;</p>
+  <section class="admin-page flow-page">
+    <header class="page-head">
+      <div>
+        <h1 class="page-head__title">客流趋势</h1>
+        <p class="page-head__sub">按线路查看历史客流、未来预测、客载记录与预测明细。</p>
       </div>
-    </aside>
+      <div class="page-head__actions">
+        <span class="source-badge"><i class="source-dot"></i>真实接口数据</span>
+        <button class="btn btn--sm" type="button" :disabled="loading" @click="reload">
+          {{ loading ? '刷新中…' : '刷新' }}
+        </button>
+      </div>
+    </header>
 
-    <section class="flow-detail-workspace">
-      <template v-if="selectedStation">
-        <section class="history-flow-section">
-          <header class="detail-heading">
-            <div>
-              <p class="eyebrow">&#x5386;&#x53F2;&#x5BA2;&#x6D41;&#x8D8B;&#x52BF;</p>
-              <h2>{{ selectedStation.station_name }}</h2>
-              <span>{{ selectedStation.station_code || selectedStation.bus_stop_code || `Station ${selectedStation.station_id}` }}</span>
-            </div>
-            <span v-if="detailLoading" class="loading-chip">&#x6B63;&#x5728;&#x8BFB;&#x53D6;&#x6570;&#x636E;</span>
-          </header>
-
-          <div class="flow-summary-grid">
-            <article><span>&#x8FDB;&#x7AD9;&#x603B;&#x91CF;</span><strong>{{ formatNumber(summary.total_tap_in) }}</strong></article>
-            <article><span>&#x51FA;&#x7AD9;&#x603B;&#x91CF;</span><strong>{{ formatNumber(summary.total_tap_out) }}</strong></article>
-            <article><span>&#x5BA2;&#x6D41;&#x603B;&#x91CF;</span><strong>{{ formatNumber(summary.total_flow) }}</strong></article>
-            <article><span>&#x8212;&#x9002;&#x7B49;&#x7EA7;</span><strong :class="['comfort-level', comfortClass]">{{ comfortText }}</strong></article>
-          </div>
-
-          <PassengerFlowChart
-            eyebrow="Historical Passenger Flow"
-            title="&#x8FDB;&#x7AD9;&#x4E0E;&#x51FA;&#x7AD9;&#x8D8B;&#x52BF;"
-            :points="trendItems"
-            :series="historySeries"
-            time-key="record_time"
-            empty-title="&#x6682;&#x65E0;&#x5386;&#x53F2;&#x5BA2;&#x6D41;"
-            empty-description="&#x8BE5;&#x7AD9;&#x70B9;&#x5F53;&#x524D;&#x6CA1;&#x6709;&#x53EF;&#x7528;&#x7684;&#x8FDB;&#x51FA;&#x7AD9;&#x805A;&#x5408;&#x6570;&#x636E;&#x3002;"
-          />
-        </section>
-
-        <section class="prediction-flow-section">
-          <div class="prediction-note">
-            <div>
-              <p class="eyebrow">&#x5BA2;&#x6D41;&#x8D8B;&#x52BF;&#x9884;&#x6D4B;</p>
-              <h2>&#x672A;&#x6765;&#x5BA2;&#x6D41;&#x53D8;&#x5316;</h2>
-            </div>
-            <span>&#x5B9E;&#x9A8C;&#x6027;&#x517C;&#x5BB9;&#x63A5;&#x53E3;</span>
-          </div>
-          <div v-if="predictionItems.length" class="prediction-meta">
-            <span>{{ predictionRange }}</span>
-            <span>{{ predictionModel }}</span>
-            <span>{{ predictionConfidence }}</span>
-          </div>
-          <PassengerFlowChart
-            eyebrow="Passenger Flow Prediction"
-            title="&#x9884;&#x6D4B;&#x5BA2;&#x6D41;&#x66F2;&#x7EBF;"
-            :points="predictionItems"
-            :series="predictionSeries"
-            time-key="predict_time"
-            empty-title="&#x6682;&#x65E0;&#x5BA2;&#x6D41;&#x9884;&#x6D4B;"
-            empty-description="&#x9884;&#x6D4B;&#x63A5;&#x53E3;&#x5DF2;&#x8C03;&#x7528;&#xFF0C;&#x4F46;&#x8BE5;&#x7AD9;&#x70B9;&#x5F53;&#x524D;&#x6CA1;&#x6709;&#x5B9E;&#x9A8C;&#x9884;&#x6D4B;&#x8BB0;&#x5F55;&#x3002;"
-          />
-        </section>
-      </template>
-
-      <div v-else class="flow-detail-empty">
-        <div class="empty-mark">FLOW</div>
-        <h2>&#x9009;&#x62E9;&#x7AD9;&#x70B9;&#x67E5;&#x770B;&#x5BA2;&#x6D41;&#x8D8B;&#x52BF;</h2>
-        <p>&#x5386;&#x53F2;&#x8FDB;&#x51FA;&#x7AD9;&#x6570;&#x636E;&#x3001;&#x5BA2;&#x6D41;&#x7B49;&#x7EA7;&#x4E0E;&#x5B9E;&#x9A8C;&#x9884;&#x6D4B;&#x5C06;&#x663E;&#x793A;&#x5728;&#x8FD9;&#x91CC;&#x3002;</p>
+    <section class="filter-block">
+      <div class="filter-head">
+        <p class="label">客流筛选 / FILTER</p>
+        <span v-if="lineLabel !== '—'" class="tiny num">{{ lineLabel }}</span>
+      </div>
+      <div class="filter-grid">
+        <label class="field">
+          <span class="field__label">线路</span>
+          <select v-model="selectedLineId" :disabled="loadingLines" @change="loadData">
+            <option v-if="!lines.length" value="">暂无线路</option>
+            <option v-for="line in lines" :key="line.line_id" :value="String(line.line_id)">
+              {{ line.line_name || line.line_code }} · {{ line.line_code || line.line_id }}
+            </option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">时间粒度</span>
+          <select v-model="granularity" @change="loadData">
+            <option value="hour">按小时</option>
+            <option value="day">按天</option>
+            <option value="week">按周</option>
+          </select>
+        </label>
+        <button class="btn filter-reset" type="button" @click="resetFilters">重置</button>
       </div>
     </section>
+
+    <div v-if="error" class="error-box flow-error">
+      <span class="mono">FLOW PARTIAL ERROR</span>
+      <span>{{ error }}</span>
+      <button class="btn-link" type="button" @click="reload">重试</button>
+    </div>
+
+    <div v-if="!lines.length && !loadingLines" class="table-fallback flow-empty">
+      <div class="state-block">
+        <p class="state-block__title">暂无线路数据</p>
+        <p class="state-block__text">客流趋势依赖线路选项；请确认线路接口可用后重试。</p>
+        <div class="state-block__actions">
+          <button class="btn btn--sm btn--primary" type="button" @click="reloadLines">重新加载线路</button>
+        </div>
+      </div>
+    </div>
+
+    <template v-else>
+      <div class="flow-metrics">
+        <article class="flow-metric">
+          <p class="label">进站总量 <span class="mono">TAP IN</span></p>
+          <p class="flow-metric__value num">{{ numberText(trendSummary.total_tap_in) }}</p>
+        </article>
+        <article class="flow-metric">
+          <p class="label">出站总量 <span class="mono">TAP OUT</span></p>
+          <p class="flow-metric__value num">{{ numberText(trendSummary.total_tap_out) }}</p>
+        </article>
+        <article class="flow-metric">
+          <p class="label">客流总量 <span class="mono">TOTAL</span></p>
+          <p class="flow-metric__value num">{{ numberText(trendSummary.total_flow) }}</p>
+        </article>
+        <article class="flow-metric">
+          <p class="label">峰值时段 <span class="mono">PEAK</span></p>
+          <p class="flow-metric__value num">{{ peakText }}</p>
+        </article>
+      </div>
+
+      <div class="flow-grid">
+        <PassengerFlowChart
+          class="span-2"
+          eyebrow="历史客流 / PASSENGER FLOW"
+          title="进站与出站趋势"
+          :meta="`${trendItems.length} POINTS · ${granularityText}`"
+          :points="trendItems"
+          :series="trendSeries"
+          time-key="record_time"
+          :time-mode="granularity === 'hour' ? 'hour' : 'day'"
+          type="line"
+          empty-title="暂无历史客流"
+          empty-description="该线路当前没有可用的进站/出站聚合数据。"
+        />
+
+        <PassengerFlowChart
+          eyebrow="客流预测 / PREDICTION"
+          title="未来客流预测"
+          :meta="`${predictionItems.length} POINTS`"
+          :points="predictionItems"
+          :series="[{ key: 'predicted_flow', label: '预测客流' }]"
+          time-key="predict_time"
+          type="bar"
+          compact
+          unit=" 人次"
+          empty-title="暂无客流预测"
+          empty-description="预测接口已调用，但该线路暂无可展示的预测记录。"
+        />
+
+        <PassengerFlowChart
+          eyebrow="客载记录 / LOAD HISTORY"
+          title="客载评分记录"
+          :meta="`${loadPoints.length} RECORDS`"
+          :points="loadPoints"
+          :series="[{ key: 'load_score', label: '客载评分' }]"
+          time-key="prediction_time"
+          type="bar"
+          compact
+          unit=" 分"
+          empty-title="暂无客载记录"
+          empty-description="该线路暂无人车客载预测记录，可通过车辆页写入模拟状态后再查看。"
+        />
+
+        <section class="card record-card span-2">
+          <header class="card__head">
+            <div>
+              <p class="label">预测记录 / PREDICTIONS</p>
+              <h3 class="record-title">最近客载预测明细</h3>
+            </div>
+            <span class="mono">{{ predictionRecords.length }} RECORDS</span>
+          </header>
+          <div class="card__body record-body">
+            <div v-if="loading" class="stack skeleton-list">
+              <span v-for="index in 5" :key="index" class="skeleton skeleton-row"></span>
+            </div>
+            <table v-else-if="predictionRecords.length" class="data-table record-table">
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>类型</th>
+                  <th>车辆</th>
+                  <th>站点</th>
+                  <th>等级</th>
+                  <th class="ta-r">评分</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(record, index) in predictionRecords.slice(0, 10)" :key="record.load_prediction_id || record.eta_prediction_id || index">
+                  <td class="mono">{{ recordTime(record) }}</td>
+                  <td class="tiny">{{ record.prediction_type || 'passenger_load' }}</td>
+                  <td class="mono">{{ record.vehicle_id ?? '—' }}</td>
+                  <td class="mono">{{ record.station_id ?? record.target_station_id ?? '—' }}</td>
+                  <td class="tiny">{{ levelText(record) }}</td>
+                  <td class="ta-r num">{{ recordScore(record) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-else class="state-block state-block--compact">
+              <p class="state-block__title">暂无预测明细</p>
+              <p class="state-block__text">该线路暂无客载预测记录。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </template>
+
+    <AdminFeedback :feedback="feedback" />
   </section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import PassengerFlowChart from '@/modules/admin/components/PassengerFlowChart.vue'
+import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminPassengerFlow } from '@/modules/admin/composables/useAdminPassengerFlow'
+import AdminFeedback from './AdminFeedback.vue'
+import PassengerFlowChart from './PassengerFlowChart.vue'
 
 const {
-  filters,
-  stations,
-  filteredStations,
-  selectedStation,
+  lines,
+  selectedLineId,
+  lineLabel,
+  granularity,
   trendItems,
+  trendSummary,
+  trendSeries,
   predictionItems,
-  summary,
-  stationLoading,
-  detailLoading,
-  errorMessage,
-  selectStation
+  loadPoints,
+  predictionRecords,
+  loadingLines,
+  loading,
+  error,
+  loadLines,
+  loadData,
+  reload
 } = useAdminPassengerFlow()
 
-const historySeries = [
-  { key: 'tap_in_volume', label: '\u8fdb\u7ad9', color: '#69e1c2' },
-  { key: 'tap_out_volume', label: '\u51fa\u7ad9', color: '#75a9ff' }
-]
-const predictionSeries = [
-  { key: 'predicted_flow', label: '\u9884\u6d4b\u5ba2\u6d41', color: '#ffd09c' }
-]
+const { feedback, notify } = useAdminFeedback()
 
-const formatNumber = (value) => new Intl.NumberFormat('zh-CN').format(Number(value) || 0)
-const formatPredictionTime = (value) => {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '--' : date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit' })
+const granularityText = computed(() => ({ hour: '按小时', day: '按天', week: '按周' }[granularity.value] || granularity.value))
+const peakText = computed(() => {
+  const hour = Number(trendSummary.value?.peak_hour)
+  if (!Number.isFinite(hour)) return '—'
+  return `${String(hour).padStart(2, '0')}:00`
+})
+
+function numberText(value) {
+  const number = Number(value)
+  return Number.isFinite(number) ? new Intl.NumberFormat('en-US').format(number) : '—'
 }
-const predictionRange = computed(() => {
-  if (!predictionItems.value.length) return ''
-  return `${formatPredictionTime(predictionItems.value[0]?.predict_time)} - ${formatPredictionTime(predictionItems.value.at(-1)?.predict_time)}`
-})
-const predictionModel = computed(() => {
-  const model = predictionItems.value.find((item) => item?.model_version)?.model_version
-  return model ? `模型 ${model}` : '预测模型未标注'
-})
-const predictionConfidence = computed(() => {
-  const values = predictionItems.value.map((item) => Number(item?.confidence)).filter(Number.isFinite)
-  if (!values.length) return '置信度未标注'
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length
-  return `平均置信度 ${Math.round(average * 100)}%`
-})
-const normalizedLevel = computed(() => String(summary.value.dominant_flow_level || '').toLowerCase())
-const comfortText = computed(() => ({
-  low: '\u8212\u9002',
-  medium: '\u9002\u4e2d',
-  high: '\u62e5\u6324'
-})[normalizedLevel.value] || '\u672a\u77e5')
-const comfortClass = computed(() => ({ low: 'is-low', medium: 'is-medium', high: 'is-high' }[normalizedLevel.value] || 'is-unknown'))
-const isSelected = (station) => String(selectedStation.value?.station_id) === String(station.station_id)
+
+function recordTime(record) {
+  const raw = record.prediction_time || record.predict_time || record.created_at
+  const date = raw ? new Date(raw) : null
+  if (!date || Number.isNaN(date.getTime())) return '—'
+  return new Intl.DateTimeFormat('en-GB', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Singapore'
+  }).format(date).replace(',', '')
+}
+
+function levelText(record) {
+  const level = record.predicted_load_level || record.load_level || record.crowd_level || ''
+  const labels = {
+    seats_available: '有座',
+    standing_available: '可站立',
+    limited_standing: '站立有限',
+    overcrowded: '拥挤',
+    low: '低',
+    medium: '中',
+    high: '高'
+  }
+  return labels[level] || level || '—'
+}
+
+function recordScore(record) {
+  const score = Number(record.load_score ?? record.predicted_load_rate)
+  if (!Number.isFinite(score)) return '—'
+  return Number(record.load_score) === score ? String(Math.round(score)) : `${Math.round(score * 100)}%`
+}
+
+async function reloadLines() {
+  await loadLines()
+  await loadData()
+}
+
+function resetFilters() {
+  granularity.value = 'hour'
+  selectedLineId.value = lines.value.length ? String(lines.value[0].line_id) : ''
+  loadData()
+}
 </script>
 
 <style scoped>
-.admin-flow-page { min-height:0; display:grid; grid-template-columns:minmax(260px,310px) minmax(0,1fr); gap:18px; overflow:hidden; }
-.station-filter-panel,.history-flow-section,.prediction-flow-section,.flow-detail-empty { border:1px solid rgba(255,255,255,.2); border-radius:10px; background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(69,107,147,.26)); box-shadow:inset 0 1px rgba(255,255,255,.11),0 18px 42px rgba(9,28,49,.14); backdrop-filter:blur(18px) saturate(125%); -webkit-backdrop-filter:blur(18px) saturate(125%); }
-.station-filter-panel { min-height:0; display:grid; grid-template-rows:auto auto auto minmax(0,1fr); gap:14px; padding:18px; overflow:hidden; }
-.station-filter-panel>header,.detail-heading,.prediction-note { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }.station-filter-panel p,.station-filter-panel h2,.detail-heading p,.detail-heading h2,.prediction-note p,.prediction-note h2 { margin:0; }.station-filter-panel h2 { margin-top:4px; font-size:21px; }.station-filter-panel>header>span { color:rgba(255,255,255,.58); font-size:11px; }
-.station-search { display:grid; gap:7px; }.station-search span { color:rgba(255,255,255,.7); font-size:12px; }.station-search input { width:100%; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:11px 12px; color:#fff; background:rgba(9,33,55,.34); outline:none; }.station-search input:focus { border-color:#8de4ce; box-shadow:0 0 0 3px rgba(141,228,206,.12); }
-.form-tip { margin:0; color:#ffd4bd; font-size:12px; }.station-list-scroll { min-height:0; display:grid; align-content:start; gap:9px; overflow-y:auto; padding-right:5px; scrollbar-width:thin; scrollbar-color:rgba(141,228,206,.7) rgba(255,255,255,.06); }
-.station-row { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:11px; background:rgba(9,33,55,.18); }.station-row.is-selected { border-color:#8de4ce; background:rgba(83,190,164,.16); }.station-row>div { min-width:0; display:grid; gap:3px; }.station-row strong,.station-row span,.station-row small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.station-row span { color:#aee9dc; font-size:11px; }.station-row small { color:rgba(255,255,255,.5); font-size:10px; }.station-row button { flex:0 0 auto; padding:7px 10px; font-size:11px; }.station-state { padding:24px 8px; text-align:center; color:rgba(255,255,255,.58); }
-.flow-detail-workspace { min-width:0; min-height:0; overflow-y:auto; padding-right:3px; scrollbar-width:thin; scrollbar-color:rgba(141,228,206,.7) rgba(255,255,255,.06); }.history-flow-section,.prediction-flow-section { display:grid; gap:16px; padding:18px; }.prediction-flow-section { margin-top:18px; }
-.detail-heading h2,.prediction-note h2 { margin-top:4px; font-size:24px; }.detail-heading div>span { display:block; margin-top:5px; color:rgba(255,255,255,.58); font-size:12px; }.loading-chip,.prediction-note>span { border-radius:999px; padding:7px 11px; color:#17334a; font-size:10px; font-weight:700; background:#aef0de; }.prediction-note>span { color:#6a4420; background:#ffd09c; }
-.prediction-meta { display:flex; flex-wrap:wrap; gap:8px; }.prediction-meta span { border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:6px 10px; color:rgba(255,255,255,.72); font-size:10px; background:rgba(8,32,54,.22); }
-.flow-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.flow-summary-grid article { border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:13px 15px; background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(8,32,54,.18)); backdrop-filter:blur(12px); }.flow-summary-grid span { display:block; color:rgba(255,255,255,.55); font-size:11px; }.flow-summary-grid strong { display:block; margin-top:6px; font-size:20px; }.comfort-level.is-low { color:#8de4ce; }.comfort-level.is-medium { color:#ffd09c; }.comfort-level.is-high { color:#ffad9f; }.comfort-level.is-unknown { color:rgba(255,255,255,.62); }
-.flow-detail-empty { min-height:100%; display:grid; place-content:center; justify-items:center; padding:40px; text-align:center; }.empty-mark { border-radius:8px; padding:12px 15px; color:#17334a; font-size:12px; font-weight:900; letter-spacing:.12em; background:#aef0de; }.flow-detail-empty h2 { margin:18px 0 8px; }.flow-detail-empty p { max-width:480px; margin:0; color:rgba(255,255,255,.58); }
-@media(max-width:900px){.admin-flow-page{grid-template-columns:1fr;overflow:visible}.station-filter-panel{max-height:480px;border-right:0;border-bottom:1px solid rgba(255,255,255,.16)}.flow-detail-workspace{overflow:visible}}
-@media(max-width:560px){.flow-summary-grid{grid-template-columns:1fr}.detail-heading,.prediction-note{flex-direction:column}}
+.flow-page {
+  min-width: 0;
+}
+
+.filter-block {
+  margin-top: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.7fr) auto;
+  gap: 24px;
+  align-items: end;
+  margin-top: 20px;
+}
+
+.filter-reset {
+  height: 36px;
+  padding: 0 16px;
+  margin-bottom: 1px;
+}
+
+.flow-error {
+  margin-top: 18px;
+}
+
+.flow-empty {
+  margin-top: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.flow-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.flow-metric {
+  min-width: 0;
+  padding: 18px 18px 16px 0;
+  border-right: 1px solid var(--line);
+}
+
+.flow-metric:last-child {
+  border-right: 0;
+}
+
+.flow-metric:not(:first-child) {
+  padding-left: 22px;
+}
+
+.flow-metric .label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.flow-metric .mono {
+  font-size: 7.5px;
+}
+
+.flow-metric__value {
+  margin-top: 10px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  line-height: 1;
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+.record-title {
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.record-body {
+  padding: 8px 20px 18px;
+}
+
+.record-table th {
+  padding-top: 8px;
+}
+
+.record-table td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.record-table .mono {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.ta-r {
+  text-align: right;
+}
+
+.skeleton-list {
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.skeleton-row {
+  display: block;
+  height: 14px;
+}
+
+.state-block--compact {
+  padding: 20px 0;
+}
+
+.state-block--compact .state-block__title {
+  font-size: 16px;
+}
+
+@media (max-width: 1024px) {
+  .flow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .span-2 {
+    grid-column: auto;
+  }
+
+  .flow-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flow-metric:nth-child(2) {
+    border-right: 0;
+  }
+
+  .flow-metric:nth-child(3),
+  .flow-metric:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 680px) {
+  .page-head__actions {
+    flex-wrap: wrap;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-metric {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding-left: 0 !important;
+  }
+}
 </style>

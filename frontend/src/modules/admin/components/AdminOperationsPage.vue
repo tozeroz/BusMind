@@ -1,152 +1,395 @@
-<!-- Admin operations view reuses the client line, vehicle, and passenger-flow pages. -->
+<!--
+  文件：src/modules/admin/components/AdminOperationsPage.vue
+  用途：管理端整体外壳与页面切换。
+  存放内容：240px 左侧数据导航、数据源状态、运维刷新、退出入口与页面容器。
+  实现功能：按设计稿 07 重建管理端双栏布局，不套用 MainLayout 黑色顶栏。
+-->
 <template>
-  <main class="admin-shell admin-client-shell">
-    <aside class="admin-sidebar">
-      <div class="brand">
-        <span class="brand-mark">A</span>
-        <div>
-          <strong>&#x7BA1;&#x7406;&#x5458;&#x7AEF;</strong>
-          <small>BusMind Admin</small>
-        </div>
+  <main class="admin-shell admin-console">
+    <aside class="admin-sidebar console-sidebar">
+      <div class="console-brand">
+        <p class="console-brand__title">管理端</p>
+        <p class="mono console-brand__mono">ADMIN CONSOLE</p>
+        <hr class="rule console-rule" />
       </div>
 
-      <nav class="nav-list" aria-label="Admin data navigation">
+      <nav class="admin-nav console-nav" aria-label="管理端导航">
         <button
           v-for="item in sections"
           :key="item.key"
-          class="ghost-button"
-          :class="{ 'router-link-active': activeSection === item.key }"
           type="button"
-          @click="activeSection = item.key"
+          :class="{ 'is-active': activeSection === item.key }"
+          @click="selectSection(item.key)"
         >
           {{ item.label }}
         </button>
       </nav>
 
-      <RouterLink class="admin-exit" to="/login" @click="clearAuthToken">
-        &#x9000;&#x51FA;&#x7BA1;&#x7406;&#x5458;&#x7AEF;
-      </RouterLink>
+      <hr class="rule console-rule" />
+
+      <section class="console-data">
+        <p class="label">数据源 / DATA</p>
+        <p class="data-line"><i class="data-dot"></i>LTA DataMall 在线</p>
+        <p class="mono console-mono">{{ syncLabel }}</p>
+        <p class="mono console-mono">{{ stopsLabel }} STOPS / {{ linesLabel }} LINES</p>
+        <p class="tiny console-scheduler">
+          调度器 {{ schedulerInterval }}s · {{ schedulerLabel }}
+        </p>
+        <div class="data-refresh">
+          <button
+            class="btn-link"
+            type="button"
+            :disabled="Boolean(refreshBusy)"
+            @click="refreshBusArrival"
+          >
+            {{ refreshBusy === 'bus-arrival' ? '刷新中…' : '刷新到站' }}
+          </button>
+          <span class="refresh-sep">·</span>
+          <button
+            class="btn-link"
+            type="button"
+            :disabled="Boolean(refreshBusy)"
+            @click="refreshSpeedBands"
+          >
+            {{ refreshBusy === 'speed-bands' ? '刷新中…' : '刷新车速带' }}
+          </button>
+        </div>
+        <p v-if="refreshMessage" :class="['tiny', 'data-message', { 'is-error': refreshMessage.includes('失败') }]">
+          {{ refreshMessage }}
+        </p>
+      </section>
+
+      <div class="console-side-foot">
+        <hr class="rule console-rule" />
+        <RouterLink class="console-exit" to="/login" @click="handleExit">退出管理员端 →</RouterLink>
+        <p class="mono console-version">BUSMIND v1.0</p>
+      </div>
     </aside>
 
-    <section class="admin-main admin-client-main">
-      <header class="topbar admin-client-topbar">
-        <div>
-          <p class="eyebrow">&#x7BA1;&#x7406;&#x5458;&#x8FD0;&#x8425;&#x89C6;&#x56FE;</p>
-          <h1>{{ activeSectionMeta.title }}</h1>
-          <p class="muted">{{ activeSectionMeta.description }}</p>
-        </div>
-        <span class="status-dot">&#x771F;&#x5B9E;&#x63A5;&#x53E3;&#x6570;&#x636E;</span>
-      </header>
+    <section class="admin-main console-main">
+      <div class="console-content">
+        <component :is="activeComponent" @data-changed="handleDataChanged" />
+      </div>
 
-      <KeepAlive>
-        <component :is="activeComponent" :key="activeSection" />
-      </KeepAlive>
+      <footer class="console-footline">
+        <span class="mono">ADMIN · 公交线路 / 车辆状态 / 客流趋势</span>
+        <span class="mono">BUSMIND / ADMIN</span>
+      </footer>
     </section>
   </main>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import AdminLinePage from '@/modules/admin/components/AdminLinePage.vue'
-import AdminVehiclePage from '@/modules/admin/components/AdminVehiclePage.vue'
-import AdminPassengerFlowPage from '@/modules/admin/components/AdminPassengerFlowPage.vue'
+import { useRoute, useRouter } from 'vue-router'
 import { clearAuthToken } from '@/api/user'
+import { useAdminData } from '@/modules/admin/composables/useAdminData'
+import AdminAccountPage from './AdminAccountPage.vue'
+import AdminLinePage from './AdminLinePage.vue'
+import AdminPassengerFlowPage from './AdminPassengerFlowPage.vue'
+import AdminVehiclePage from './AdminVehiclePage.vue'
 
 const sections = [
-  {
-    key: 'lines',
-    label: '\u516c\u4ea4\u7ebf\u8def',
-    title: '\u516c\u4ea4\u7ebf\u8def',
-    description: '\u67e5\u770b\u7ebf\u8def\u3001\u8d77\u7ec8\u70b9\u4e0e\u7ad9\u70b9\u8be6\u60c5\u3002'
-  },
-  {
-    key: 'vehicles',
-    label: '\u8f66\u8f86\u72b6\u6001',
-    title: '\u8f66\u8f86\u72b6\u6001',
-    description: '\u67e5\u770b\u5b9e\u65f6\u8f66\u8f86\u4f4d\u7f6e\u3001\u8fd0\u884c\u72b6\u6001\u3001ETA \u4e0e\u5ba2\u8f7d\u60c5\u51b5\u3002'
-  },
-  {
-    key: 'passenger-flow',
-    label: '\u5ba2\u6d41\u8d8b\u52bf',
-    title: '\u5ba2\u6d41\u8d8b\u52bf',
-    description: '\u67e5\u770b\u5386\u53f2\u5ba2\u6d41\u8d8b\u52bf\u548c\u7ebf\u8def\u8f66\u8f86\u5ba2\u8f7d\u9884\u6d4b\u3002'
-  }
+  { key: 'lines', label: '公交线路' },
+  { key: 'vehicles', label: '车辆状态' },
+  { key: 'flow', label: '客流趋势' },
+  { key: 'account', label: '账号管理（预留）' }
 ]
 
 const componentMap = {
   lines: AdminLinePage,
   vehicles: AdminVehiclePage,
-  'passenger-flow': AdminPassengerFlowPage
+  flow: AdminPassengerFlowPage,
+  account: AdminAccountPage
 }
 
 const activeSection = ref('lines')
-const activeSectionMeta = computed(
-  () => sections.find((item) => item.key === activeSection.value) || sections[0]
-)
 const activeComponent = computed(() => componentMap[activeSection.value] || AdminLinePage)
+
+const route = useRoute()
+const router = useRouter()
+const sectionKeys = sections.map((item) => item.key)
+if (sectionKeys.includes(String(route.query.section))) {
+  activeSection.value = String(route.query.section)
+}
+
+function selectSection(key) {
+  if (!sectionKeys.includes(key)) return
+  activeSection.value = key
+  router.replace({
+    query: key === 'lines' ? {} : { section: key }
+  })
+}
+
+const {
+  schedulerInterval,
+  schedulerLabel,
+  stopsLabel,
+  linesLabel,
+  syncLabel,
+  refreshBusy,
+  refreshMessage,
+  refreshBusArrival,
+  refreshSpeedBands,
+  loadTotals
+} = useAdminData()
+
+function handleDataChanged() {
+  loadTotals()
+}
+
+function handleExit() {
+  clearAuthToken()
+}
 </script>
 
 <style scoped>
-.admin-client-shell {
-  height: 100vh;
-  min-height: 0;
-  overflow: hidden;
+.console-sidebar {
+  padding: 34px 24px 20px;
+  gap: 0;
+  background: var(--paper-deep);
 }
 
-.admin-sidebar {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+.console-brand__title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
-.admin-sidebar .nav-list,
-.admin-sidebar .nav-list button {
+.console-brand__mono {
+  margin-top: 6px;
+  font-size: 8.5px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.console-rule {
+  margin: 18px 0;
+}
+
+.console-nav {
+  margin: 0 -24px;
+  gap: 2px;
+}
+
+.console-nav button {
   width: 100%;
-}
-
-.admin-sidebar .nav-list button {
-  justify-content: flex-start;
+  padding: 10px 24px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 12.5px;
   text-align: left;
 }
 
-.admin-exit {
-  width: 100%;
-  margin-top: auto;
-  text-align: center;
+.console-nav button:hover {
+  color: var(--ink);
 }
 
+.console-nav button.is-active {
+  border-left-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
 
+.console-data {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
+.data-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--ink);
+}
 
-.admin-client-main {
+.data-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+}
+
+.console-mono {
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.console-scheduler {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.data-refresh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.data-refresh .btn-link {
+  font-size: 10px;
+  color: var(--ink);
+}
+
+.refresh-sep {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.data-message {
+  padding-top: 4px;
+  border-top: 1px solid var(--line-soft);
+  line-height: 1.55;
+}
+
+.data-message.is-error {
+  color: var(--error);
+}
+
+.console-side-foot {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.console-side-foot .console-rule {
+  margin: 0 0 16px;
+}
+
+.console-exit {
+  font-size: 11.5px;
+  color: #3a3a3d;
+}
+
+.console-exit:hover {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.console-version {
+  margin-top: 10px;
+  font-size: 8.5px;
+  letter-spacing: 1px;
+}
+
+.console-main {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   min-width: 0;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  align-content: start;
-  gap: 18px;
-  overflow: hidden;
+  padding: 84px 24px 0 40px;
+  overflow: auto;
 }
 
-.admin-client-topbar {
+.console-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.console-footline {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0 14px;
+  margin-top: 24px;
+}
+
+.console-footline .mono {
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: var(--muted-2);
+}
+
+@media (max-width: 960px) {
+  .console-sidebar {
+    padding: 24px 20px;
+  }
+
+  .console-nav {
+    margin: 0 -20px;
+  }
+
+  .console-nav button {
+    padding: 9px 20px;
+  }
+
+  .console-main {
+    height: auto;
+    padding: 32px 20px 0;
+  }
+}
+</style>
+
+<style>
+/* 管理端页面共享排版：只作用于 .admin-console 内，避免影响其它页面。 */
+.admin-console .admin-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-console .page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-console .page-head__title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.04;
+}
+
+.admin-console .page-head__sub {
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.admin-console .page-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: 0 0 auto;
 }
 
-.admin-client-topbar .muted {
-  margin-top: 6px;
+.admin-console .source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(13, 13, 14, 0.25);
+  font-size: 9.5px;
+  letter-spacing: 1.2px;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .admin-client-shell {
-    height: 100vh;
-    overflow-y: auto;
+.admin-console .source-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .admin-console .page-head {
+    flex-direction: column;
   }
 
-  .admin-client-main {
-    height: auto;
-    min-height: auto;
-    overflow: visible;
+  .admin-console .page-head__title {
+    font-size: 28px;
   }
 }
 </style>

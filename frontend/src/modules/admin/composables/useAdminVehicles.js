@@ -1,83 +1,223 @@
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getLineStations } from '@/api/transit'
-import { getVehicleDetail, getVehicles } from '@/api/vehicle'
+/**
+ * 文件：src/modules/admin/composables/useAdminVehicles.js
+ * 用途：管理端车辆状态列表、线路筛选与车辆 CRUD / 模拟状态写入。
+ * 存放内容：车辆全量/按线路/实时三路读取，车辆详情、增删改与 simulation 状态写入。
+ * 实现功能：把 getVehicles / getVehiclesByLine / getRealtimeVehicles / getVehicleDetail /
+ *           createVehicle / updateVehicle / deleteVehicle / updateVehicleStatus 接到界面上。
+ */
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { getLines } from '@/api/transit'
+import {
+  createVehicle,
+  deleteVehicle,
+  getRealtimeVehicles,
+  getVehicleDetail,
+  getVehicles,
+  getVehiclesByLine,
+  updateVehicle
+} from '@/api/vehicle'
+import { updateVehicleStatus } from '@/api/simulation'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 
-const PAGE_SIZE = 100
-const normalizeStation = (item) => ({ ...item, ...(item.station || {}) })
+const FETCH_LIMIT = 100
+
+function toError(error, fallback) {
+  return {
+    code: error?.response?.status ? `HTTP ${error.response.status}` : (error?.code ? String(error.code) : 'NETWORK'),
+    message: getApiErrorMessage(error, fallback)
+  }
+}
+
+async function fetchAllLines() {
+  const firstResponse = await getLines({ page: 1, limit: FETCH_LIMIT })
+  const firstList = unwrapList(firstResponse, 'lines')
+  const firstData = unwrapData(firstResponse, {}) || {}
+  const total = Number(firstData.total ?? firstList.length)
+  const pageCount = Math.max(1, Math.ceil((Number.isFinite(total) ? total : firstList.length) / FETCH_LIMIT))
+  const restResponses = pageCount > 1
+    ? await Promise.all(
+      Array.from({ length: pageCount - 1 }, (_, index) =>
+        getLines({ page: index + 2, limit: FETCH_LIMIT }))
+    )
+    : []
+  return [firstList, ...restResponses.map((response) => unwrapList(response, 'lines'))]
+    .flat()
+    .filter((line) => line?.line_id)
+}
 
 export function useAdminVehicles() {
-  const filters = reactive({ keyword: '' })
+  const filters = reactive({ lineId: '', keyword: '', status: '' })
+  const lines = ref([])
   const vehicles = ref([])
-  const selectedVehicle = ref(null)
-  const routeStations = ref([])
   const loading = ref(false)
+  const error = ref(null)
+  const selectedVehicle = ref(null)
   const detailLoading = ref(false)
-  const errorMessage = ref('')
-  const stationCache = new Map()
+  const detailError = ref('')
 
   const filteredVehicles = computed(() => {
     const keyword = filters.keyword.trim().toLowerCase()
-    if (!keyword) return vehicles.value
-    return vehicles.value.filter((vehicle) => [vehicle.vehicle_code, vehicle.vehicle_id]
-      .filter((value) => value !== null && value !== undefined)
-      .some((value) => String(value).toLowerCase().includes(keyword)))
+    const status = filters.status.trim().toLowerCase()
+    return vehicles.value.filter((vehicle) => {
+      if (status && String(vehicle.status || '').toLowerCase() !== status) return false
+      if (!keyword) return true
+      return [vehicle.vehicle_code, vehicle.vehicle_id, vehicle.line_name, vehicle.service_no]
+        .filter((value) => value !== null && value !== undefined)
+        .some((value) => String(value).toLowerCase().includes(keyword))
+    })
   })
 
   async function loadVehicles() {
     loading.value = true
-    errorMessage.value = ''
+    error.value = null
     try {
-      const firstResponse = await getVehicles({ page: 1, limit: PAGE_SIZE })
-      const firstItems = unwrapList(firstResponse, 'vehicles')
-      const total = Number(firstResponse?.data?.total ?? firstItems.length)
-      const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-      const remaining = pageCount > 1
-        ? await Promise.all(Array.from({ length: pageCount - 1 }, (_, index) =>
-          getVehicles({ page: index + 2, limit: PAGE_SIZE })))
-        : []
-      vehicles.value = [firstItems, ...remaining.map((response) => unwrapList(response, 'vehicles'))]
-        .flat()
-        .filter((vehicle) => vehicle?.vehicle_id)
-    } catch (error) {
-      errorMessage.value = getApiErrorMessage(error, '\u8f66\u8f86\u6570\u636e\u52a0\u8f7d\u5931\u8d25')
+      if (filters.lineId) {
+        const response = await getVehiclesByLine(filters.lineId)
+        vehicles.value = unwrapList(response, 'vehicles').filter((vehicle) => vehicle?.vehicle_id)
+      } else {
+        const firstResponse = await getVehicles({ page: 1, limit: FETCH_LIMIT })
+        const firstList = unwrapList(firstResponse, 'vehicles')
+        const firstData = unwrapData(firstResponse, {}) || {}
+        const total = Number(firstData.total ?? firstList.length)
+        const pageCount = Math.max(1, Math.ceil((Number.isFinite(total) ? total : firstList.length) / FETCH_LIMIT))
+        const restResponses = pageCount > 1
+          ? await Promise.all(
+            Array.from({ length: pageCount - 1 }, (_, index) =>
+              getVehicles({ page: index + 2, limit: FETCH_LIMIT }))
+          )
+          : []
+        vehicles.value = [firstList, ...restResponses.map((response) => unwrapList(response, 'vehicles'))]
+          .flat()
+          .filter((vehicle) => vehicle?.vehicle_id)
+      }
+      if (selectedVehicle.value) {
+        const match = vehicles.value.find(
+          (vehicle) => String(vehicle.vehicle_id) === String(selectedVehicle.value.vehicle_id)
+        )
+        if (match) selectedVehicle.value = { ...selectedVehicle.value, ...match }
+      }
+    } catch (loadError) {
+      vehicles.value = []
+      error.value = toError(loadError, '车辆数据加载失败')
+      selectedVehicle.value = null
     } finally {
       loading.value = false
     }
   }
 
-  async function getStations(lineId) {
-    if (!Number.isFinite(Number(lineId))) return []
-    if (stationCache.has(lineId)) return stationCache.get(lineId)
-    const response = await getLineStations(lineId)
-    const stations = unwrapList(response, 'stations')
-      .map(normalizeStation)
-      .sort((a, b) => Number(a.order_index ?? a.stop_sequence ?? 0) - Number(b.order_index ?? b.stop_sequence ?? 0))
-    stationCache.set(lineId, stations)
-    return stations
+  async function refreshRealtime() {
+    loading.value = true
+    error.value = null
+    try {
+      const response = await getRealtimeVehicles(filters.lineId ? { line_id: filters.lineId } : {})
+      vehicles.value = unwrapList(response, 'vehicles').filter((vehicle) => vehicle?.vehicle_id)
+      if (selectedVehicle.value) {
+        const match = vehicles.value.find(
+          (vehicle) => String(vehicle.vehicle_id) === String(selectedVehicle.value.vehicle_id)
+        )
+        if (match) selectedVehicle.value = { ...selectedVehicle.value, ...match }
+      }
+    } catch (refreshError) {
+      error.value = toError(refreshError, '实时车辆加载失败')
+    } finally {
+      loading.value = false
+    }
   }
 
   async function selectVehicle(vehicle) {
+    if (!vehicle) return
+    selectedVehicle.value = { ...vehicle }
+    detailError.value = ''
     detailLoading.value = true
-    errorMessage.value = ''
     try {
-      const detailResponse = await getVehicleDetail(vehicle.vehicle_id)
-      const detail = { ...vehicle, ...unwrapData(detailResponse, {}) }
-      selectedVehicle.value = detail
-      routeStations.value = await getStations(detail.line_id)
-    } catch (error) {
-      selectedVehicle.value = { ...vehicle }
-      routeStations.value = await getStations(vehicle.line_id).catch(() => [])
-      errorMessage.value = getApiErrorMessage(error, '\u8f66\u8f86\u8be6\u60c5\u52a0\u8f7d\u5931\u8d25')
+      const response = await getVehicleDetail(vehicle.vehicle_id)
+      selectedVehicle.value = { ...vehicle, ...(unwrapData(response, {}) || {}) }
+    } catch (detailLoadError) {
+      detailError.value = getApiErrorMessage(detailLoadError, '车辆详情加载失败')
     } finally {
       detailLoading.value = false
     }
   }
 
-  onMounted(loadVehicles)
+  function closeSelection() {
+    selectedVehicle.value = null
+    detailError.value = ''
+  }
+
+  async function createVehicleRecord(payload) {
+    const response = await createVehicle(payload)
+    const created = unwrapData(response, null)
+    await loadVehicles()
+    if (created?.vehicle_id) {
+      const vehicle = vehicles.value.find(
+        (item) => String(item.vehicle_id) === String(created.vehicle_id)
+      ) || created
+      await selectVehicle(vehicle)
+    }
+    return created
+  }
+
+  async function updateVehicleRecord(vehicleId, payload) {
+    const response = await updateVehicle(vehicleId, payload)
+    const updated = unwrapData(response, null)
+    await loadVehicles()
+    const vehicle = vehicles.value.find((item) => String(item.vehicle_id) === String(vehicleId))
+      || { ...(selectedVehicle.value || {}), ...(updated || {}) }
+    await selectVehicle(vehicle)
+    return updated
+  }
+
+  async function deleteVehicleRecord(vehicleId) {
+    const response = await deleteVehicle(vehicleId)
+    closeSelection()
+    await loadVehicles()
+    return response
+  }
+
+  async function simulateStatus(vehicleId, payload) {
+    const response = await updateVehicleStatus(vehicleId, payload)
+    await selectVehicle(selectedVehicle.value || { vehicle_id: vehicleId })
+    return response
+  }
+
+  async function loadLines() {
+    try {
+      lines.value = await fetchAllLines()
+    } catch {
+      lines.value = []
+    }
+  }
+
+  watch(
+    () => filters.lineId,
+    () => {
+      closeSelection()
+      loadVehicles()
+    }
+  )
+
+  onMounted(() => {
+    loadLines()
+    loadVehicles()
+  })
 
   return {
-    filters, vehicles, filteredVehicles, selectedVehicle, routeStations,
-    loading, detailLoading, errorMessage, loadVehicles, selectVehicle
+    filters,
+    lines,
+    vehicles,
+    filteredVehicles,
+    loading,
+    error,
+    selectedVehicle,
+    detailLoading,
+    detailError,
+    loadVehicles,
+    refreshRealtime,
+    selectVehicle,
+    closeSelection,
+    createVehicleRecord,
+    updateVehicleRecord,
+    deleteVehicleRecord,
+    simulateStatus
   }
 }

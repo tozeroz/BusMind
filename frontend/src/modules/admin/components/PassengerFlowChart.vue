@@ -1,180 +1,385 @@
+<!--
+  文件：src/modules/admin/components/PassengerFlowChart.vue
+  用途：管理端客流趋势的轻量 SVG 图表。
+  存放内容：折线 / 柱状两种纸面图表、坐标标签、图例与空态。
+  实现功能：不引入新依赖，用纯 SVG 展示历史客流、客流预测与客载记录。
+-->
 <template>
-  <section class="passenger-flow-chart-card">
-    <header>
+  <section class="card flow-chart">
+    <header class="card__head">
       <div>
-        <p>{{ eyebrow }}</p>
-        <h3>{{ title }}</h3>
+        <p class="label">{{ eyebrow }}</p>
+        <h3 class="chart-title">{{ title }}</h3>
       </div>
-      <span>{{ unit }}</span>
+      <span class="mono chart-meta">{{ meta }}</span>
     </header>
 
-    <div
-      v-if="hasData"
-      ref="viewportRef"
-      class="chart-stage"
-      @pointerdown="startDrag"
-      @pointermove="dragChart"
-      @pointerup="stopDrag"
-      @pointercancel="stopDrag"
-      @pointerleave="stopDrag"
-    >
-      <div class="chart-track" :style="trackStyle">
-        <canvas ref="canvasRef" :aria-label="title"></canvas>
+    <div class="card__body chart-body">
+      <div v-if="!hasData" class="state-block chart-empty">
+        <p class="state-block__title">{{ emptyTitle }}</p>
+        <p class="state-block__text">{{ emptyDescription }}</p>
       </div>
-    </div>
-    <div v-else class="chart-empty">
-      <strong>{{ emptyTitle }}</strong>
-      <p>{{ emptyDescription }}</p>
-    </div>
 
-    <div v-if="hasData" class="chart-legend">
-      <span v-for="seriesItem in normalizedSeries" :key="seriesItem.label">
-        <i :style="{ background: seriesItem.color }"></i>{{ seriesItem.label }}
-      </span>
-      <span>{{ points.length }} &#x4E2A;&#x6570;&#x636E;&#x70B9;</span>
-      <span class="drag-hint">&#x5DE6;&#x53F3;&#x62D6;&#x52A8;&#x67E5;&#x770B;&#x66F4;&#x591A;</span>
+      <template v-else>
+        <svg class="chart-svg" :viewBox="`0 0 ${viewWidth} ${HEIGHT}`" role="img" :aria-label="title">
+          <g class="grid">
+            <line
+              v-for="(tick, index) in yTicks"
+              :key="`grid-${index}`"
+              :x1="PAD.left"
+              :x2="viewWidth - PAD.right"
+              :y1="tick.y"
+              :y2="tick.y"
+            />
+          </g>
+
+          <g class="axis-label">
+            <text
+              v-for="(tick, index) in yTicks"
+              :key="`label-${index}`"
+              :x="PAD.left - 8"
+              :y="tick.y + 3"
+              text-anchor="end"
+            >
+              {{ tick.label }}
+            </text>
+          </g>
+
+          <g v-if="type === 'bar'" class="bars">
+            <rect
+              v-for="(bar, index) in bars"
+              :key="`bar-${index}`"
+              class="bar"
+              :x="bar.x"
+              :y="bar.y"
+              :width="bar.width"
+              :height="bar.height"
+            >
+              <title>{{ bar.title }}</title>
+            </rect>
+          </g>
+
+          <g v-else class="lines">
+            <polyline
+              v-for="line in lines"
+              :key="line.key"
+              class="line-path"
+              :class="line.shape"
+              :points="line.points"
+            />
+            <template v-if="points.length <= 24">
+              <circle
+                v-for="dot in dots"
+                :key="dot.key"
+                class="line-dot"
+                :class="dot.shape"
+                :cx="dot.x"
+                :cy="dot.y"
+                r="2.4"
+              >
+                <title>{{ dot.title }}</title>
+              </circle>
+            </template>
+          </g>
+
+          <g class="x-label">
+            <text
+              v-for="label in xLabels"
+              :key="label.key"
+              :x="label.x"
+              :y="HEIGHT - 12"
+              :text-anchor="label.anchor"
+            >
+              {{ label.text }}
+            </text>
+          </g>
+        </svg>
+
+        <footer class="chart-legend">
+          <span v-for="(item, index) in normalizedSeries" :key="item.key || index" class="legend-item">
+            <i :class="type === 'bar' ? 'legend-bar' : `legend-line ${item.shape || 'solid'}`"></i>
+            {{ item.label }}
+          </span>
+          <span class="legend-count">{{ points.length }} 个数据点</span>
+        </footer>
+      </template>
     </div>
   </section>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 
 const props = defineProps({
-  eyebrow: { type: String, default: '' },
+  eyebrow: { type: String, default: '图表 / CHART' },
   title: { type: String, required: true },
-  unit: { type: String, default: '\u5355\u4f4d\uff1a\u4eba\u6b21' },
+  meta: { type: String, default: '' },
   points: { type: Array, default: () => [] },
   series: { type: Array, default: () => [] },
   timeKey: { type: String, default: 'record_time' },
-  emptyTitle: { type: String, default: '\u6682\u65e0\u6570\u636e' },
-  emptyDescription: { type: String, default: '\u5f53\u524d\u7ad9\u70b9\u6ca1\u6709\u53ef\u5c55\u793a\u7684\u8bb0\u5f55\u3002' }
+  type: { type: String, default: 'line' },
+  timeMode: { type: String, default: 'hour' },
+  compact: { type: Boolean, default: false },
+  unit: { type: String, default: '' },
+  emptyTitle: { type: String, default: '暂无数据' },
+  emptyDescription: { type: String, default: '接口没有返回可绘制的数据点。' }
 })
 
-const canvasRef = ref(null)
-const viewportRef = ref(null)
-let resizeObserver = null
-const dragState = { active: false, startX: 0, scrollLeft: 0 }
+const HEIGHT = 220
+const PAD = { top: 16, right: 18, bottom: 34, left: 46 }
+const viewWidth = computed(() => (props.compact ? 480 : 900))
+const plotWidth = computed(() => viewWidth.value - PAD.left - PAD.right)
+const plotHeight = HEIGHT - PAD.top - PAD.bottom
 
 const normalizedSeries = computed(() => props.series.map((item, index) => ({
-  ...item,
-  color: item.color || ['#69e1c2', '#75a9ff', '#ffd09c'][index % 3]
+  key: item.key || `series-${index}`,
+  label: item.label || item.key || `系列 ${index + 1}`,
+  shape: item.shape || (index === 0 ? 'solid' : 'dash')
 })))
+
 const hasData = computed(() => props.points.length > 0 && normalizedSeries.value.length > 0)
-const trackStyle = computed(() => ({ '--chart-width': `${Math.max(680, props.points.length * 20 + 78)}px` }))
+const maxValue = computed(() => {
+  const values = normalizedSeries.value.flatMap((series) =>
+    props.points.map((point) => Number(point?.[series.key]) || 0)
+  )
+  return Math.max(1, ...values) * 1.12
+})
 
-function formatTime(value) {
-  if (!value) return '--'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return String(value)
-  return date.toLocaleString([], { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-}
-
-function drawChart() {
-  const canvas = canvasRef.value
-  if (!canvas || !hasData.value) return
-  const rect = canvas.getBoundingClientRect()
-  const ratio = window.devicePixelRatio || 1
-  canvas.width = Math.max(1, Math.round(rect.width * ratio))
-  canvas.height = Math.max(1, Math.round(rect.height * ratio))
-  const context = canvas.getContext('2d')
-  context.setTransform(ratio, 0, 0, ratio, 0, 0)
-  context.clearRect(0, 0, rect.width, rect.height)
-
-  const padding = { top: 18, right: 20, bottom: 36, left: 48 }
-  const width = Math.max(1, rect.width - padding.left - padding.right)
-  const height = Math.max(1, rect.height - padding.top - padding.bottom)
-  const values = normalizedSeries.value.flatMap((seriesItem) =>
-    props.points.map((point) => Number(point?.[seriesItem.key]) || 0))
-  const maxValue = Math.max(1, ...values) * 1.12
-
-  context.font = '11px sans-serif'
-  context.textBaseline = 'middle'
-  for (let step = 0; step <= 4; step += 1) {
-    const y = padding.top + height / 4 * step
-    context.strokeStyle = 'rgba(255,255,255,.12)'
-    context.lineWidth = 1
-    context.beginPath()
-    context.moveTo(padding.left, y)
-    context.lineTo(rect.width - padding.right, y)
-    context.stroke()
-    context.fillStyle = 'rgba(255,255,255,.5)'
-    context.fillText(String(Math.round(maxValue - maxValue / 4 * step)), 4, y)
+const yTicks = computed(() => Array.from({ length: 5 }, (_, index) => {
+  const ratio = index / 4
+  return {
+    y: PAD.top + plotHeight * ratio,
+    label: formatNumber(maxValue.value * (1 - ratio))
   }
+}))
 
-  const pointX = (index) => padding.left + width / Math.max(1, props.points.length - 1) * index
-  normalizedSeries.value.forEach((seriesItem) => {
-    const coordinates = props.points.map((point, index) => ({
-      x: pointX(index),
-      y: padding.top + height - (Number(point?.[seriesItem.key]) || 0) / maxValue * height
-    }))
-    context.strokeStyle = seriesItem.color
-    context.lineWidth = 2.5
-    context.lineJoin = 'round'
-    context.lineCap = 'round'
-    context.beginPath()
-    coordinates.forEach((point, index) => index
-      ? context.lineTo(point.x, point.y)
-      : context.moveTo(point.x, point.y))
-    context.stroke()
-    if (coordinates.length <= 192) {
-      coordinates.forEach((point) => {
-        context.fillStyle = '#f6fbff'
-        context.beginPath()
-        context.arc(point.x, point.y, coordinates.length > 96 ? 2 : 3, 0, Math.PI * 2)
-        context.fill()
-        context.strokeStyle = seriesItem.color
-        context.lineWidth = 1.5
-        context.stroke()
-      })
+const xPositions = computed(() => {
+  const count = props.points.length
+  if (count <= 1) return [PAD.left + plotWidth.value / 2]
+  return props.points.map((_, index) => PAD.left + (plotWidth.value / (count - 1)) * index)
+})
+
+const dots = computed(() => normalizedSeries.value.flatMap((series) => props.points.map((point, index) => {
+  const value = Number(point?.[series.key]) || 0
+  return {
+    key: `${series.key}-${index}`,
+    shape: series.shape,
+    x: xPositions.value[index],
+    y: PAD.top + plotHeight - (value / maxValue.value) * plotHeight,
+    title: `${formatTime(point?.[props.timeKey])} · ${series.label} ${formatNumber(value)}`
+  }
+})))
+
+const lines = computed(() => normalizedSeries.value.map((series) => ({
+  key: series.key,
+  shape: series.shape,
+  points: props.points.map((point, index) => {
+    const value = Number(point?.[series.key]) || 0
+    const y = PAD.top + plotHeight - (value / maxValue.value) * plotHeight
+    return `${xPositions.value[index]},${y}`
+  }).join(' ')
+})))
+
+const bars = computed(() => {
+  const series = normalizedSeries.value[0]
+  if (!series) return []
+  const count = props.points.length
+  const slot = plotWidth.value / Math.max(1, count)
+  const width = Math.max(2, Math.min(30, slot * 0.55))
+  return props.points.map((point, index) => {
+    const value = Number(point?.[series.key]) || 0
+    const height = Math.max(1, (value / maxValue.value) * plotHeight)
+    return {
+      x: PAD.left + slot * index + (slot - width) / 2,
+      y: PAD.top + plotHeight - height,
+      width,
+      height,
+      title: `${formatTime(point?.[props.timeKey])} · ${series.label} ${formatNumber(value)}${props.unit}`
     }
   })
-
-  const labelStep = Math.max(1, Math.ceil(props.points.length / Math.max(3, Math.floor(width / 120))))
-  const labelIndexes = props.points
-    .map((_, index) => index)
-    .filter((index) => index === 0 || index === props.points.length - 1 || index % labelStep === 0)
-  context.fillStyle = 'rgba(255,255,255,.5)'
-  context.textBaseline = 'top'
-  labelIndexes.forEach((index, labelIndex) => {
-    context.textAlign = labelIndex === 0 ? 'left' : (labelIndex === labelIndexes.length - 1 ? 'right' : 'center')
-    context.fillText(formatTime(props.points[index]?.[props.timeKey]), pointX(index), rect.height - 22)
-  })
-}
-
-function startDrag(event) {
-  if (event.button !== 0 || !viewportRef.value) return
-  dragState.active = true
-  dragState.startX = event.clientX
-  dragState.scrollLeft = viewportRef.value.scrollLeft
-  viewportRef.value.setPointerCapture?.(event.pointerId)
-}
-
-function dragChart(event) {
-  if (!dragState.active || !viewportRef.value) return
-  viewportRef.value.scrollLeft = dragState.scrollLeft - (event.clientX - dragState.startX)
-}
-
-function stopDrag(event) {
-  if (!dragState.active) return
-  dragState.active = false
-  viewportRef.value?.releasePointerCapture?.(event.pointerId)
-}
-
-watch(() => [props.points, props.series], () => nextTick(drawChart), { deep: true })
-onMounted(() => {
-  resizeObserver = new ResizeObserver(drawChart)
-  if (canvasRef.value) resizeObserver.observe(canvasRef.value)
-  nextTick(drawChart)
 })
-onBeforeUnmount(() => resizeObserver?.disconnect())
+
+const xLabels = computed(() => {
+  const count = props.points.length
+  if (!count) return []
+  const indexes = [...new Set([0, Math.floor((count - 1) / 2), count - 1])]
+  return indexes.map((index) => {
+    const anchor = index === 0 ? 'start' : (index === count - 1 ? 'end' : 'middle')
+    const x = index === 0
+      ? PAD.left
+      : (index === count - 1 ? viewWidth.value - PAD.right : xPositions.value[index])
+    return {
+      key: `x-${index}`,
+      x,
+      anchor,
+      text: formatTime(props.points[index]?.[props.timeKey])
+    }
+  })
+})
+
+function formatNumber(value) {
+  const number = Math.round(Number(value) || 0)
+  if (number >= 10000) return `${Math.round(number / 1000)}k`
+  return String(number)
+}
+
+function formatTime(value) {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return String(value).slice(0, 10)
+  if (props.timeMode === 'day') {
+    return new Intl.DateTimeFormat('en-GB', {
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: 'Asia/Singapore'
+    }).format(date)
+  }
+  return new Intl.DateTimeFormat('en-GB', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Singapore'
+  }).format(date).replace(',', '')
+}
 </script>
 
 <style scoped>
-.passenger-flow-chart-card { height:340px; min-height:340px; max-height:340px; display:grid; grid-template-rows:auto 220px auto; gap:12px; overflow:hidden; border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:17px 18px; background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(69,107,147,.24)); box-shadow:inset 0 1px rgba(255,255,255,.11),0 18px 42px rgba(9,28,49,.14); backdrop-filter:blur(18px) saturate(125%); -webkit-backdrop-filter:blur(18px) saturate(125%); }
-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
-header p,header h3 { margin:0; } header p,header>span { color:rgba(255,255,255,.6); font-size:11px; } header h3 { margin-top:4px; font-size:18px; }
-.chart-stage { min-width:0; width:100%; height:220px; min-height:220px; max-height:220px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; cursor:grab; scrollbar-width:thin; scrollbar-color:rgba(141,228,206,.75) rgba(255,255,255,.08); }.chart-stage:active { cursor:grabbing; }.chart-track { width:max(100%,var(--chart-width)); height:210px; min-height:210px; max-height:210px; }.chart-stage canvas { display:block; width:100%; height:210px; min-height:210px; max-height:210px; }
-.chart-empty { min-height:210px; display:grid; place-content:center; justify-items:center; text-align:center; color:rgba(255,255,255,.62); }.chart-empty p { max-width:430px; margin:7px 0 0; font-size:12px; }
-.chart-legend { display:flex; flex-wrap:wrap; gap:10px 16px; color:rgba(255,255,255,.64); font-size:11px; }.chart-legend span { display:flex; align-items:center; gap:6px; }.chart-legend i { width:8px; height:8px; border-radius:50%; }.chart-legend .drag-hint { margin-left:auto; color:#aee9dc; }
+.flow-chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chart-title {
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.chart-meta {
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.chart-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px 14px;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid line {
+  stroke: rgba(13, 13, 14, 0.08);
+  stroke-width: 1;
+}
+
+.axis-label text,
+.x-label text {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  fill: var(--muted-2);
+  letter-spacing: 0.2px;
+}
+
+.line-path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-path.solid {
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.line-path.dash {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.line-dot {
+  fill: var(--card);
+  stroke-width: 1.2;
+}
+
+.line-dot.solid {
+  stroke: var(--ink);
+}
+
+.line-dot.dash {
+  stroke: var(--muted);
+}
+
+.bar {
+  fill: var(--ink);
+  opacity: 0.82;
+}
+
+.bar:hover {
+  opacity: 1;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.legend-line.dash {
+  border-top: 1px dashed var(--muted);
+}
+
+.legend-bar {
+  display: inline-block;
+  width: 8px;
+  height: 9px;
+  background: var(--ink);
+  opacity: 0.82;
+}
+
+.legend-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--muted-2);
+}
+
+.chart-empty {
+  min-height: 200px;
+  align-content: center;
+  padding: 18px 0;
+}
+
+.chart-empty .state-block__title {
+  font-size: 16px;
+}
 </style>
