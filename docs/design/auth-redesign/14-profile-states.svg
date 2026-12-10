@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="个人中心 · 状态与异常">
+  <title>个人中心 · 状态与异常</title>
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="62" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">个人中心 · 状态与异常</text>
+    <text x="48" y="84" font-size="10" letter-spacing="1.4" fill="#5F5F63">PROFILE STATES / 加载、登录失效、空数据 / 与 06-profile 同一套卡片</text>
+    <text x="1392" y="62" font-size="9.5" letter-spacing="2" fill="#6B6B6E" text-anchor="end">STATES / 03</text>
+    <rect x="48" y="100" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  </g>
+  <rect x="48" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="88" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">① 加载中 / LOADING</text>
+    <text x="440" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">01</text>
+    <rect x="88" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="88" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <rect x="112" y="228" width="64" height="64" fill="#000000" opacity="0.1"/>
+  <rect x="192" y="238" width="120" height="14" fill="#000000" opacity="0.12"/>
+  <rect x="192" y="262" width="180" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="192" y="280" width="150" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="316" width="304" height="1" fill="#000000" opacity="0.1"/>
+  <rect x="112" y="336" width="92" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="352" width="56" height="22" fill="#000000" opacity="0.12"/>
+  <rect x="112" y="382" width="80" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="216" y="336" width="92" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="216" y="352" width="56" height="22" fill="#000000" opacity="0.12"/>
+  <rect x="216" y="382" width="80" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="320" y="336" width="92" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="320" y="352" width="56" height="22" fill="#000000" opacity="0.12"/>
+  <rect x="320" y="382" width="80" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="112" y="418" width="304" height="1" fill="#000000" opacity="0.1"/>
+  <rect x="112" y="440" width="70" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="198" y="440" width="218" height="9" fill="#000000" opacity="0.06"/>
+  <rect x="112" y="470" width="70" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="198" y="470" width="218" height="9" fill="#000000" opacity="0.06"/>
+  <rect x="112" y="500" width="70" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="198" y="500" width="218" height="9" fill="#000000" opacity="0.06"/>
+  <rect x="112" y="530" width="70" height="9" fill="#000000" opacity="0.08"/>
+  <rect x="198" y="530" width="218" height="9" fill="#000000" opacity="0.06"/>
+  <text x="112" y="600" font-size="9" fill="#7A7A7D">骨架数量与真实卡片一致，避免内容出现时跳动</text>
+  <rect x="504" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="544" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">② 登录已失效 / 401</text>
+    <text x="896" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">02</text>
+    <rect x="544" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="544" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <rect x="568" y="240" width="3" height="64" fill="#0D0D0E"/>
+  <text x="588" y="272" font-size="18" font-weight="700" fill="#101012">登录已失效</text>
+  <text x="588" y="294" font-size="10.5" fill="#5F5F63">令牌过期或已在其他设备退出。</text>
+  <text x="568" y="352" font-size="10.5" fill="#5F5F63">你的收藏与查询记录已保留，重新登录后继续。</text>
+  <rect x="568" y="386" width="160" height="38" fill="#0E0E0F"/>
+  <text x="648" y="410" font-size="11" fill="#F7F5EF" text-anchor="middle">重新登录</text>
+  <text x="744" y="410" font-size="10.5" fill="#101012">返回首页 →</text>
+  <rect x="568" y="452" width="304" height="1" fill="#000000" opacity="0.1"/>
+  <text x="568" y="482" font-size="9.5" fill="#7A7A7D">错误码 401 · 登录态在下一次请求时失效</text>
+  <rect x="960" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="1000" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">③ 空数据 / EMPTY</text>
+    <text x="1352" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">03</text>
+    <rect x="1000" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="1000" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <text x="1024" y="244" font-size="9" letter-spacing="1.6" fill="#5F5F63">收藏线路 / FAVOURITES</text>
+  <text x="1024" y="286" font-size="13" fill="#3A3A3D">暂无收藏线路</text>
+  <text x="1024" y="308" font-size="10" fill="#7A7A7D">在首页地图中选择线路后点击「收藏线路」。</text>
+  <text x="1024" y="336" font-size="10.5" fill="#101012">去首页选择 →</text>
+  <rect x="1024" y="366" width="304" height="1" fill="#000000" opacity="0.1"/>
+  <text x="1024" y="400" font-size="9" letter-spacing="1.6" fill="#5F5F63">查询历史 / HISTORY</text>
+  <text x="1024" y="442" font-size="13" fill="#3A3A3D">暂无查询记录</text>
+  <text x="1024" y="464" font-size="10" fill="#7A7A7D">查询路线、站点或客流后会自动记录。</text>
+  <text x="1024" y="492" font-size="10.5" fill="#101012">去查询路线 →</text>
+  <rect x="1024" y="522" width="304" height="1" fill="#000000" opacity="0.1"/>
+  <text x="1024" y="552" font-size="9.5" fill="#7A7A7D">空态保留模块标题，用户知道这里之后会有什么</text>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="48" y="808" width="1344" height="1" fill="#000000" opacity="0.14"/>
+    <text x="48" y="840" font-size="10" fill="#6B6B6E">状态原则：加载不跳布局 · 空态给下一步动作 · 失败给重试与错误码 · 不弹全屏遮罩</text>
+    <text x="1392" y="840" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">STATES / 03</text>
+  </g>
+</svg>

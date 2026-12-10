@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 个人中心设计稿">
+  <title>个人中心 · 1440×900</title>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <!-- ================= TOP BAR ================= -->
+  <rect x="0" y="0" width="1440" height="64" fill="#0D0D0E"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <rect x="24" y="22" width="20" height="20" fill="#F4F2EB"/>
+    <text x="34" y="37" font-size="11" font-weight="700" fill="#0D0D0E" text-anchor="middle">B</text>
+    <text x="54" y="38" font-size="12.5" font-weight="700" letter-spacing="0.4">智行公交</text>
+    <text x="54" y="52" font-family="Consolas, Courier New, monospace" font-size="8" letter-spacing="1.6" opacity="0.5">BUSMIND</text>
+    <g font-size="11.5" opacity="0.55">
+      <text x="168" y="39">首页</text>
+      <text x="320" y="39">AI 助手</text>
+    </g>
+    <text x="240" y="39" font-size="11.5" font-weight="700">个人中心</text>
+    <rect x="240" y="47" width="48" height="2" fill="#F4F2EB"/>
+  </g>
+  <g font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="1.2" fill="#F4F2EB">
+    <text x="1120" y="38" opacity="0.55">LTA REALTIME</text>
+    <text x="1236" y="38" opacity="0.75">14:14 SGT</text>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <text x="1390" y="38" font-size="11" text-anchor="end">yaya</text>
+    <rect x="1392" y="24" width="18" height="18" fill="none" stroke="#F4F2EB" stroke-opacity="0.45"/>
+    <text x="1401" y="37" font-size="9" text-anchor="middle" opacity="0.8">Y</text>
+  </g>
+
+  <!-- left identity column: distinct surface -->
+  <rect x="0" y="64" width="416" height="836" fill="#E9E5DA"/>
+  <rect x="415" y="64" width="1" height="836" fill="#000000" opacity="0.2"/>
+  <!-- ================= LEFT IDENTITY ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="46" y="148" font-size="52" font-weight="700" letter-spacing="-1.6" fill="#101012">个人中心</text>
+    <text x="48" y="174" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="2" fill="#5F5F63">PROFILE / ACCOUNT</text>
+    <text x="0" y="0" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="3" fill="#7A7A7D" transform="translate(400 500) rotate(-90)">ACCOUNT · 2026</text>
+
+    <rect x="48" y="206" width="76" height="76" fill="#0D0D0E"/>
+    <text x="86" y="256" font-size="30" font-weight="700" fill="#F4F2EB" text-anchor="middle">Y</text>
+
+    <text x="146" y="232" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#101012">yaya</text>
+    <text x="146" y="252" font-size="9" letter-spacing="1.6" fill="#6B6B6E">乘客 · PASSENGER</text>
+    <text x="146" y="270" font-size="10" fill="#5F5F63">24301100@bjtu.edu.cn</text>
+
+    <rect x="48" y="312" width="120" height="36" fill="none" stroke="#101012" stroke-opacity="0.4"/>
+    <text x="108" y="335" font-size="11" fill="#101012" text-anchor="middle">编辑资料</text>
+    <text x="188" y="335" font-size="11" fill="#6B6B6E">退出登录 →</text>
+
+    <rect x="48" y="380" width="328" height="1" fill="#000000" opacity="0.14"/>
+
+    <text x="48" y="414" font-size="9" letter-spacing="2" fill="#6B6B6E">账号信息 / ACCOUNT</text>
+    <g font-size="10.5">
+      <text x="48" y="448" fill="#5F5F63">用户名</text>
+      <text x="376" y="448" fill="#101012" text-anchor="end">yaya</text>
+      <text x="48" y="476" fill="#5F5F63">昵称</text>
+      <text x="376" y="476" fill="#101012" text-anchor="end">Yaya</text>
+      <text x="48" y="504" fill="#5F5F63">角色</text>
+      <text x="376" y="504" fill="#101012" text-anchor="end">passenger</text>
+      <text x="48" y="532" fill="#5F5F63">注册时间</text>
+      <text x="376" y="532" fill="#101012" text-anchor="end">2026-12-08</text>
+      <text x="48" y="560" fill="#5F5F63">最近登录</text>
+      <text x="376" y="560" fill="#101012" text-anchor="end">2026-12-09 21:38</text>
+    </g>
+    <rect x="48" y="584" width="328" height="1" fill="#000000" opacity="0.1"/>
+    <text x="48" y="618" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#7A7A7D">账号信息来自个人资料设置</text>
+
+    <text x="48" y="676" font-size="9" letter-spacing="2" fill="#6B6B6E">权重如何生效 / HOW IT WORKS</text>
+    <g font-size="10.5" fill="#6B6B6E">
+      <text x="48" y="704">时间权重越高，推荐越偏向总耗时更短的方案。</text>
+      <text x="48" y="726">舒适权重综合拥挤度与换乘次数，适合带行李出行。</text>
+      <text x="48" y="748">可靠权重参考历史准点率，雨天与高峰时段更明显。</text>
+      <text x="48" y="770">修改后立即重排首页路线，不需要重新查询。</text>
+    </g>
+  </g>
+
+  <!-- ================= STATS ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="440" y="112" font-size="9" letter-spacing="2" fill="#6B6B6E">概览 / OVERVIEW</text>
+    <rect x="440" y="124" width="952" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="440" y="160" font-size="9" letter-spacing="1.6" fill="#5F5F63">查询记录</text>
+    <text x="440" y="204" font-size="40" font-weight="700" letter-spacing="-1.4" fill="#101012">03</text>
+    <text x="440" y="224" font-size="9.5" fill="#5F5F63">近 7 天 · 全部类型</text>
+
+    <rect x="720" y="146" width="1" height="92" fill="#000000" opacity="0.12"/>
+    <text x="768" y="160" font-size="9" letter-spacing="1.6" fill="#5F5F63">收藏线路</text>
+    <text x="768" y="204" font-size="40" font-weight="700" letter-spacing="-1.4" fill="#101012">00</text>
+    <text x="768" y="224" font-size="9.5" fill="#5F5F63">在地图上收藏后显示</text>
+
+    <rect x="1048" y="146" width="1" height="92" fill="#000000" opacity="0.12"/>
+    <text x="1096" y="160" font-size="9" letter-spacing="1.6" fill="#5F5F63">常用站点</text>
+    <text x="1096" y="204" font-size="40" font-weight="700" letter-spacing="-1.4" fill="#101012">02</text>
+    <text x="1096" y="224" font-size="9.5" fill="#5F5F63">Yishun · Orchard</text>
+  </g>
+
+  <!-- ================= PREFERENCES ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="440" y="262" width="952" height="1" fill="#000000" opacity="0.12"/>
+    <text x="440" y="296" font-size="9" letter-spacing="2" fill="#6B6B6E">偏好权重 / PREFERENCES</text>
+    <text x="1392" y="296" font-size="10" fill="#6B6B6E" text-anchor="end">保存 →</text>
+    <text x="1330" y="296" font-size="10" fill="#7A7A7D" text-anchor="end">重置</text>
+
+    <g font-size="11" fill="#3A3A3D">
+      <text x="440" y="340">步行</text>
+      <text x="440" y="382">换乘</text>
+      <text x="440" y="424">时间</text>
+      <text x="440" y="466">舒适</text>
+      <text x="440" y="508">可靠</text>
+    </g>
+    <g stroke="#000000" stroke-opacity="0.16" stroke-width="1">
+      <path d="M520 336 H1330"/>
+      <path d="M520 378 H1330"/>
+      <path d="M520 420 H1330"/>
+      <path d="M520 462 H1330"/>
+      <path d="M520 504 H1330"/>
+    </g>
+    <g stroke="#101012" stroke-width="2">
+      <path d="M520 336 H682"/>
+      <path d="M520 378 H642"/>
+      <path d="M520 420 H804"/>
+      <path d="M520 462 H682"/>
+      <path d="M520 504 H601"/>
+    </g>
+    <g fill="#FBFAF7" stroke="#101012" stroke-width="2">
+      <circle cx="682" cy="336" r="5"/>
+      <circle cx="642" cy="378" r="5"/>
+      <circle cx="804" cy="420" r="5"/>
+      <circle cx="682" cy="462" r="5"/>
+      <circle cx="601" cy="504" r="5"/>
+    </g>
+    <g font-family="Consolas, Courier New, monospace" font-size="10" fill="#101012" text-anchor="end">
+      <text x="1392" y="340">0.20</text>
+      <text x="1392" y="382">0.15</text>
+      <text x="1392" y="420">0.35</text>
+      <text x="1392" y="462">0.20</text>
+      <text x="1392" y="504">0.10</text>
+    </g>
+    <text x="440" y="540" font-size="9.5" fill="#5F5F63">权重合计 1.00 · 修改后立即影响路线排序</text>
+  </g>
+
+  <!-- ================= COLLECTIONS ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="440" y="576" width="952" height="1" fill="#000000" opacity="0.12"/>
+    <text x="440" y="610" font-size="9" letter-spacing="2" fill="#6B6B6E">收藏线路 / FAVOURITES</text>
+    <rect x="440" y="626" width="424" height="1" fill="#000000" opacity="0.08"/>
+    <rect x="440" y="640" width="424" height="168" fill="#FBFAF7" stroke="#0000001A"/>
+    <text x="464" y="700" font-size="13" fill="#6B6B6E">暂无收藏线路</text>
+    <text x="464" y="720" font-size="10" fill="#6B6B6E">在首页地图中选择线路，点击「收藏」即可保存。</text>
+    <text x="464" y="764" font-size="11" fill="#101012">去首页选择 →</text>
+  </g>
+
+  <!-- ================= HISTORY ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="896" y="610" font-size="9" letter-spacing="2" fill="#6B6B6E">查询历史 / HISTORY</text>
+    <text x="1392" y="610" font-size="10" fill="#6B6B6E" text-anchor="end">全部 →</text>
+    <rect x="896" y="626" width="496" height="1" fill="#000000" opacity="0.08"/>
+
+    <g>
+      <text x="896" y="656" font-family="Consolas, Courier New, monospace" font-size="9" fill="#6B6B6E">23:12</text>
+      <text x="952" y="656" font-size="12" fill="#101012">Yishun → Orchard · 路线推荐</text>
+      <text x="1392" y="656" font-size="10" fill="#101012" text-anchor="end">查看 →</text>
+      <rect x="896" y="668" width="496" height="1" fill="#000000" opacity="0.08"/>
+
+      <text x="896" y="696" font-family="Consolas, Courier New, monospace" font-size="9" fill="#6B6B6E">23:08</text>
+      <text x="952" y="696" font-size="12" fill="#101012">75009 · Yishun Stn · 到站查询</text>
+      <text x="1392" y="696" font-size="10" fill="#101012" text-anchor="end">查看 →</text>
+      <rect x="896" y="708" width="496" height="1" fill="#000000" opacity="0.08"/>
+
+      <text x="896" y="736" font-family="Consolas, Courier New, monospace" font-size="9" fill="#6B6B6E">22:54</text>
+      <text x="952" y="736" font-size="12" fill="#101012">Yishun · 客流趋势</text>
+      <text x="1392" y="736" font-size="10" fill="#101012" text-anchor="end">查看 →</text>
+      <rect x="896" y="748" width="496" height="1" fill="#000000" opacity="0.08"/>
+    </g>
+    <text x="896" y="786" font-size="9.5" fill="#6B6B6E">仅保留最近 50 条 · 可在设置中关闭记录</text>
+  </g>
+
+  <g font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#7A7A7D">
+    <text x="48" y="880">数据来源：账号资料 · 偏好设置 · 收藏 · 查询历史</text>
+    <text x="1392" y="880" text-anchor="end">BUSMIND / PROFILE</text>
+  </g>
+</svg>

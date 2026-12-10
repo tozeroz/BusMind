@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="首页 · 状态与异常">
+  <title>首页 · 状态与异常</title>
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="62" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">首页 · 状态与异常</text>
+    <text x="48" y="84" font-size="10" letter-spacing="1.4" fill="#5F5F63">HOME STATES / 加载、空结果、请求失败 / 与 05-home-workspace 同一套组件</text>
+    <text x="1392" y="62" font-size="9.5" letter-spacing="2" fill="#6B6B6E" text-anchor="end">STATES / 03</text>
+    <rect x="48" y="100" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  </g>
+  <rect x="48" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="88" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">① 加载中 / LOADING</text>
+    <text x="440" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">01</text>
+    <rect x="88" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="88" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <text x="112" y="240" font-size="11" fill="#5F5F63">正在为你规划路线…</text>
+  <rect x="112" y="266" width="140" height="16" fill="#000000" opacity="0.12"/>
+  <rect x="112" y="304" width="70" height="7" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="322" width="300" height="10" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="342" width="300" height="1" fill="#000000" opacity="0.1"/>
+  <rect x="112" y="366" width="70" height="7" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="384" width="300" height="10" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="404" width="300" height="1" fill="#000000" opacity="0.1"/>
+  <rect x="112" y="424" width="300" height="38" fill="#0E0E0F" opacity="0.18"/>
+  <rect x="112" y="486" width="22" height="8" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="484" width="150" height="10" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="500" width="210" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="112" y="520" width="300" height="1" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="538" width="22" height="8" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="536" width="150" height="10" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="552" width="210" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="112" y="572" width="300" height="1" fill="#000000" opacity="0.08"/>
+  <rect x="112" y="590" width="22" height="8" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="588" width="150" height="10" fill="#000000" opacity="0.1"/>
+  <rect x="144" y="604" width="210" height="8" fill="#000000" opacity="0.07"/>
+  <rect x="112" y="624" width="300" height="1" fill="#000000" opacity="0.08"/>
+  <text x="112" y="676" font-size="9" fill="#7A7A7D">占位块保持最终尺寸，返回后不跳布局</text>
+  <rect x="504" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="544" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">② 空结果 / EMPTY</text>
+    <text x="896" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">02</text>
+    <rect x="544" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="544" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <text x="568" y="268" font-size="16" font-weight="700" fill="#101012">没有找到可用路线</text>
+  <text x="568" y="292" font-size="10.5" fill="#5F5F63">起点与终点之间暂无直达或一次换乘方案。</text>
+  <rect x="568" y="316" width="300" height="1" fill="#000000" opacity="0.1"/>
+  <g font-size="10.5" fill="#3A3A3D">
+    <text x="568" y="348">· 换成附近的站点再试</text>
+    <text x="568" y="374">· 放宽偏好权重（例如少换乘 → 时间优先）</text>
+    <text x="568" y="400">· 数据每 60 秒刷新，稍后重试</text>
+  </g>
+  <rect x="568" y="430" width="140" height="36" fill="none" stroke="#101012" stroke-opacity="0.4"/>
+  <text x="638" y="453" font-size="11" fill="#101012" text-anchor="middle">修改条件</text>
+  <rect x="720" y="430" width="140" height="36" fill="#0E0E0F"/>
+  <text x="790" y="453" font-size="11" fill="#F7F5EF" text-anchor="middle">重新查询</text>
+  <text x="568" y="520" font-size="9.5" fill="#7A7A7D">示例：75009 → 62129 在末班后无可用方案</text>
+  <rect x="960" y="128" width="432" height="648" fill="#FBFAF7" stroke="#0000001A"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="1000" y="172" font-size="9" letter-spacing="2" fill="#5F5F63">③ 请求失败 / ERROR</text>
+    <text x="1352" y="172" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">03</text>
+    <rect x="1000" y="188" width="352" height="1" fill="#000000" opacity="0.12"/>
+  </g>
+  <rect x="1000" y="204" width="352" height="440" fill="#FFFFFF" stroke="#00000014"/>
+  <text x="1024" y="268" font-size="16" font-weight="700" fill="#101012">请求失败</text>
+  <text x="1024" y="292" font-size="10.5" fill="#5F5F63">网络异常或服务暂时不可用。</text>
+  <rect x="1024" y="312" width="300" height="64" fill="#F3F1EB" stroke="#00000014"/>
+  <text x="1038" y="336" font-size="9" letter-spacing="1.2" fill="#5F5F63">ERROR 502 · BAD GATEWAY</text>
+  <text x="1038" y="358" font-size="9.5" fill="#3A3A3D">已自动重试 1 次 · 23:12:04</text>
+  <text x="1024" y="404" font-size="10.5" fill="#3A3A3D">你可以：</text>
+  <g font-size="10.5" fill="#5F5F63">
+    <text x="1024" y="428">· 检查网络后重试</text>
+    <text x="1024" y="452">· 稍后再试（数据服务可能重启中）</text>
+  </g>
+  <rect x="1024" y="482" width="140" height="36" fill="#0E0E0F"/>
+  <text x="1094" y="505" font-size="11" fill="#F7F5EF" text-anchor="middle">重试</text>
+  <rect x="1176" y="482" width="140" height="36" fill="none" stroke="#101012" stroke-opacity="0.4"/>
+  <text x="1246" y="505" font-size="11" fill="#101012" text-anchor="middle">复制错误信息</text>
+  <text x="1024" y="556" font-size="9.5" fill="#7A7A7D">失败不阻塞页面：地图与天气继续可用</text>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="48" y="808" width="1344" height="1" fill="#000000" opacity="0.14"/>
+    <text x="48" y="840" font-size="10" fill="#6B6B6E">状态原则：加载不跳布局 · 空态给下一步动作 · 失败给重试与错误码 · 不弹全屏遮罩</text>
+    <text x="1392" y="840" font-size="9" letter-spacing="1.4" fill="#7A7A7D" text-anchor="end">STATES / 03</text>
+  </g>
+</svg>

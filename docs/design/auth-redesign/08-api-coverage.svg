@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 接口与前端入口覆盖表">
+  <title>接口覆盖表 · 64 routes</title>
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="62" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#101012">接口覆盖表 · 每个能力都有前端入口</text>
+    <text x="48" y="84" font-size="10" letter-spacing="1.4" fill="#5F5F63">API COVERAGE / 64 ROUTES · 0 个无入口 · 旧版兼容层 3 条（见页脚）</text>
+    <text x="1392" y="62" font-size="9.5" letter-spacing="2" fill="#6B6B6E" text-anchor="end">COVERAGE / 08</text>
+    <rect x="48" y="100" width="1344" height="1" fill="#000000" opacity="0.14"/>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="48" y="132" font-size="9.5" letter-spacing="1.8" font-weight="700" fill="#101012">账号 / 个人 / 认证</text>
+    <text x="448" y="132" font-size="8.5" letter-spacing="1.2" fill="#7A7A7D" text-anchor="end">19 ROUTES</text>
+    <rect x="48" y="142" width="400" height="1" fill="#000000" opacity="0.12"/>
+    <text x="48" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">METHOD</text>
+    <text x="100" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">PATH</text>
+    <text x="300" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">FRONTEND ENTRY</text>
+  </g>
+    <text x="48" y="186" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="186" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/login</text>
+    <text x="300" y="186" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">登录页 · 提交</text>
+    <text x="48" y="211" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="211" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/register</text>
+    <text x="300" y="211" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">注册页 · 提交</text>
+    <text x="48" y="236" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="236" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/register/email-code</text>
+    <text x="300" y="236" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">注册页 · 发送验证码</text>
+    <text x="48" y="261" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="261" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me</text>
+    <text x="300" y="261" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">顶栏账号 / 个人中心</text>
+    <text x="48" y="286" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PATCH</text>
+    <text x="100" y="286" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me</text>
+    <text x="300" y="286" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 编辑资料</text>
+    <text x="48" y="311" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="311" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/preferences</text>
+    <text x="300" y="311" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 偏好权重</text>
+    <text x="48" y="336" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PUT</text>
+    <text x="100" y="336" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/preferences</text>
+    <text x="300" y="336" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 保存权重</text>
+    <text x="48" y="361" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="361" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/favorites</text>
+    <text x="300" y="361" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 收藏列表</text>
+    <text x="48" y="386" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="386" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/favorites</text>
+    <text x="300" y="386" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 收藏线路</text>
+    <text x="48" y="411" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">DELETE</text>
+    <text x="100" y="411" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/favorites/{id}</text>
+    <text x="300" y="411" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 移除收藏</text>
+    <text x="48" y="436" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="436" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/query-history</text>
+    <text x="300" y="436" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 查询历史</text>
+    <text x="48" y="461" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="461" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/route-selections</text>
+    <text x="300" y="461" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 选中路线</text>
+    <text x="48" y="486" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">DELETE</text>
+    <text x="100" y="486" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/route-selections</text>
+    <text x="300" y="486" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">个人中心 · 清除记录</text>
+    <text x="48" y="511" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="511" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/users/me/refresh-arrivals</text>
+    <text x="300" y="511" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 刷新到站</text>
+    <text x="48" y="536" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="536" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/weather/overview</text>
+    <text x="300" y="536" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 天气卡 / 详情</text>
+    <text x="48" y="561" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="561" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/ai/travel</text>
+    <text x="300" y="561" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · AI 助手</text>
+    <text x="48" y="586" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="586" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/travel-experience/evaluate</text>
+    <text x="300" y="586" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 本次出行评价</text>
+    <text x="48" y="611" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="100" y="611" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/walking-time-estimation</text>
+    <text x="300" y="611" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">路线卡 · 步行时长</text>
+    <text x="48" y="636" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="100" y="636" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/</text>
+    <text x="300" y="636" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">顶栏 · 服务在线状态</text>
+  <rect x="48" y="648" width="400" height="1" fill="#000000" opacity="0.1"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="508" y="132" font-size="9.5" letter-spacing="1.8" font-weight="700" fill="#101012">首页 / 地图 / 预测</text>
+    <text x="908" y="132" font-size="8.5" letter-spacing="1.2" fill="#7A7A7D" text-anchor="end">20 ROUTES</text>
+    <rect x="508" y="142" width="400" height="1" fill="#000000" opacity="0.12"/>
+    <text x="508" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">METHOD</text>
+    <text x="560" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">PATH</text>
+    <text x="760" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">FRONTEND ENTRY</text>
+  </g>
+    <text x="508" y="186" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="560" y="186" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/recommend-routes</text>
+    <text x="760" y="186" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 查询路线</text>
+    <text x="508" y="211" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="211" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/locations/search</text>
+    <text x="760" y="211" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 站点输入联想</text>
+    <text x="508" y="236" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="236" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/locations/nearby</text>
+    <text x="760" y="236" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 定位附近站点</text>
+    <text x="508" y="261" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="261" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/location/{station_id}</text>
+    <text x="760" y="261" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 站点详情卡</text>
+    <text x="508" y="286" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="286" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/locations/{location_id}</text>
+    <text x="760" y="286" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 地点详情</text>
+    <text x="508" y="311" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="311" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/locations/map/stations</text>
+    <text x="760" y="311" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 站点图层</text>
+    <text x="508" y="336" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="336" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/{line_id}</text>
+    <text x="760" y="336" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 线路详情</text>
+    <text x="508" y="361" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="361" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/{line_id}/stations</text>
+    <text x="760" y="361" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">线路详情 · 站点序列</text>
+    <text x="508" y="386" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="386" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/eta</text>
+    <text x="760" y="386" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">站点 / 线路 ETA</text>
+    <text x="508" y="411" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="411" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/lines</text>
+    <text x="760" y="411" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 线路图层</text>
+    <text x="508" y="436" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="436" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/stations</text>
+    <text x="760" y="436" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 站点图层</text>
+    <text x="508" y="461" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="461" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/road-segments</text>
+    <text x="760" y="461" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 道路速度</text>
+    <text x="508" y="486" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="486" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/traffic-heatmap</text>
+    <text x="760" y="486" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 热力图</text>
+    <text x="508" y="511" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="560" y="511" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/traffic-heatmap</text>
+    <text x="760" y="511" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 热力重算</text>
+    <text x="508" y="536" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="536" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/map/bus-arrival</text>
+    <text x="760" y="536" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 到站气泡</text>
+    <text x="508" y="561" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="561" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles/realtime</text>
+    <text x="760" y="561" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">地图 · 实时车辆</text>
+    <text x="508" y="586" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="586" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/passenger-flow</text>
+    <text x="760" y="586" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">首页 · 客流趋势卡</text>
+    <text x="508" y="611" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="611" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/passenger-flow/prediction</text>
+    <text x="760" y="611" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">站点详情 · 客流预测</text>
+    <text x="508" y="636" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="560" y="636" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/load/{line_id}</text>
+    <text x="760" y="636" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">线路详情 · 满载率</text>
+    <text x="508" y="661" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="560" y="661" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/passenger-load-prediction</text>
+    <text x="760" y="661" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">站点详情 · 载客预测</text>
+  <rect x="508" y="673" width="400" height="1" fill="#000000" opacity="0.1"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="968" y="132" font-size="9.5" letter-spacing="1.8" font-weight="700" fill="#101012">管理端 / 模拟 / 运维</text>
+    <text x="1368" y="132" font-size="8.5" letter-spacing="1.2" fill="#7A7A7D" text-anchor="end">25 ROUTES</text>
+    <rect x="968" y="142" width="400" height="1" fill="#000000" opacity="0.12"/>
+    <text x="968" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">METHOD</text>
+    <text x="1020" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">PATH</text>
+    <text x="1220" y="162" font-size="7.5" letter-spacing="1.4" fill="#7A7A7D">FRONTEND ENTRY</text>
+  </g>
+    <text x="968" y="186" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="186" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines</text>
+    <text x="1220" y="186" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 线路表格</text>
+    <text x="968" y="211" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="211" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines</text>
+    <text x="1220" y="211" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 新增线路</text>
+    <text x="968" y="236" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PATCH</text>
+    <text x="1020" y="236" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/{line_id}</text>
+    <text x="1220" y="236" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 编辑线路</text>
+    <text x="968" y="261" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">DELETE</text>
+    <text x="1020" y="261" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/{line_id}</text>
+    <text x="1220" y="261" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 删除线路</text>
+    <text x="968" y="286" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="286" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/{line_id}/stations</text>
+    <text x="1220" y="286" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 添加站点</text>
+    <text x="968" y="311" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PATCH</text>
+    <text x="1020" y="311" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/stations/{id}</text>
+    <text x="1220" y="311" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 编辑站点</text>
+    <text x="968" y="336" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">DELETE</text>
+    <text x="1020" y="336" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/lines/stations/{id}</text>
+    <text x="1220" y="336" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 移除站点</text>
+    <text x="968" y="361" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="361" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles</text>
+    <text x="1220" y="361" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 车辆列表</text>
+    <text x="968" y="386" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="386" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles</text>
+    <text x="1220" y="386" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 新增车辆</text>
+    <text x="968" y="411" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="411" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles/{id}</text>
+    <text x="1220" y="411" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 车辆详情</text>
+    <text x="968" y="436" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PATCH</text>
+    <text x="1020" y="436" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles/{id}</text>
+    <text x="1220" y="436" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 编辑车辆</text>
+    <text x="968" y="461" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">DELETE</text>
+    <text x="1020" y="461" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles/{id}</text>
+    <text x="1220" y="461" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 删除车辆</text>
+    <text x="968" y="486" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="486" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/vehicles/line/{id}</text>
+    <text x="1220" y="486" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 线路车辆</text>
+    <text x="968" y="511" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="511" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/realtime-passenger-load</text>
+    <text x="1220" y="511" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 实时载客</text>
+    <text x="968" y="536" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">PATCH</text>
+    <text x="1020" y="536" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/simulation/vehicle-status/{id}</text>
+    <text x="1220" y="536" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 模拟车辆状态</text>
+    <text x="968" y="561" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="561" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/simulation/prediction-results</text>
+    <text x="1220" y="561" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 写入预测</text>
+    <text x="968" y="586" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="586" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/simulation/lta-bus-arrival/refresh</text>
+    <text x="1220" y="586" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 模拟刷新到站</text>
+    <text x="968" y="611" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="611" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/admin/lta/bus-arrival/refresh</text>
+    <text x="1220" y="611" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · LTA 刷新到站</text>
+    <text x="968" y="636" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="636" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/admin/lta/bus-arrival/scheduler-status</text>
+    <text x="1220" y="636" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 调度状态</text>
+    <text x="968" y="661" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="700" fill="#3A3A3D">POST</text>
+    <text x="1020" y="661" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/admin/lta/traffic-speed-bands/refresh</text>
+    <text x="1220" y="661" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 刷新车速带</text>
+    <text x="968" y="686" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="686" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/predictions</text>
+    <text x="1220" y="686" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 预测历史</text>
+    <text x="968" y="711" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="711" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/passenger-load</text>
+    <text x="1220" y="711" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 载客历史</text>
+    <text x="968" y="736" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="736" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/eta/line/{id}</text>
+    <text x="1220" y="736" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 线路 ETA</text>
+    <text x="968" y="761" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="761" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/load/line/{id}</text>
+    <text x="1220" y="761" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 线路满载</text>
+    <text x="968" y="786" font-family="Consolas, Courier New, monospace" font-size="8" font-weight="400" fill="#3A3A3D">GET</text>
+    <text x="1020" y="786" font-family="Consolas, Courier New, monospace" font-size="8" fill="#101012">/history/eta/{vehicle}/{station}</text>
+    <text x="1220" y="786" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="8.5" fill="#5F5F63">管理端 · 车辆到站预测</text>
+  <rect x="968" y="798" width="400" height="1" fill="#000000" opacity="0.1"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="48" y="836" width="1344" height="1" fill="#000000" opacity="0.14"/>
+    <text x="48" y="864" font-size="9.5" fill="#5F5F63">兼容层（不单独出入口，由新版接口替代）：GET /bus-lines · GET /bus-stations · GET /bus-vehicles</text>
+    <text x="1392" y="864" font-size="8.5" letter-spacing="1.2" fill="#7A7A7D" text-anchor="end">BUSMIND / API COVERAGE</text>
+  </g>
+</svg>

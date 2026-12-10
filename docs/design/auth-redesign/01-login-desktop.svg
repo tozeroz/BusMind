@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="智行公交 BusMind 登录页设计稿（桌面 1440x900）">
+  <title>BusMind 登录页 · 桌面 1440×900</title>
+  <defs>
+    <filter id="grainPoster" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <clipPath id="posterClip"><rect x="48" y="48" width="792" height="804"/></clipPath>
+  </defs>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <!-- ================= LEFT POSTER ================= -->
+  <rect x="48" y="48" width="792" height="804" fill="#0D0D0E"/>
+  <g clip-path="url(#posterClip)">
+    <g stroke="#EFEDE6" stroke-width="1" fill="none">
+      <path d="M60 250 L268 250 L392 182 L604 182 L668 228" opacity="0.16"/>
+      <path d="M60 366 L232 366 L338 458 L556 458 L652 402 L816 402" opacity="0.14"/>
+      <path d="M148 140 L148 326 L262 408 L262 560" opacity="0.12"/>
+      <path d="M418 108 L418 274 L516 348 L516 514 L604 562" opacity="0.11"/>
+      <path d="M716 132 L716 306 L628 376 L628 542" opacity="0.11"/>
+      <path d="M96 476 L300 476 L404 526" stroke="#F4F2EB" stroke-width="7" opacity="0.9"/>
+      <path d="M96 476 L300 476 L404 526" stroke="#0D0D0E" stroke-width="2" opacity="0.3"/>
+    </g>
+    <g fill="#0D0D0E" stroke="#F4F2EB" stroke-width="1.2" opacity="0.8">
+      <circle cx="268" cy="250" r="4.5"/>
+      <circle cx="392" cy="182" r="4.5"/>
+      <circle cx="556" cy="458" r="4.5"/>
+      <circle cx="262" cy="408" r="4.5"/>
+      <circle cx="516" cy="348" r="4.5"/>
+      <circle cx="628" cy="376" r="4.5"/>
+      <circle cx="232" cy="366" r="4.5"/>
+    </g>
+    <g fill="#F4F2EB" opacity="0.9">
+      <rect x="293" y="471" width="10" height="10"/>
+      <rect x="397" y="521" width="10" height="10"/>
+    </g>
+    <g fill="#F4F2EB" opacity="0.26" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.8">
+      <text x="272" y="242">BS 75009</text>
+      <text x="336" y="450">INTERCHANGE</text>
+      <text x="520" y="336">LTA · 3307</text>
+      <text x="88" y="462">ROUTE 07</text>
+    </g>
+    <rect x="48" y="48" width="792" height="804" filter="url(#grainPoster)" opacity="0.07"/>
+  </g>
+
+  <!-- meta: three label/value columns -->
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <g font-size="9.5" letter-spacing="1.6" opacity="0.78">
+      <text x="96" y="102">系统 SYSTEM</text>
+      <text x="380" y="102">数据 DATA</text>
+      <text x="664" y="102">状态 STATUS</text>
+    </g>
+    <g font-size="11.5" letter-spacing="0.3" opacity="0.95">
+      <text x="96" y="126">智行公交 · BusMind</text>
+      <text x="380" y="126">实时到站 / 客流 / 推荐</text>
+      <text x="664" y="126">24 / 7 ONLINE</text>
+    </g>
+    <g font-size="9.5" letter-spacing="0.6" opacity="0.66">
+      <text x="96" y="146">Singapore · LTA DataMall</text>
+      <text x="380" y="146">4079 STOPS / 273 LINES</text>
+      <text x="664" y="146">v1.0 · 2026</text>
+    </g>
+  </g>
+
+  <rect x="96" y="548" width="696" height="1" fill="#F4F2EB" opacity="0.4"/>
+
+  <!-- display type -->
+  <g fill="#F4F2EB">
+    <text x="94" y="676" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="146" font-weight="700" letter-spacing="-9">智行</text>
+    <text x="86" y="794" font-family="Impact, Haettenschweiler, sans-serif" font-size="126" letter-spacing="-2">BUSMIND</text>
+    <text x="556" y="754" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="22" opacity="0.85">®</text>
+  </g>
+  <text x="94" y="826" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="10.5" letter-spacing="3.2" fill="#F4F2EB" opacity="0.8">个人出行 · 实时数据 · AI 助手</text>
+
+  <!-- page index outside right edge -->
+  <text x="1418" y="452" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="3" fill="#5F5F63" transform="rotate(-90 1418 452)">01 — LOGIN</text>
+
+  <!-- ================= RIGHT FORM PANEL ================= -->
+  <rect x="864" y="48" width="528" height="804" fill="#FBFAF7" stroke="#0000001A"/>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="912" y="104" font-size="10" letter-spacing="2.2" fill="#6B6B6E">账号登录 / SIGN IN</text>
+    <text x="1344" y="104" font-size="10" letter-spacing="1.6" fill="#9A9A9D" text-anchor="end">01 / 02</text>
+    <rect x="912" y="126" width="432" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="910" y="202" font-size="42" font-weight="700" letter-spacing="-1" fill="#101012">欢迎回来</text>
+    <text x="912" y="234" font-size="13" fill="#6B6B6E">登录后按账号角色进入乘客端或管理端</text>
+
+    <text x="912" y="304" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">账号 / ACCOUNT</text>
+    <text x="912" y="350" font-size="15" fill="#A8A8AB">请输入账号</text>
+    <rect x="912" y="370" width="432" height="1" fill="#000000" opacity="0.28"/>
+
+    <text x="912" y="420" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">密码 / PASSWORD</text>
+    <text x="912" y="466" font-size="15" fill="#A8A8AB" letter-spacing="3">••••••••••</text>
+    <rect x="912" y="486" width="432" height="1" fill="#000000" opacity="0.28"/>
+
+    <rect x="912" y="510" width="14" height="14" fill="none" stroke="#101012" stroke-opacity="0.55"/>
+    <text x="936" y="522" font-size="12" fill="#3A3A3D">保持登录</text>
+    <text x="1344" y="522" font-size="12" fill="#101012" text-anchor="end">忘记密码 →</text>
+
+    <rect x="912" y="558" width="432" height="60" fill="#0E0E0F"/>
+    <text x="940" y="595" font-size="16" font-weight="700" letter-spacing="1" fill="#F7F5EF">登录</text>
+    <text x="1320" y="595" font-size="16" fill="#F7F5EF" text-anchor="end">→</text>
+
+    <text x="912" y="668" font-size="13" fill="#6B6B6E">还没有账号？</text>
+    <text x="1344" y="668" font-size="13" font-weight="700" fill="#101012" text-anchor="end">创建账号 →</text>
+
+    <rect x="912" y="708" width="432" height="1" fill="#000000" opacity="0.1"/>
+    <text x="912" y="738" font-size="11" fill="#6B6B6E">登录遇到问题？联系系统管理员重置密码。</text>
+    <text x="912" y="798" font-size="10.5" fill="#5F5F63">登录即表示同意《服务条款》与《隐私政策》</text>
+    <text x="912" y="820" font-size="10" letter-spacing="1.2" fill="#6B6B6E">© 2026 BUSMIND · 智行公交</text>
+  </g>
+
+  <g fill="#101012" opacity="0.3" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="1.5">
+    <text x="48" y="886">SINGAPORE · 1.3521°N 103.8198°E</text>
+    <text x="1392" y="886" text-anchor="end">TIME 14:14 SGT</text>
+  </g>
+</svg>

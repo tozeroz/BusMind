@@ -1,134 +1,589 @@
+<!--
+  文件：src/modules/admin/components/AdminLinePage.vue
+  用途：管理端「公交线路」页面。
+  存放内容：线路筛选、分页表格、右侧选中面板、线路表单与站点管理入口。
+  实现功能：真实接入线路/站点 CRUD 与 LTA 诊断，按设计稿 07 重建纸面布局。
+-->
 <template>
-  <section class="admin-lines-page">
-    <form class="line-filter-panel" @submit.prevent="applyFilters">
-      <div class="filter-heading">
-        <div>
-          <p class="eyebrow">&#x7EBF;&#x8DEF;&#x7B5B;&#x9009;</p>
-          <h2>&#x5FEB;&#x901F;&#x627E;&#x5230;&#x76EE;&#x6807;&#x7EBF;&#x8DEF;</h2>
-        </div>
-        <span>{{ filteredLines.length }} / {{ allLines.length }} &#x6761;&#x7EBF;&#x8DEF;</span>
+  <section class="admin-page line-page">
+    <header class="page-head">
+      <div>
+        <h1 class="page-head__title">公交线路</h1>
+        <p class="page-head__sub">查看线路、起终点与站点详情。</p>
       </div>
-      <div class="filter-grid">
-        <label>
-          <span>&#x8FD0;&#x8425;&#x5546;</span>
-          <select v-model="filters.operator">
-            <option value="">&#x5168;&#x90E8;&#x8FD0;&#x8425;&#x5546;</option>
-            <option v-for="operator in operators" :key="operator" :value="operator">{{ operator }}</option>
-          </select>
-        </label>
-        <label>
-          <span>&#x7ECF;&#x8FC7;&#x7AD9;&#x70B9;</span>
-          <input v-model="filters.station" placeholder="Station name / code" />
-        </label>
-        <label>
-          <span>&#x7EBF;&#x8DEF;&#x540D;&#x79F0; / &#x7F16;&#x7801;</span>
-          <input v-model="filters.keyword" placeholder="Name / code / service no." />
-        </label>
-        <div class="filter-actions">
-          <button class="ghost-button" type="button" @click="resetFilters">&#x91CD;&#x7F6E;</button>
-          <button class="primary-button" type="submit" :disabled="filtering">
-            {{ filtering ? '\u7b5b\u9009\u4e2d...' : '\u5e94\u7528\u7b5b\u9009' }}
-          </button>
-        </div>
+      <div class="page-head__actions">
+        
+        <button class="btn btn--sm" type="button" :disabled="diagnosing" @click="runDiagnostic">
+          {{ diagnosing ? '诊断中…' : 'LTA 诊断' }}
+        </button>
+        <button class="btn btn--sm btn--primary" type="button" :disabled="loading" @click="refresh">
+          刷新
+        </button>
       </div>
-    </form>
+    </header>
 
-    <p v-if="errorMessage" class="form-tip">{{ errorMessage }}</p>
-    <div v-if="loading" class="line-page-state">&#x6B63;&#x5728;&#x52A0;&#x8F7D;&#x5168;&#x90E8;&#x7EBF;&#x8DEF;...</div>
+    <div class="line-workspace" :class="{ 'has-detail': selectedLine }">
+      <div class="line-left">
+        <section class="filter-block">
+          <div class="filter-head">
+            <p class="label">线路筛选 / FILTER</p>
+            <span class="tiny num">{{ filteredLines.length }} / {{ totalLines }} 条</span>
+          </div>
+          <div class="filter-grid">
+            <label class="field">
+              <span class="field__label">运营商</span>
+              <select v-model="filters.operator">
+                <option value="">全部运营商</option>
+                <option v-for="operator in operators" :key="operator" :value="operator">{{ operator }}</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">经过站点</span>
+              <input
+                v-model="filters.station"
+                type="text"
+                placeholder="站名 / 编码"
+                title="按线路起终点站名即时匹配"
+              />
+            </label>
+            <label class="field">
+              <span class="field__label">线路名称 / 编号</span>
+              <input v-model="filters.keyword" type="text" placeholder="名称 / 编号 / 服务号" />
+            </label>
+            <button class="btn filter-reset" type="button" @click="resetFilters">重置</button>
+          </div>
+        </section>
 
-    <section v-else class="line-workspace">
-      <article v-if="selectedLine" class="selected-line-detail">
-        <header class="selected-line-header">
-          <div>
-            <p class="eyebrow">&#x5F53;&#x524D;&#x7EBF;&#x8DEF;</p>
-            <h2>{{ selectedLine.line_name || selectedLine.service_no }}</h2>
-          </div>
-          <span class="status-chip">{{ statusText(selectedLine.status) }}</span>
-        </header>
-        <div class="selected-line-grid">
-          <div class="line-facts">
-            <dl>
-              <div><dt>&#x540D;&#x79F0; / &#x7F16;&#x7801; / &#x670D;&#x52A1;&#x53F7;</dt><dd>{{ value(selectedLine.line_name) }} / {{ value(selectedLine.line_code) }} / {{ value(selectedLine.service_no) }}</dd></div>
-              <div><dt>&#x8FD0;&#x8425;&#x5546; / &#x65B9;&#x5411;</dt><dd>{{ value(selectedLine.operator) }} / {{ directionText(selectedLine.direction) }}</dd></div>
-              <div><dt>&#x8D77;&#x70B9; / &#x7EC8;&#x70B9;</dt><dd>{{ value(selectedLine.start_station) }} &rarr; {{ value(selectedLine.end_station) }}</dd></div>
-              <div><dt>&#x603B;&#x7AD9;&#x6570; / &#x8DDD;&#x79BB;</dt><dd>{{ numberValue(selectedLine.total_stations) }} / {{ numberValue(selectedLine.distance_km) }} km</dd></div>
-              <div><dt>&#x9996;&#x73ED; / &#x672B;&#x73ED;</dt><dd>{{ value(selectedLine.first_departure_time) }} / {{ value(selectedLine.last_departure_time) }}</dd></div>
-              <div><dt>&#x53D1;&#x8F66;&#x95F4;&#x9694; / &#x72B6;&#x6001;</dt><dd>{{ numberValue(selectedLine.interval_minutes) }} min / {{ statusText(selectedLine.status) }}</dd></div>
-            </dl>
-            <section class="station-sequence">
-              <div><strong>&#x771F;&#x5B9E;&#x7AD9;&#x70B9;&#x987A;&#x5E8F;</strong><span>{{ selectedStations.length }} stops</span></div>
-              <ol v-if="selectedStations.length">
-                <li v-for="station in selectedStations.slice(0, 12)" :key="station.line_station_id || station.station_id">
-                  {{ station.station_name || station.stop_name || station.station_code }}
-                </li>
-              </ol>
-              <p v-else>&#x6682;&#x65E0;&#x7AD9;&#x70B9;&#x6570;&#x636E;</p>
-            </section>
-          </div>
-          <LineFrequencyChart :line="selectedLine" />
+        <div v-if="loading" class="line-table-shell">
+          <table class="data-table line-table">
+            <thead>
+              <tr>
+                <th>线路</th>
+                <th>服务号</th>
+                <th>起终点</th>
+                <th>站数</th>
+                <th>首末班</th>
+                <th class="ta-r">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="index in 9" :key="index">
+                <td><span class="skeleton skeleton-bar" style="width: 68%"></span></td>
+                <td><span class="skeleton skeleton-bar" style="width: 40%"></span></td>
+                <td><span class="skeleton skeleton-bar" style="width: 86%"></span></td>
+                <td><span class="skeleton skeleton-bar" style="width: 32%"></span></td>
+                <td><span class="skeleton skeleton-bar" style="width: 64%"></span></td>
+                <td><span class="skeleton skeleton-bar" style="width: 44%; margin-left: auto"></span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </article>
 
-      <div class="line-list-heading">
-        <div><p class="eyebrow">&#x5168;&#x90E8;&#x7EBF;&#x8DEF;</p><h2>{{ selectedLine ? '\u5176\u4ed6\u7ebf\u8def' : '\u7ebf\u8def\u5217\u8868' }}</h2></div>
-        <span v-if="detailLoading">&#x6B63;&#x5728;&#x8BFB;&#x53D6;&#x8BE6;&#x60C5;...</span>
-      </div>
-      <div class="admin-line-list">
-        <article
-          v-for="line in orderedLines"
-          :key="line.line_id"
-          :class="['admin-line-row', { 'is-selected': selectedLine && String(line.line_id) === String(selectedLine.line_id) }]"
-        >
-          <div class="line-primary">
-            <strong>{{ line.line_name || line.service_no || line.line_code }}</strong>
-            <span>{{ value(line.line_code) }} &middot; {{ value(line.service_no) }}</span>
+        <div v-else-if="error" class="table-fallback">
+          <div class="error-box">
+            <span class="mono">{{ error.code }} · LINES</span>
+            <span>{{ error.message }}</span>
           </div>
-          <div class="line-secondary">
-            <span>{{ value(line.operator) }}</span>
-            <span>{{ value(line.start_station) }} &rarr; {{ value(line.end_station) }}</span>
+          <button class="btn btn--sm" type="button" @click="refresh">重试</button>
+        </div>
+
+        <div v-else-if="!allLines.length" class="table-fallback">
+          <div class="state-block">
+            <p class="state-block__title">暂无线路</p>
+            <p class="state-block__text">接口没有返回线路数据。可以重新加载，或先创建一条线路。</p>
+            <div class="state-block__actions">
+              <button class="btn btn--sm btn--primary" type="button" @click="openCreate">新增线路 +</button>
+              <button class="btn btn--sm" type="button" @click="refresh">重新加载</button>
+            </div>
           </div>
-          <button class="ghost-button detail-button" type="button" :disabled="detailLoading" @click="selectLine(line)">
-            {{ selectedLine && String(line.line_id) === String(selectedLine.line_id) ? '\u5df2\u7f6e\u9876' : '\u8be6\u60c5' }}
-          </button>
-        </article>
-        <p v-if="!orderedLines.length" class="line-page-state">&#x6CA1;&#x6709;&#x627E;&#x5230;&#x5339;&#x914D;&#x7684;&#x7EBF;&#x8DEF;</p>
+        </div>
+
+        <div v-else-if="!filteredLines.length" class="table-fallback">
+          <div class="state-block">
+            <p class="state-block__title">没有符合条件的线路</p>
+            <p class="state-block__text">可以清空筛选条件后重试。</p>
+            <div class="state-block__actions">
+              <button class="btn btn--sm" type="button" @click="resetFilters">重置筛选</button>
+            </div>
+          </div>
+        </div>
+
+        <template v-else>
+          <div class="line-table-shell">
+            <table class="data-table line-table">
+              <thead>
+                <tr>
+                  <th>线路</th>
+                  <th>服务号</th>
+                  <th>起终点</th>
+                  <th>站数</th>
+                  <th>首末班</th>
+                  <th class="ta-r">状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="line in pagedLines"
+                  :key="line.line_id"
+                  :class="{ 'is-active': isSelected(line) }"
+                  tabindex="0"
+                  @click="selectLine(line)"
+                  @keydown.enter.prevent="selectLine(line)"
+                >
+                  <td class="cell-line">{{ lineName(line) }}</td>
+                  <td class="mono cell-service">{{ line.service_no || line.line_code || '—' }}</td>
+                  <td class="cell-route">
+                    <span>{{ line.start_station || '—' }}</span>
+                    <span class="route-arrow">→</span>
+                    <span>{{ line.end_station || '—' }}</span>
+                  </td>
+                  <td class="num cell-count">{{ stationCount(line) }}</td>
+                  <td class="mono cell-time">{{ firstLast(line) }}</td>
+                  <td class="ta-r cell-status" :class="{ 'is-stopped': !isRunning(line) }">
+                    {{ statusText(line.status) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="line-pager">
+            <span class="tiny num">{{ rangeLabel }}</span>
+            <div class="pager-actions">
+              <button class="btn-link btn-link--muted" type="button" :disabled="page <= 1" @click="page -= 1">
+                ← 上一页
+              </button>
+              <button class="btn-link" type="button" :disabled="page >= pageCount" @click="page += 1">
+                下一页 →
+              </button>
+            </div>
+          </footer>
+        </template>
       </div>
-    </section>
+
+      <LineDetailPanel
+        v-if="selectedLine"
+        :line="selectedLine"
+        :stations="selectedStations"
+        :loading="selectionLoading"
+        :error="stationError"
+        :busy="deleting || lineForm.submitting"
+        @close="closeSelection"
+        @edit="openEdit"
+        @delete="deleteOpen = true"
+        @create="openCreate"
+        @manage-stations="openStations"
+        @retry="selectLine(selectedLine)"
+      />
+    </div>
+
+    <LineFormSheet
+      v-if="lineForm.open"
+      :mode="lineForm.mode"
+      :line="lineForm.line"
+      :submitting="lineForm.submitting"
+      :error="lineForm.error"
+      @close="closeLineForm"
+      @submit="submitLineForm"
+    />
+
+    <StationManageSheet
+      v-if="stationSheetOpen && selectedLine"
+      :line="selectedLine"
+      @close="stationSheetOpen = false"
+      @changed="refreshSelectedStations"
+    />
+
+    <AdminConfirm
+      v-if="deleteOpen && selectedLine"
+      title="删除线路？"
+      :message="`将删除 ${lineName(selectedLine)} 及其站点关联，操作不可撤销。`"
+      confirm-text="删除线路"
+      :busy="deleting"
+      @cancel="deleteOpen = false"
+      @confirm="confirmDelete"
+    />
+
+    <AdminFeedback :feedback="feedback" />
   </section>
 </template>
 
 <script setup>
-import LineFrequencyChart from './LineFrequencyChart.vue'
+import { reactive, ref } from 'vue'
+import { getApiHealth } from '@/api/health'
+import { getApiErrorMessage, unwrapData } from '@/api/response'
+import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminLines } from '@/modules/admin/composables/useAdminLines'
+import AdminConfirm from './AdminConfirm.vue'
+import AdminFeedback from './AdminFeedback.vue'
+import LineDetailPanel from './LineDetailPanel.vue'
+import LineFormSheet from './LineFormSheet.vue'
+import StationManageSheet from './StationManageSheet.vue'
+
+const emit = defineEmits(['data-changed'])
 
 const {
-  filters, allLines, filteredLines, orderedLines, selectedLine, selectedStations,
-  operators, loading, filtering, detailLoading, errorMessage,
-  applyFilters, resetFilters, selectLine
+  filters,
+  allLines,
+  totalLines,
+  loading,
+  error,
+  page,
+  pageCount,
+  pagedLines,
+  rangeLabel,
+  operators,
+  filteredLines,
+  selectedLine,
+  selectedStations,
+  selectionLoading,
+  stationError,
+  loadLines,
+  closeSelection,
+  selectLine,
+  refreshSelectedStations,
+  createLineRecord,
+  updateLineRecord,
+  deleteLineRecord,
+  resetFilters
 } = useAdminLines()
 
-const value = (input) => input || '--'
-const numberValue = (input) => Number.isFinite(Number(input)) ? Number(input) : '--'
-const directionText = (input) => input === 1 ? '\u53bb\u7a0b' : input === 2 ? '\u8fd4\u7a0b' : value(input)
-const statusText = (input) => ({ running: '\u8fd0\u884c\u4e2d', active: '\u8fd0\u884c\u4e2d', suspended: '\u6682\u505c', inactive: '\u505c\u8fd0' }[input] || value(input))
+const { feedback, notify, notifyError } = useAdminFeedback()
+
+const diagnosing = ref(false)
+const deleting = ref(false)
+const deleteOpen = ref(false)
+const stationSheetOpen = ref(false)
+const lineForm = reactive({
+  open: false,
+  mode: 'create',
+  line: null,
+  submitting: false,
+  error: ''
+})
+
+const isSelected = (line) => String(selectedLine.value?.line_id) === String(line.line_id)
+const lineName = (line) => line?.line_name || `Line ${line?.line_code || line?.line_id || '—'}`
+const stationCount = (line) => {
+  const count = Number(line?.total_stations)
+  return Number.isFinite(count) && count > 0 ? String(count) : '—'
+}
+const isRunning = (line) => ['running', 'active'].includes(String(line?.status || '').toLowerCase())
+const statusText = (status) => (['running', 'active'].includes(String(status || '').toLowerCase())
+  ? '运营中'
+  : '已停运')
+const firstLast = (line) => {
+  const first = line?.first_departure_time ? String(line.first_departure_time).slice(0, 5) : ''
+  const last = line?.last_departure_time ? String(line.last_departure_time).slice(0, 5) : ''
+  return first && last ? `${first}–${last}` : (first || last || '—')
+}
+
+function refresh() {
+  loadLines({ selectFirst: !selectedLine.value, preserveSelection: true })
+}
+
+function openCreate() {
+  lineForm.mode = 'create'
+  lineForm.line = null
+  lineForm.error = ''
+  lineForm.open = true
+}
+
+function openEdit() {
+  lineForm.mode = 'edit'
+  lineForm.line = { ...(selectedLine.value || {}) }
+  lineForm.error = ''
+  lineForm.open = true
+}
+
+function closeLineForm() {
+  if (lineForm.submitting) return
+  lineForm.open = false
+}
+
+async function submitLineForm(payload) {
+  lineForm.submitting = true
+  lineForm.error = ''
+  try {
+    if (lineForm.mode === 'create') {
+      await createLineRecord(payload)
+      notify('线路已创建')
+    } else {
+      await updateLineRecord(selectedLine.value.line_id, payload)
+      notify('线路已更新')
+    }
+    lineForm.open = false
+    emit('data-changed')
+  } catch (submitError) {
+    lineForm.error = getApiErrorMessage(submitError, '保存线路失败')
+  } finally {
+    lineForm.submitting = false
+  }
+}
+
+async function confirmDelete() {
+  if (!selectedLine.value) return
+  deleting.value = true
+  try {
+    await deleteLineRecord(selectedLine.value.line_id)
+    deleteOpen.value = false
+    notify('线路已删除')
+    emit('data-changed')
+  } catch (deleteError) {
+    notifyError(deleteError, '删除线路失败')
+    deleteOpen.value = false
+  } finally {
+    deleting.value = false
+  }
+}
+
+function openStations() {
+  if (selectedLine.value) stationSheetOpen.value = true
+}
+
+async function runDiagnostic() {
+  diagnosing.value = true
+  try {
+    const response = await getApiHealth()
+    const data = unwrapData(response, {}) || {}
+    const label = [data.status, data.version].filter(Boolean).join(' · ') || 'ok'
+    notify(`健康检查通过 · ${label}`, 'ok')
+  } catch (diagnosticError) {
+    notify(`健康检查失败 · ${getApiErrorMessage(diagnosticError, '服务不可用')}`, 'error')
+  } finally {
+    diagnosing.value = false
+  }
+}
 </script>
 
 <style scoped>
-.admin-lines-page { min-height:0; height:calc(100% + 8px); margin-top:-8px; display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:14px; overflow:hidden; color:#f7fbff; }
-.line-filter-panel,.selected-line-detail,.line-workspace { border:1px solid rgba(255,255,255,.2); border-radius:10px; background:rgba(69,107,147,.4); backdrop-filter:blur(18px); }
-.line-filter-panel { padding:16px 18px; }
-.filter-heading,.selected-line-header,.line-list-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
-.filter-heading h2,.filter-heading p,.selected-line-header h2,.selected-line-header p,.line-list-heading h2,.line-list-heading p { margin:0; }
-.filter-heading h2,.line-list-heading h2 { margin-top:4px; font-size:20px; }.filter-heading>span,.line-list-heading>span { color:rgba(255,255,255,.65); font-size:12px; }
-.filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:12px; align-items:end; margin-top:14px; }
-.filter-grid label { display:grid; gap:6px; color:rgba(255,255,255,.7); font-size:12px; }.filter-grid input,.filter-grid select { width:100%; min-height:40px; border:1px solid rgba(255,255,255,.24); border-radius:8px; padding:0 11px; color:#fff; background:rgba(17,45,76,.58); }.filter-grid option { color:#172c46; }
-.filter-actions { display:flex; gap:8px; }.filter-actions button { min-height:40px; white-space:nowrap; }.primary-button { border:0; border-radius:8px; padding:0 15px; color:#143149; font-weight:800; background:#8de4ce; cursor:pointer; }
-.line-workspace { min-height:0; display:flex; flex-direction:column; gap:14px; padding:16px; overflow:auto; scrollbar-gutter:stable; }
-.selected-line-detail { flex:0 0 auto; padding:18px; background:rgba(52,92,132,.62); }.selected-line-header { align-items:center; margin-bottom:14px; }.selected-line-header h2 { margin-top:4px; font-size:24px; }.status-chip { border-radius:999px; padding:7px 12px; color:#b9f3de; background:rgba(60,186,150,.16); }
-.selected-line-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr); gap:16px; align-items:start; }.line-facts { min-width:0; }.line-facts dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:0; }.line-facts dl>div { min-height:68px; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:11px 13px; background:rgba(255,255,255,.06); }.line-facts dt { color:rgba(255,255,255,.58); font-size:11px; }.line-facts dd { margin:7px 0 0; font-size:13px; font-weight:750; line-height:1.4; }
-.station-sequence { margin-top:10px; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:12px 14px; background:rgba(255,255,255,.05); }.station-sequence>div { display:flex; justify-content:space-between; gap:12px; }.station-sequence span,.station-sequence p { color:rgba(255,255,255,.6); font-size:11px; }.station-sequence ol { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 0; padding:0; list-style:none; }.station-sequence li { border-radius:999px; padding:5px 9px; color:rgba(255,255,255,.78); font-size:10px; background:rgba(255,255,255,.08); }
-.line-list-heading { flex:0 0 auto; align-items:end; }.admin-line-list { display:grid; gap:8px; }.admin-line-row { display:grid; grid-template-columns:minmax(180px,.7fr) minmax(280px,1.3fr) auto; gap:16px; align-items:center; min-height:66px; border:1px solid rgba(255,255,255,.15); border-radius:9px; padding:10px 12px 10px 16px; background:rgba(255,255,255,.065); }.admin-line-row.is-selected { border-color:rgba(105,225,194,.62); background:rgba(72,170,151,.14); order:-1; }.line-primary,.line-secondary { display:grid; gap:5px; min-width:0; }.line-primary span,.line-secondary { color:rgba(255,255,255,.62); font-size:11px; }.line-secondary span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.detail-button { min-width:76px; }
-.line-page-state { display:grid; min-height:100px; place-items:center; color:rgba(255,255,255,.65); }.eyebrow { color:#9fe7d4; font-size:11px; font-weight:800; letter-spacing:.12em; }
-@media(max-width:1100px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.selected-line-grid{grid-template-columns:1fr}.admin-line-row{grid-template-columns:1fr auto}.line-secondary{grid-column:1/-1;grid-row:2}}
-@media(max-width:720px){.filter-grid,.line-facts dl{grid-template-columns:1fr}.filter-actions{justify-content:flex-end}.admin-line-row{grid-template-columns:1fr auto}.selected-line-detail{padding:13px}}
+.line-page {
+  min-width: 0;
+}
+
+.line-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 22px;
+  align-items: stretch;
+}
+
+.line-workspace.has-detail {
+  grid-template-columns: minmax(0, 1fr) 424px;
+}
+
+.line-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-block {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  gap: 24px;
+  align-items: end;
+  margin-top: 20px;
+}
+
+.filter-reset {
+  height: 36px;
+  padding: 0 16px;
+  margin-bottom: 1px;
+}
+
+.line-table-shell {
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.line-table {
+  table-layout: fixed;
+}
+
+.line-table th {
+  padding-bottom: 10px;
+}
+
+.line-table th:nth-child(1) {
+  width: 24%;
+}
+
+.line-table th:nth-child(2) {
+  width: 11%;
+}
+
+.line-table th:nth-child(3) {
+  width: 34%;
+}
+
+.line-table th:nth-child(4) {
+  width: 9%;
+}
+
+.line-table th:nth-child(5) {
+  width: 15%;
+}
+
+.line-table th:nth-child(6) {
+  width: 7%;
+}
+
+.line-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.line-table tbody td:first-child {
+  border-left: 2px solid transparent;
+  padding-left: 12px;
+}
+
+.line-table tbody tr.is-active {
+  background: var(--paper-deep);
+}
+
+.line-table tbody tr.is-active td:first-child {
+  border-left-color: var(--ink);
+}
+
+.line-table tbody tr.is-active .cell-line {
+  font-weight: 700;
+}
+
+.cell-line {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-service {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.cell-route {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-arrow {
+  margin: 0 5px;
+  color: var(--muted);
+}
+
+.cell-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.cell-time {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.cell-status {
+  font-size: 9.5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cell-status.is-stopped {
+  color: var(--muted);
+}
+
+.ta-r {
+  text-align: right;
+}
+
+.skeleton-bar {
+  display: block;
+  height: 10px;
+}
+
+.line-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 18px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.table-fallback {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-fallback .btn {
+  justify-self: start;
+}
+
+@media (max-width: 1180px) {
+  .line-workspace.has-detail {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .filter-grid {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .line-workspace.has-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-reset {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 680px) {
+  .page-head__actions {
+    flex-wrap: wrap;
+  }
+
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .line-table th:nth-child(5),
+  .line-table td:nth-child(5) {
+    display: none;
+  }
+}
 </style>

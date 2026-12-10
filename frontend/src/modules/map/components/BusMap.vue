@@ -12,14 +12,6 @@
       <strong>地图加载中</strong>
       <p>{{ mapLoadingText }}</p>
     </div>
-    <div v-if="isTrafficHeatmapVisible" class="traffic-heatmap-legend" aria-label="交通拥堵热力图图例">
-      <strong>道路拥堵</strong>
-      <span><i class="is-free"></i>畅通</span>
-      <span><i class="is-slow"></i>缓行</span>
-      <span><i class="is-congested"></i>拥堵</span>
-      <span><i class="is-severe"></i>严重</span>
-      <span><i class="is-no-data"></i>暂无数据</span>
-    </div>
   </div>
 </template>
 
@@ -30,10 +22,12 @@ import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { getMapLines, getMapStations, getRoadSegments } from '@/api/map'
+import { getLocationMapStations } from '@/api/location'
+import { getRealtimeVehicles } from '@/api/vehicle'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
 
-const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded'])
+const emit = defineEmits(['select-stop', 'select-stop-destination', 'select-route', 'load-error', 'initial-data-loaded', 'vehicles-updated', 'blank-click'])
 
 const mapContainer = ref(null)
 const isTrafficHeatmapVisible = ref(false)
@@ -56,6 +50,10 @@ let isStopBoundsFitted = false
 let selectedStopForRoutes = null
 let selectedStopFeatureId = null
 let areRoutesVisible = false
+let areStopsVisible = true
+let areVehiclesVisible = false
+let vehicleRefreshTimer = null
+let vehicleLineFilter = null
 
 const emptyFeatureCollection = {
   type: 'FeatureCollection',
@@ -72,18 +70,19 @@ if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'lines')) mapDataCache.l
 if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'linesPromise')) mapDataCache.linesPromise = null
 globalThis.__busmindMapDataCache = mapDataCache
 
-const routeRed = '#e11d2e'
-const routeMuted = '#4f8fc0'
-const routePalette = ['#FDE14E', '#FDE14E', '#F58329', '#BE9106', '#D6CB00', '#5d9eb7', '#8cb6c6', '#72c0cf', '#5798d0']
-const routeColorExpression = ['coalesce', ['get', 'display_color'], routeMuted]
-const routeBg = '#ffffff'
-const stopFill = '#e11d2e'
-const stopDefaultFill = '#2f80ed'
-const stopStroke = '#e11d2e'
-const stopMutedStroke = '#e11d2e'
-const stopPriorityColorExpression = ['case', ['boolean', ['get', 'is_priority_stop'], false], stopFill, stopDefaultFill]
+const routeRed = '#0D0D0E'
+const routeMuted = '#2A2A2C'
+const routePalette = ['#2A2A2C', '#33333A', '#3B3B41', '#262629', '#44444A', '#4E4E54', '#585860', '#62626A', '#6C6C74']
+// 车辆按线路着色：在纸面墨色体系里选一组低饱和但彼此可辨的颜色。
+const vehiclePalette = ['#1F5FBF', '#C2410C', '#2F7D4F', '#6D28D9', '#B21E5A', '#0E7490', '#A16207', '#4B5563']
+const routeColorExpression = '#232326'
+const routeBg = '#F3F1EB'
+// 站点统一图标：纸白圆面 + 墨色描边，不再按优先站/枢纽区分。
+const stopSurfaceColor = '#FBFAF7'
+const stopStroke = '#0D0D0E'
+const stopMutedStroke = '#6B6B6E'
 const stopsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 1, 15, 1]
-const stopsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 0.3, 15, 0.3]
+const stopsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 0.45, 15, 0.45]
 const stopLabelsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 1, 16, 1, 17, 1]
 const stopLabelsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 15, 0.3, 16, 0.3, 17, 0.3]
 
@@ -126,7 +125,6 @@ function setLayerPaintProperty(layerId, property, value) {
 
 function setStopsDimmed(isDimmed) {
   setLayerPaintProperty('stops', 'circle-opacity', isDimmed ? stopsDimmedOpacityByZoom : stopsOpacityByZoom)
-  setLayerPaintProperty('stops-detail', 'circle-opacity', isDimmed ? ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 0.18, 17, 0.28] : ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 0.95])
   setLayerPaintProperty('stop-labels', 'text-opacity', isDimmed ? stopLabelsDimmedOpacityByZoom : stopLabelsOpacityByZoom)
 }
 function setSelectedStopState(stopId) {
@@ -438,40 +436,152 @@ function coordinatesConnect(first, second) {
   return Math.abs(first[0] - second[0]) < 0.000001 && Math.abs(first[1] - second[1]) < 0.000001
 }
 
-function interpolateCatmullRom(p0, p1, p2, p3, t) {
-  const t2 = t * t
-  const t3 = t2 * t
+const METERS_PER_DEGREE_LAT = 111320
 
-  return [
-    0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-    0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
-  ]
+function planarDistanceMeters(a, b) {
+  const midLat = ((a[1] + b[1]) / 2) * (Math.PI / 180)
+  const dx = (a[0] - b[0]) * METERS_PER_DEGREE_LAT * Math.cos(midLat)
+  const dy = (a[1] - b[1]) * METERS_PER_DEGREE_LAT
+  return Math.hypot(dx, dy)
+}
+
+/** 去掉重复点与过密的点，避免平滑时把 GPS 抖动放大成锯齿。 */
+function dedupeCoordinates(points, minMeters = 4) {
+  if (!points.length) return points
+  const kept = [points[0]]
+  for (let index = 1; index < points.length; index += 1) {
+    if (planarDistanceMeters(kept[kept.length - 1], points[index]) >= minMeters) kept.push(points[index])
+  }
+  const last = points[points.length - 1]
+  if (planarDistanceMeters(kept[kept.length - 1], last) > 0.5) kept.push(last)
+  return kept
+}
+
+/**
+ * 向心 Catmull-Rom（alpha = 0.5）：曲线严格穿过每个原始折点，
+ * 既能把折线抹顺，又不会像切角算法那样把线拉离线站点。
+ */
+function centripetalCatmullRom(points, samplesPerSegment = 6) {
+  if (points.length < 3) return points
+  const result = [points[0]]
+  const dist = (a, b) => Math.max(1e-6, Math.sqrt(planarDistanceMeters(a, b)))
+
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const p0 = points[index - 1] || points[index]
+    const p1 = points[index]
+    const p2 = points[index + 1]
+    const p3 = points[index + 2] || points[index + 1]
+
+    const t0 = 0
+    const t1 = t0 + dist(p0, p1)
+    const t2 = t1 + dist(p1, p2)
+    const t3 = t2 + dist(p2, p3)
+
+    let prev = p1
+    for (let step = 1; step <= samplesPerSegment; step += 1) {
+      const t = t1 + ((t2 - t1) * step) / samplesPerSegment
+      const lerp = (a, b, ta, tb) => {
+        const weight = (t - ta) / (tb - ta)
+        return [a[0] + (b[0] - a[0]) * weight, a[1] + (b[1] - a[1]) * weight]
+      }
+      const a1 = lerp(p0, p1, t0, t1)
+      const a2 = lerp(p1, p2, t1, t2)
+      const a3 = lerp(p2, p3, t2, t3)
+      const b1 = lerp(a1, a2, t0, t2)
+      const b2 = lerp(a2, a3, t1, t3)
+      const next = lerp(b1, b2, t1, t2)
+      if (planarDistanceMeters(prev, next) > 0.5) result.push(next)
+      prev = next
+    }
+  }
+
+  return result
 }
 
 function smoothRouteCoordinates(coordinates, options = {}) {
   const points = normalizeCoordinates(coordinates)
   if (points.length < 2) return points
-  if (points.length < 3 && !options.previousPoint && !options.nextPoint) return points
 
-  const smoothed = [points[0]]
-  const segmentSteps = Number(options.segmentSteps) || 8
+  const cleaned = dedupeCoordinates(points, Number(options.minMeters) || 4)
+  if (cleaned.length < 3) return cleaned
 
-  for (let index = 0; index < points.length - 1; index += 1) {
-    const p0 = index === 0
-      ? (options.previousPoint || points[0])
-      : points[index - 1]
-    const p1 = points[index]
-    const p2 = points[index + 1]
-    const p3 = index + 2 < points.length
-      ? points[index + 2]
-      : (options.nextPoint || points[points.length - 1])
+  // 点数越多采样越少，避免全量线路时几何膨胀；采样点始终穿过原始折点。
+  const samples = Number(options.iterations)
+    ? Math.max(3, Number(options.iterations) * 2)
+    : (cleaned.length > 800 ? 4 : cleaned.length > 200 ? 6 : 8)
+  return centripetalCatmullRom(cleaned, samples)
+}
 
-    for (let step = 1; step <= segmentSteps; step += 1) {
-      smoothed.push(interpolateCatmullRom(p0, p1, p2, p3, step / segmentSteps))
+// ---------------------- 热力分段贴合线路 ----------------------
+
+function nearestPointOnSegment(point, from, to) {
+  const latScale = METERS_PER_DEGREE_LAT
+  const lonScale = METERS_PER_DEGREE_LAT * Math.cos((point[1] * Math.PI) / 180)
+  const ax = (from[0] - point[0]) * lonScale
+  const ay = (from[1] - point[1]) * latScale
+  const bx = (to[0] - point[0]) * lonScale
+  const by = (to[1] - point[1]) * latScale
+  const dx = bx - ax
+  const dy = by - ay
+  const lengthSquared = dx * dx + dy * dy
+  const t = lengthSquared > 0 ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / lengthSquared)) : 0
+  return {
+    t,
+    distance: Math.hypot(ax + dx * t, ay + dy * t)
+  }
+}
+
+/** 把一个点投影到折线上，返回最近的点、所在段序号与段内比例。 */
+function projectOntoPolyline(point, coordinates) {
+  let best = null
+  for (let index = 0; index < coordinates.length - 1; index += 1) {
+    const from = coordinates[index]
+    const to = coordinates[index + 1]
+    const candidate = nearestPointOnSegment(point, from, to)
+    if (!best || candidate.distance < best.distance) {
+      best = {
+        index,
+        t: candidate.t,
+        distance: candidate.distance,
+        point: [
+          from[0] + (to[0] - from[0]) * candidate.t,
+          from[1] + (to[1] - from[1]) * candidate.t
+        ]
+      }
     }
   }
+  return best
+}
 
-  return smoothed
+/** 截取折线上 [start, end] 之间的一段，方向与起终点一致。 */
+function slicePolylineBetween(coordinates, start, end) {
+  if (!start || !end) return []
+  const forward = start.index < end.index || (start.index === end.index && start.t <= end.t)
+  const from = forward ? start : end
+  const to = forward ? end : start
+
+  const slice = [from.point]
+  for (let index = from.index + 1; index <= to.index; index += 1) slice.push(coordinates[index])
+  slice.push(to.point)
+  return dedupeCoordinates(slice, 2)
+}
+
+/** 把道路热力分段吸附到当前显示的线路几何上，保证热力带与线路完全重合。 */
+function snapSegmentToRoute(segment, coordinates) {
+  const lineId = Number(segment?.line_id)
+  if (!Number.isInteger(lineId) || lineId <= 0) return []
+  const routeFeature = findRouteFeature(lineId)
+  const routeCoordinates = routeFeature?.geometry?.coordinates
+  if (!Array.isArray(routeCoordinates) || routeCoordinates.length < 2) return []
+
+  const start = projectOntoPolyline(coordinates[0], routeCoordinates)
+  const end = projectOntoPolyline(coordinates[coordinates.length - 1], routeCoordinates)
+  if (!start || !end) return []
+  // 离线路太远的匹配（> 60m）说明吸附到了别的道路，宁可不画也不画偏。
+  if (start.distance > 60 || end.distance > 60) return []
+
+  const slice = slicePolylineBetween(routeCoordinates, start, end)
+  return slice.length >= 2 ? slice : []
 }
 
 function addRouteSources() {
@@ -505,8 +615,8 @@ function addRouteLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#f7fbff',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.2, 17, 8],
+      'line-color': '#F3F1EB',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.4, 14, 3.4, 17, 4.6],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.18]
     }
@@ -522,7 +632,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': routeColorExpression,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.8, 14, 3, 17, 4.2],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0, 17, 0.08]
     }
@@ -559,7 +669,7 @@ function addRouteLayers() {
     },
     paint: {
       'text-color': routeColorExpression,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 0.8,
       'text-opacity': 1
     }
@@ -574,8 +684,8 @@ function addRouteLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#f7fbff',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.2, 14, 7.8, 17, 10.5],
+      'line-color': '#F3F1EB',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 4.2, 17, 5.6],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.16]
     }
@@ -591,7 +701,7 @@ function addRouteLayers() {
     },
     paint: {
       'line-color': routeColorExpression,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 14, 4.5, 17, 6.4],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 14, 2.4, 17, 3.2],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0, 17, 0.02]
     }
@@ -613,7 +723,7 @@ function addRouteLayers() {
     },
     paint: {
       'text-color': routeColorExpression,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 1,
       'text-opacity': 1
     }
@@ -621,6 +731,7 @@ function addRouteLayers() {
 }
 
 function addTrafficHeatmapLayers() {
+  // 热力带比线路略宽一点点：底衬 + 彩色带都贴在线路上，避免"一半在路外"。
   map.addLayer({
     id: 'traffic-heatmap-bg',
     type: 'line',
@@ -630,10 +741,9 @@ function addTrafficHeatmapLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#ffffff',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.2, 14, 7.8, 17, 10.5],
-      'line-opacity': 0.92,
-      'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.16]
+      'line-color': '#FBFAF7',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.4, 14, 5.6, 17, 7.6],
+      'line-opacity': 0.95
     }
   })
 
@@ -647,9 +757,8 @@ function addTrafficHeatmapLayers() {
     },
     paint: {
       'line-color': ['coalesce', ['get', 'heat_color'], '#9CA3AF'],
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.6, 14, 4.5, 17, 6.4],
-      'line-opacity': ['case', ['boolean', ['get', 'is_stale'], false], 0.64, 0.98],
-      'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.02, 17, 0.06]
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.2, 14, 4, 17, 5.6],
+      'line-opacity': ['case', ['boolean', ['get', 'is_stale'], false], 0.7, 0.98]
     }
   })
 }
@@ -679,63 +788,35 @@ function addStopSources() {
 }
 
 function addStopLayers() {
+  // 点击热区：全缩放级别可用；半径随缩放收窄，密集站点时不至于一次点中三四个。
   map.addLayer({
     id: 'stops-hit',
     type: 'circle',
     source: 'stops',
-    minzoom: 12,
+    minzoom: 8,
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 12, 14, 17, 17, 23],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 9, 12, 10, 15, 13, 18, 16],
       'circle-color': '#000000',
       'circle-opacity': 0.01
     }
   })
 
-  map.addLayer({
-    id: 'stops-hub',
-    type: 'circle',
-    source: 'stops',
-    minzoom: 9,
-    maxzoom: 12,
-    filter: ['>=', ['to-number', ['get', 'service_count']], 3],
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 10.5, 2.8, 12, 3.4],
-      'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': '#ffffff',
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 11, 0.7],
-      'circle-opacity': 0.82
-    }
-  })
+  // 统一站点图标：所有站点（含枢纽、优先站）都是同一套纸色圆点 + 墨色描边，
+  // 只随缩放等比放大，不再按 is_priority_stop / service_count 区分外观。
   map.addLayer({
     id: 'stops',
     type: 'circle',
     source: 'stops',
-    minzoom: 9,
-    maxzoom: 15,
+    minzoom: 8,
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 11, 1, 13, 2, 14, 3.5, 15, 5],
-      'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#ffffff'],
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.5, 15, 1.5],
-      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.35, 15, 0.85],
-      'circle-opacity': stopsOpacityByZoom
-    }
-  })
-
-  map.addLayer({
-    id: 'stops-detail',
-    type: 'circle',
-    source: 'stops',
-    minzoom: 13.5,
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2, 15, 5, 17, 7],
-      'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#ffffff'],
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 1, 15, 2, 17, 3],
-      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.5, 0.62, 17, 0.9],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 12, 3, 15, 4.2, 18, 5.4],
+      'circle-color': stopSurfaceColor,
+      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], '#0D0D0E', '#0D0D0E'],
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 1, 15, 1.4, 18, 1.8],
       'circle-opacity': 1
     }
   })
+
   map.addLayer({
     id: 'stop-labels',
     type: 'symbol',
@@ -743,9 +824,9 @@ function addStopLayers() {
     minzoom: 15,
     layout: {
       'text-field': ['step', ['zoom'], ['get', 'station_code'], 16, ['format', ['get', 'station_code'], { 'font-scale': 0.8 }, '\n', {}, ['get', 'stop_name'], { 'font-scale': 1 }]],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 15, 14, 17, 17],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 15, 12, 17, 14],
       'text-anchor': 'left',
-      'text-offset': [0.8, 0],
+      'text-offset': [0.9, 0],
       'text-max-width': 14,
       'text-optional': true,
       'text-padding': 2,
@@ -753,24 +834,25 @@ function addStopLayers() {
       'text-ignore-placement': false
     },
     paint: {
-      'text-color': '#1f2937',
-      'text-halo-color': '#ffffff',
+      'text-color': '#101012',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 1.5,
       'text-halo-blur': 0.5,
       'text-opacity': stopLabelsOpacityByZoom
     }
   })
+
+  // 可达站点：与基础图标同形状，只加一圈更粗的墨环表示"当前站点的可达范围"。
   map.addLayer({
     id: 'stops-highlight',
     type: 'circle',
     source: 'stops-highlight',
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.5, 0.9, 11.5, 1.4, 13, 2, 15, 3.1, 17, 4.4],
-      'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': '#ffffff',
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10.5, 0, 14, 0.4, 17, 0.75],
-      'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 10.5, 0, 14, 0.34, 17, 0.62],
-      'circle-opacity': ['interpolate', ['linear'], ['zoom'], 10.5, 0.82, 14, 0.9, 17, 0.90]
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.4, 12, 4.4, 15, 5.8, 18, 7],
+      'circle-color': stopSurfaceColor,
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 1.8, 15, 2.2],
+      'circle-opacity': 1
     }
   })
 
@@ -779,13 +861,171 @@ function addStopLayers() {
     type: 'circle',
     source: 'stops-highlight-selected',
     paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.5, 4.5, 12, 6, 14, 8, 17, 11],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.5, 6, 12, 7, 14, 9, 17, 12],
       'circle-color': 'rgba(255,255,255,0)',
       'circle-stroke-color': stopStroke,
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10.5, 1.2, 12, 1.8, 14, 2.5, 17, 3.4],
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10.5, 1.2, 12, 1.6, 14, 2, 17, 2.6],
       'circle-opacity': 1
     }
   })
+}
+
+function lineColorForId(lineId) {
+  const id = Number(lineId)
+  if (!Number.isInteger(id) || id <= 0) return '#4B5563'
+  return vehiclePalette[id % vehiclePalette.length]
+}
+
+function addVehicleLayers() {
+  if (map.getSource('vehicles')) return
+
+  map.addSource('vehicles', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+
+  map.addLayer({
+    id: 'vehicles',
+    type: 'circle',
+    source: 'vehicles',
+    layout: { visibility: 'none' },
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.2, 14, 4.8, 17, 6.8],
+      'circle-color': ['coalesce', ['get', 'color'], '#4B5563'],
+      'circle-stroke-color': '#FBFAF7',
+      'circle-stroke-width': 1.4,
+      'circle-opacity': 0.95
+    }
+  })
+
+  // 车辆编号：放大到街区级别才出现，且只在不遮挡时显示，避免和站点标签互相挤压。
+  map.addLayer({
+    id: 'vehicle-labels',
+    type: 'symbol',
+    source: 'vehicles',
+    minzoom: 12.5,
+    layout: {
+      visibility: 'none',
+      'text-field': ['coalesce', ['get', 'label'], ['get', 'line_no']],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 9, 17, 11],
+      'text-offset': [0, 1.1],
+      'text-anchor': 'top',
+      'text-max-width': 8,
+      'text-optional': true,
+      'text-padding': 2,
+      'text-allow-overlap': false,
+      'text-ignore-placement': false
+    },
+    paint: {
+      'text-color': '#0D0D0E',
+      'text-halo-color': '#FBFAF7',
+      'text-halo-width': 1.8
+    }
+  })
+}
+
+function setStopsVisible(visible) {
+  areStopsVisible = Boolean(visible)
+  const value = areStopsVisible ? 'visible' : 'none'
+  ;['stops', 'stop-labels', 'stops-highlight', 'stops-highlight-selected'].forEach((id) => {
+    if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', value)
+  })
+}
+
+function setVehiclesVisible(visible) {
+  areVehiclesVisible = Boolean(visible)
+  const value = areVehiclesVisible ? 'visible' : 'none'
+  ;['vehicles', 'vehicle-labels'].forEach((id) => {
+    if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', value)
+  })
+
+  if (areVehiclesVisible) {
+    refreshVehicles()
+    if (!vehicleRefreshTimer) {
+      vehicleRefreshTimer = window.setInterval(refreshVehicles, 20000)
+    }
+  } else if (vehicleRefreshTimer) {
+    window.clearInterval(vehicleRefreshTimer)
+    vehicleRefreshTimer = null
+  }
+}
+
+/**
+ * 车辆只在"选中某条路线"时出现，并且只显示这条路线所经线路上的车。
+ * 传空数组或 null 表示没有任何选中路线 —— 直接隐藏车辆，不做全域展示。
+ */
+function syncVehiclesForRoutes(lineIds = null) {
+  const ids = (Array.isArray(lineIds) ? lineIds : [lineIds])
+    .map((value) => Number(value))
+    .filter((value) => Number.isInteger(value) && value > 0)
+  vehicleLineFilter = ids.length ? [...new Set(ids)] : null
+  const shouldShow = areRoutesVisible && vehicleLineFilter !== null && Boolean(map)
+  setVehiclesVisible(shouldShow)
+}
+
+function vehicleCoordinates(vehicle) {
+  const lat = Number(vehicle?.latitude ?? vehicle?.lat ?? vehicle?.current_lat ?? vehicle?.y)
+  const lng = Number(vehicle?.longitude ?? vehicle?.lng ?? vehicle?.lon ?? vehicle?.current_lng ?? vehicle?.x)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null
+  return [lng, lat]
+}
+
+/** 判断车辆是否落在当前选中线路附近（默认 1.5km），避免把整条长线的远端车辆也画进来。 */
+function isNearSelectedRoutes(coordinates) {
+  if (!vehicleLineFilter || !vehicleLineFilter.length) return true
+  const routeLines = vehicleLineFilter
+    .map((lineId) => findRouteFeature(Number(lineId)))
+    .map((feature) => feature?.geometry?.coordinates)
+    .filter((line) => Array.isArray(line) && line.length >= 2)
+  if (!routeLines.length) return true
+
+  const NEAR_METERS = 1500
+  return routeLines.some((line) => {
+    const nearest = projectOntoPolyline(coordinates, line)
+    return nearest ? nearest.distance <= NEAR_METERS : false
+  })
+}
+
+async function refreshVehicles() {
+  if (!areVehiclesVisible) return
+  try {
+    const params = vehicleLineFilter && vehicleLineFilter.length === 1
+      ? { line_id: vehicleLineFilter[0] }
+      : {}
+    const response = await getRealtimeVehicles(params)
+    const payload = response?.data ?? response
+    const rawList = Array.isArray(payload)
+      ? payload
+      : (payload?.vehicles || payload?.items || payload?.data || [])
+    const filter = vehicleLineFilter ? new Set(vehicleLineFilter.map(String)) : null
+    const features = []
+    for (const vehicle of Array.isArray(rawList) ? rawList : []) {
+      const coordinates = vehicleCoordinates(vehicle)
+      if (!coordinates) continue
+      const lineId = Number(vehicle.line_id ?? vehicle.lineId ?? 0)
+      if (filter && !filter.has(String(lineId))) continue
+      if (!isNearSelectedRoutes(coordinates)) continue
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates },
+        properties: {
+          vehicle_id: String(vehicle.vehicle_id ?? vehicle.id ?? ''),
+          line_id: lineId,
+          line_no: String(vehicle.line_no ?? vehicle.line_code ?? lineId ?? ''),
+          color: lineColorForId(lineId),
+          label: String(vehicle.vehicle_code ?? vehicle.plate_no ?? vehicle.vehicle_no ?? vehicle.vehicle_id ?? '')
+        }
+      })
+      if (features.length >= 400) break
+    }
+    if (map && map.getSource('vehicles')) {
+      setSourceData('vehicles', { type: 'FeatureCollection', features })
+    }
+    emit('vehicles-updated', features.length)
+  } catch (error) {
+    // 车辆图层属于可选增强，失败时保持静默，不影响地图主流程。
+  }
 }
 
 function registerPmtilesProtocol() {
@@ -881,6 +1121,7 @@ function focusRoutesByIds(routeIds, options = {}) {
     : null
 
   selectedStopForRoutes = null
+  areRoutesVisible = true
   setSelectedStopState(preservedStopId)
   setStopsDimmed(true)
 
@@ -894,6 +1135,8 @@ function focusRoutesByIds(routeIds, options = {}) {
 
   setSourceData('routes', emptyFeatureCollection)
   setSourceData('routes-path', createFeatureCollection(features))
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2])
+  setLayerPaintProperty('routes', 'line-opacity', 1)
   setSourceData('stops-highlight', createFeatureCollection([...routeStops.values()]))
   setSourceData(
     'stops-highlight-selected',
@@ -901,6 +1144,7 @@ function focusRoutesByIds(routeIds, options = {}) {
   )
 
   scheduleFocusOnCoordinates(coordinates, features.length > 1 ? 13.6 : 14)
+  syncVehiclesForRoutes(ids)
 
   return {
     ...features[0].properties,
@@ -976,6 +1220,8 @@ async function getCachedMapStations() {
   if (mapDataCache.stops) return mapDataCache.stops
   if (!mapDataCache.stopsPromise) {
     mapDataCache.stopsPromise = runWithRetry(() => getMapStations())
+      // /map/stations 失败时改用 /locations/map/stations 兜底。
+      .catch(() => getLocationMapStations())
       .then((response) => {
         const stations = response?.data?.stations || response?.data?.items || []
         const validStations = stations.filter((station) => Number.isFinite(Number(station.longitude)) && Number.isFinite(Number(station.latitude)))
@@ -1009,8 +1255,11 @@ async function loadRealBusStops() {
     emit('load-error', '地图站点加载失败，请检查后端和数据库。')
   }
 }
-function lineToFeature(line) {
-  const coordinates = smoothRouteCoordinates(Array.isArray(line.path_coordinates) ? line.path_coordinates : [])
+function lineToFeature(line, options = {}) {
+  const coordinates = smoothRouteCoordinates(
+    Array.isArray(line.path_coordinates) ? line.path_coordinates : [],
+    options.iterations ? { iterations: options.iterations } : { iterations: 4 }
+  )
   return {
     type: 'Feature',
     id: Number(line.line_id),
@@ -1170,7 +1419,10 @@ onMounted(() => {
     container: mapContainer.value,
     style: createProtomapsStyle(),
     center: [103.8198, 1.3521],
-    zoom: 11
+    zoom: 11,
+    // 首页有大量绝对定位浮层压在画布上，默认的 drawingBuffer 会被浏览器按“遮挡”
+    // 丢弃，导致浮层下方出现未绘制的空白竖条；保留缓冲区可避免该残影。
+    preserveDrawingBuffer: true
   })
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
@@ -1196,8 +1448,19 @@ onMounted(() => {
     addRouteLayers()
     addTrafficHeatmapLayers()
     addStopLayers()
+    addVehicleLayers()
     bindRouteLayerEvents()
     bindStopLayerEvents()
+    // 点击地图空白处（既不是站点也不是线路）时，通知页面收起详情。
+    map.on('click', (event) => {
+      const hitLayers = ['stops-hit', 'routes-hit'].filter((id) => map.getLayer(id))
+      if (!hitLayers.length) {
+        emit('blank-click')
+        return
+      }
+      const hits = map.queryRenderedFeatures(event.point, { layers: hitLayers })
+      if (!hits.length) emit('blank-click')
+    })
 
     if (busStopsGeoJSON.features.length) setSourceData('stops', busStopsGeoJSON)
     if (!isStopBoundsFitted && busStopsGeoJSON.features.length) {
@@ -1215,6 +1478,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (vehicleRefreshTimer) {
+    window.clearInterval(vehicleRefreshTimer)
+    vehicleRefreshTimer = null
+  }
+
   if (map) {
     map.remove()
     map = null
@@ -1263,23 +1531,50 @@ function showStationRoutes(stop) {
   selectedStopForRoutes = resolvedStop
   areRoutesVisible = true
   highlightStopReachableRoutes(resolvedStop)
+  // 一个站点可能有几十条经过线路，站点模式下再细一档，避免叠成黑块。
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 0.8, 14, 1.1, 17, 1.5])
+  setLayerPaintProperty('routes', 'line-opacity', 0.7)
+  // 站点模式会同时显示多条线路，不展示车辆；只有选中单条路线时才显示。
+  setVehiclesVisible(false)
   const feature = findStopFeature(resolvedStop.stop_id)
   if (feature) {
     scheduleFocusOnCoordinates([feature.geometry.coordinates], 15)
   }
 }
 
-function showAllRoutes() {
+async function showAllRoutes() {
   if (!map || !map.getSource('routes')) return
   hideTrafficHeatmap()
   selectedStopForRoutes = null
   areRoutesVisible = true
   setStopsDimmed(false)
   setSelectedStopState(null)
+
+  // 首次展开"全部线路"时先确保线路目录已加载，再用自带 path_coordinates 批量生成几何；
+  // 全量场景只做一轮平滑，避免上百条线路把主线程拖住。
+  await loadRealBusRoutes().catch(() => {})
+  const catalogLines = (mapDataCache.lines || []).filter(lineHasPath)
+  if (catalogLines.length) {
+    const missingFeatures = catalogLines
+      .filter((line) => !findRouteFeature(Number(line.line_id)))
+      .map((line) => lineToFeature(line, { iterations: 2 }))
+    if (missingFeatures.length) {
+      busRoutesGeoJSON = createFeatureCollection([
+        ...busRoutesGeoJSON.features,
+        ...missingFeatures
+      ])
+    }
+  }
+
   setSourceData('routes', busRoutesGeoJSON)
+  // 全量线路时压淡一层，避免几百条墨线糊成一片；聚焦单条线路时再恢复不透明。
+  setLayerPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 10, 1.1, 14, 1.6, 17, 2.2])
+  setLayerPaintProperty('routes', 'line-opacity', 0.45)
   setSourceData('routes-path', emptyFeatureCollection)
   setSourceData('stops-highlight', emptyFeatureCollection)
   setSourceData('stops-highlight-selected', emptyFeatureCollection)
+  // 总览全部线路时不显示车辆，避免上百个点糊满地图。
+  setVehiclesVisible(false)
 }
 
 function hideRoutes() {
@@ -1291,6 +1586,7 @@ function hideRoutes() {
   setSourceData('routes-path', emptyFeatureCollection)
   setSourceData('stops-highlight', emptyFeatureCollection)
   setSourceData('stops-highlight-selected', emptyFeatureCollection)
+  setVehiclesVisible(false)
 }
 
 function showTrafficHeatmap(segments = []) {
@@ -1303,21 +1599,12 @@ function showTrafficHeatmap(segments = []) {
   const features = preparedSegments.flatMap(({ segment, coordinates }, index) => {
     if (coordinates.length < 2) return []
 
-    const previousCoordinates = preparedSegments[index - 1]?.coordinates || []
-    const nextCoordinates = preparedSegments[index + 1]?.coordinates || []
-    const previousPoint = previousCoordinates.length >= 2
-      && coordinatesConnect(previousCoordinates[previousCoordinates.length - 1], coordinates[0])
-      ? previousCoordinates[previousCoordinates.length - 2]
-      : null
-    const nextPoint = nextCoordinates.length >= 2
-      && coordinatesConnect(coordinates[coordinates.length - 1], nextCoordinates[0])
-      ? nextCoordinates[1]
-      : null
-    const smoothedCoordinates = smoothRouteCoordinates(coordinates, {
-      previousPoint,
-      nextPoint,
-      segmentSteps: 8
-    })
+    // 优先把道路分段吸附到当前线路几何上；吸附失败（没有对应线路或偏离过远）
+    // 才退回道路自身几何，保证"有线必贴合"。
+    const snappedCoordinates = snapSegmentToRoute(segment, coordinates)
+    const smoothedCoordinates = snappedCoordinates.length >= 2
+      ? snappedCoordinates
+      : smoothRouteCoordinates(coordinates)
 
     return [{
       type: 'Feature',
@@ -1364,6 +1651,8 @@ defineExpose({
   hideRoutes,
   showTrafficHeatmap,
   hideTrafficHeatmap,
+  setStopsVisible,
+  setVehiclesVisible,
   getStopRoutes
 })
 </script>
@@ -1381,6 +1670,29 @@ defineExpose({
   height: 100%;
 }
 
+.bus-map :deep(.maplibregl-ctrl-group) {
+  border-radius: 0;
+  background: var(--card, #fbfaf7);
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  box-shadow: none;
+}
+
+.bus-map :deep(.maplibregl-ctrl-group button + button) {
+  border-top: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+}
+
+.bus-map :deep(.maplibregl-ctrl-attrib) {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  background: rgba(251, 250, 247, 0.86);
+  border-radius: 0;
+  color: var(--muted, #6b6b6e);
+}
+
+.bus-map :deep(.maplibregl-ctrl-attrib a) {
+  color: var(--muted, #6b6b6e);
+}
+
 .map-loading-overlay {
   position: absolute;
   z-index: 6;
@@ -1390,33 +1702,32 @@ defineExpose({
   justify-items: center;
   gap: 8px;
   min-width: 220px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 14px;
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  border-radius: 0;
   padding: 18px 24px;
-  color: #123353;
+  color: var(--ink, #0d0d0e);
   text-align: center;
-  background: rgba(248, 252, 255, 0.92);
-  box-shadow: 0 16px 44px rgba(12, 38, 70, 0.24);
-  backdrop-filter: blur(14px);
+  background: var(--card, #fbfaf7);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
 .map-loading-overlay strong {
-  font-size: 15px;
+  font-size: 13px;
+  letter-spacing: 0.4px;
 }
 
 .map-loading-overlay p {
   margin: 0;
-  color: #47647f;
-  font-size: 12px;
+  color: var(--muted, #6b6b6e);
+  font-size: 11px;
 }
 
 .map-loading-spinner {
-  width: 26px;
-  height: 26px;
-  border: 3px solid rgba(47, 128, 237, 0.22);
-  border-top-color: #2f80ed;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(13, 13, 14, 0.16);
+  border-top-color: var(--ink, #0d0d0e);
   border-radius: 50%;
   animation: map-loading-spin 0.8s linear infinite;
 }
@@ -1434,13 +1745,11 @@ defineExpose({
   align-items: center;
   gap: 9px;
   max-width: calc(100% - 40px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  border-radius: 0;
   padding: 7px 11px;
-  color: #334155;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-  backdrop-filter: blur(14px);
+  color: var(--muted, #6b6b6e);
+  background: var(--card, #fbfaf7);
   transform: translateX(-50%);
 }
 
@@ -1451,8 +1760,11 @@ defineExpose({
 
 .traffic-heatmap-legend strong {
   margin-right: 2px;
-  color: #0f172a;
-  font-size: 10px;
+  color: var(--ink, #0d0d0e);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-weight: 400;
 }
 
 .traffic-heatmap-legend span {
@@ -1464,8 +1776,8 @@ defineExpose({
 
 .traffic-heatmap-legend i {
   width: 15px;
-  height: 4px;
-  border-radius: 999px;
+  height: 3px;
+  border-radius: 0;
 }
 
 .traffic-heatmap-legend .is-free { background: #22C55E; }

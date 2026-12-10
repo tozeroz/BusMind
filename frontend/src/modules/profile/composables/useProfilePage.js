@@ -10,6 +10,7 @@ import {
   clearAuthToken,
   deleteUserFavorite,
   getCurrentUser,
+  getStoredUser,
   getUserFavorites,
   getUserQueryHistory,
   saveCurrentUser,
@@ -21,7 +22,7 @@ import { clearLocalQueryHistory } from '@/modules/profile/utils/localQueryHistor
 
 export function useProfilePage() {
   const router = useRouter()
-  const user = reactive({})
+  const user = reactive(getStoredUser() || {})
   const favorites = ref([])
   const histories = ref([])
   const loading = ref(false)
@@ -33,20 +34,35 @@ export function useProfilePage() {
   const travelProfile = ref(null)
   const preferenceForm = reactive({ enabled: true, preference: null })
   const preferenceSaving = ref(false)
+  const preferenceMessage = ref('')
+  const preferenceError = ref(false)
 
   function syncPreferences(data) {
     travelProfile.value = data
     Object.assign(preferenceForm, data.settings)
   }
 
+  function handleAuthExpired(error) {
+    if (error?.response?.status !== 401) return false
+    // 登录态失效时不再展示任何用户数据，只保留重新登录引导。
+    clearAuthToken()
+    clearUserData()
+    authExpired.value = true
+    return true
+  }
+
   async function savePreferences(reset = false) {
     preferenceSaving.value = true
+    preferenceMessage.value = ''
+    preferenceError.value = false
     try {
       const response = await saveTravelPreferences(reset ? { enabled: true, preference: null } : { ...preferenceForm })
       syncPreferences(response.data)
-      message.value = reset ? '手动偏好已重置，恢复从历史分析。' : '出行偏好已保存，下次路线查询生效。'
+      preferenceMessage.value = reset ? '手动偏好已重置，恢复从历史分析。' : '出行偏好已保存，下次路线查询生效。'
     } catch (error) {
-      message.value = getApiErrorMessage(error, '偏好保存失败')
+      if (handleAuthExpired(error)) return
+      preferenceError.value = true
+      preferenceMessage.value = getApiErrorMessage(error, '偏好保存失败')
     } finally { preferenceSaving.value = false }
   }
 
@@ -56,13 +72,15 @@ export function useProfilePage() {
       syncPreferences((await clearRouteSelections()).data)
       histories.value = histories.value.filter(item => item.query_type !== 'route_selection')
       message.value = '实际选择历史已清除；手动偏好和收藏仍保留。'
-    } catch (error) { message.value = getApiErrorMessage(error, '历史清除失败') }
-    finally { preferenceSaving.value = false }
+    } catch (error) {
+      if (handleAuthExpired(error)) return
+      message.value = getApiErrorMessage(error, '历史清除失败')
+    } finally { preferenceSaving.value = false }
   }
 
   const displayName = computed(() => user.nickname || user.username || '乘客')
   const avatarText = computed(() => displayName.value.slice(0, 1).toUpperCase())
-  const roleText = computed(() => user.role === 'admin' ? '管理员' : '客户端用户')
+  const roleText = computed(() => user.role === 'admin' ? '管理员 · ADMIN' : '乘客 · PASSENGER')
 
   function syncForm() {
     Object.assign(profileForm, {
@@ -84,7 +102,11 @@ export function useProfilePage() {
   async function loadProfile() {
     loading.value = true
     message.value = ''
+    preferenceMessage.value = ''
+    preferenceError.value = false
     authExpired.value = false
+
+
     try {
       const [userResponse, favoritesResponse, historyResponse, preferenceResponse] = await Promise.all([
         getCurrentUser(),
@@ -98,14 +120,7 @@ export function useProfilePage() {
       syncPreferences(preferenceResponse.data)
       syncForm()
     } catch (error) {
-      if (error?.response?.status === 401) {
-        // 登录态失效时不再展示任何用户数据，只保留重新登录引导。
-        clearAuthToken()
-        clearUserData()
-        authExpired.value = true
-        message.value = '登录已失效，请重新登录。'
-        return
-      }
+      if (handleAuthExpired(error)) return
       message.value = getApiErrorMessage(error, '个人数据加载失败')
     } finally {
       loading.value = false
@@ -114,6 +129,12 @@ export function useProfilePage() {
 
   function goToLogin() {
     router.push({ path: '/login', query: { redirect: '/profile' } })
+  }
+
+  function logout() {
+    clearAuthToken()
+    clearUserData()
+    router.push({ path: '/login' })
   }
 
   async function saveProfile() {
@@ -126,6 +147,7 @@ export function useProfilePage() {
       editing.value = false
       message.value = '资料已更新。'
     } catch (error) {
+      if (handleAuthExpired(error)) return
       message.value = getApiErrorMessage(error, '资料更新失败')
     } finally {
       saving.value = false
@@ -143,6 +165,7 @@ export function useProfilePage() {
       favorites.value = favorites.value.filter((item) => Number(item.favorite_id) !== Number(favoriteId))
       message.value = '已取消收藏。'
     } catch (error) {
+      if (handleAuthExpired(error)) return
       message.value = getApiErrorMessage(error, '取消收藏失败')
     }
   }
@@ -152,7 +175,8 @@ export function useProfilePage() {
   return {
     user, favorites, histories, loading, saving, editing, authExpired, message, profileForm,
     displayName, avatarText, roleText,
-    loadProfile, goToLogin, saveProfile, cancelEdit, removeFavorite,
-    travelProfile, preferenceForm, preferenceSaving, savePreferences, clearSelections
+    loadProfile, goToLogin, logout, saveProfile, cancelEdit, removeFavorite,
+    travelProfile, preferenceForm, preferenceSaving, preferenceMessage, preferenceError,
+    savePreferences, clearSelections
   }
 }

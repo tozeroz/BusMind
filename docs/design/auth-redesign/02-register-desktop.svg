@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="智行公交 BusMind 注册页设计稿（桌面 1440x900）">
+  <title>BusMind 注册页 · 桌面 1440×900</title>
+  <defs>
+    <filter id="grainPoster2" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <clipPath id="posterClip2"><rect x="48" y="48" width="560" height="804"/></clipPath>
+  </defs>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <!-- ================= LEFT POSTER ================= -->
+  <rect x="48" y="48" width="560" height="804" fill="#0D0D0E"/>
+  <g clip-path="url(#posterClip2)">
+    <g stroke="#EFEDE6" stroke-width="1" fill="none">
+      <path d="M60 250 L228 250 L330 186 L478 186 L560 236" opacity="0.16"/>
+      <path d="M60 372 L196 372 L292 452 L448 452 L540 400" opacity="0.13"/>
+      <path d="M128 130 L128 316 L222 396 L222 548" opacity="0.12"/>
+      <path d="M356 100 L356 268 L444 342 L444 508" opacity="0.12"/>
+      <path d="M60 486 L236 486 L320 528" stroke="#F4F2EB" stroke-width="6" opacity="0.88"/>
+      <path d="M60 486 L236 486 L320 528" stroke="#0D0D0E" stroke-width="2" opacity="0.3"/>
+    </g>
+    <g fill="#0D0D0E" stroke="#F4F2EB" stroke-width="1.2" opacity="0.8">
+      <circle cx="228" cy="250" r="4"/>
+      <circle cx="330" cy="186" r="4"/>
+      <circle cx="292" cy="452" r="4"/>
+      <circle cx="222" cy="396" r="4"/>
+      <circle cx="444" cy="342" r="4"/>
+    </g>
+    <g fill="#F4F2EB" opacity="0.9">
+      <rect x="230" y="481" width="9" height="9"/>
+      <rect x="316" y="524" width="9" height="9"/>
+    </g>
+    <g fill="#F4F2EB" opacity="0.26" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8">
+      <text x="232" y="242">BS 75009</text>
+      <text x="270" y="444">INTERCHANGE</text>
+      <text x="450" y="330">LTA · 3307</text>
+    </g>
+    <rect x="48" y="48" width="560" height="804" filter="url(#grainPoster2)" opacity="0.07"/>
+  </g>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#F4F2EB">
+    <g font-size="9.5" letter-spacing="1.6" opacity="0.78">
+      <text x="88" y="102">流程 FLOW</text>
+      <text x="330" y="102">状态 STATUS</text>
+    </g>
+    <g font-size="11.5" letter-spacing="0.3" opacity="0.95">
+      <text x="88" y="126">注册 → 验证 → 登录</text>
+      <text x="330" y="126">24 / 7 ONLINE</text>
+    </g>
+    <g font-size="9.5" letter-spacing="0.6" opacity="0.66">
+      <text x="88" y="146">3 STEPS / 邮箱验证码</text>
+      <text x="330" y="146">v1.0 · 2026</text>
+    </g>
+  </g>
+
+  <rect x="88" y="556" width="480" height="1" fill="#F4F2EB" opacity="0.4"/>
+
+  <g fill="#F4F2EB">
+    <text x="86" y="664" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="104" font-weight="700" letter-spacing="-6">加入</text>
+    <text x="84" y="756" font-family="Impact, Haettenschweiler, sans-serif" font-size="82" letter-spacing="-1">BUSMIND</text>
+    <text x="392" y="730" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="16" opacity="0.85">®</text>
+  </g>
+  <text x="86" y="796" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="10" letter-spacing="3" fill="#F4F2EB" opacity="0.8">一个账号 · 乘客端 / 管理端</text>
+
+  <text x="1418" y="452" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="3" fill="#5F5F63" transform="rotate(-90 1418 452)">02 — REGISTER</text>
+
+  <!-- ================= RIGHT FORM PANEL ================= -->
+  <rect x="632" y="48" width="760" height="804" fill="#FBFAF7" stroke="#0000001A"/>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <text x="680" y="96" font-size="10" letter-spacing="2.2" fill="#6B6B6E">创建账号 / CREATE ACCOUNT</text>
+    <text x="1344" y="96" font-size="10" letter-spacing="1.6" fill="#9A9A9D" text-anchor="end">02 / 02</text>
+    <rect x="680" y="118" width="664" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="678" y="176" font-size="36" font-weight="700" letter-spacing="-0.8" fill="#101012">创建智行公交账号</text>
+    <text x="680" y="204" font-size="13" fill="#6B6B6E">注册成功后返回登录页；账号角色由后台分配。</text>
+
+    <!-- steps -->
+    <g font-size="9.5" letter-spacing="1.4">
+      <text x="680" y="238" fill="#101012" font-weight="700">01 账号信息</text>
+      <text x="786" y="238" fill="#B4B4B7">— 02 邮箱验证 — 03 完成</text>
+    </g>
+    <rect x="680" y="258" width="664" height="1" fill="#000000" opacity="0.1"/>
+
+    <!-- row 1 -->
+    <text x="680" y="292" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">用户名 / USERNAME</text>
+    <text x="680" y="334" font-size="14" fill="#A8A8AB">4–32 位用户名</text>
+    <rect x="680" y="350" width="316" height="1" fill="#000000" opacity="0.28"/>
+
+    <text x="1028" y="292" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">昵称 / NICKNAME</text>
+    <text x="1028" y="334" font-size="14" fill="#A8A8AB">选填，用于界面展示</text>
+    <rect x="1028" y="350" width="316" height="1" fill="#000000" opacity="0.28"/>
+
+    <!-- row 2 email -->
+    <text x="680" y="390" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">邮箱 / EMAIL</text>
+    <text x="680" y="432" font-size="14" fill="#A8A8AB">you@example.com</text>
+    <rect x="680" y="448" width="500" height="1" fill="#000000" opacity="0.28"/>
+    <rect x="1204" y="410" width="140" height="40" fill="none" stroke="#101012" stroke-opacity="0.4"/>
+    <text x="1274" y="435" font-size="12" letter-spacing="0.6" fill="#101012" text-anchor="middle">发送验证码</text>
+
+    <!-- row 3 code -->
+    <text x="680" y="488" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">验证码 / CODE</text>
+    <text x="680" y="530" font-size="14" fill="#A8A8AB" letter-spacing="3">000000</text>
+    <rect x="680" y="546" width="280" height="1" fill="#000000" opacity="0.28"/>
+    <text x="996" y="530" font-size="11" fill="#9A9A9D">6 位数字，10 分钟内有效</text>
+
+    <!-- row 4 password -->
+    <text x="680" y="586" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">密码 / PASSWORD</text>
+    <text x="680" y="628" font-size="14" fill="#A8A8AB" letter-spacing="3">••••••••</text>
+    <rect x="680" y="644" width="316" height="1" fill="#000000" opacity="0.28"/>
+
+    <text x="1028" y="586" font-size="9.5" letter-spacing="1.8" fill="#6B6B6E">确认密码 / CONFIRM</text>
+    <text x="1028" y="628" font-size="14" fill="#A8A8AB" letter-spacing="3">••••••••</text>
+    <rect x="1028" y="644" width="316" height="1" fill="#000000" opacity="0.28"/>
+
+    <!-- primary -->
+    <rect x="680" y="676" width="664" height="58" fill="#0E0E0F"/>
+    <text x="708" y="712" font-size="16" font-weight="700" letter-spacing="1" fill="#F7F5EF">完成注册</text>
+    <text x="1316" y="712" font-size="16" fill="#F7F5EF" text-anchor="end">→</text>
+
+    <text x="680" y="772" font-size="13" fill="#6B6B6E">已有账号？</text>
+    <text x="1344" y="772" font-size="13" font-weight="700" fill="#101012" text-anchor="end">返回登录 →</text>
+
+    <rect x="680" y="796" width="664" height="1" fill="#000000" opacity="0.1"/>
+    <text x="680" y="820" font-size="10.5" fill="#5F5F63">注册即表示同意《服务条款》与《隐私政策》；邮箱用于接收验证码，不会公开。</text>
+  </g>
+
+  <g fill="#101012" opacity="0.3" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="1.5">
+    <text x="48" y="886">SINGAPORE · 1.3521°N 103.8198°E</text>
+    <text x="1392" y="886" text-anchor="end">TIME 14:14 SGT</text>
+  </g>
+</svg>
