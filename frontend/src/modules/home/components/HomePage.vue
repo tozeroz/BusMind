@@ -36,13 +36,14 @@
             @click="toggleLayer(chip.key)"
           >{{ chip.label }}</button>
           </div>
-          <div v-if="layers.heatmap" class="layer-legend" aria-label="交通拥堵图例">
-            <span><i class="is-free"></i>畅通</span>
-            <span><i class="is-slow"></i>缓行</span>
-            <span><i class="is-congested"></i>拥堵</span>
-            <span><i class="is-severe"></i>严重</span>
-            <span><i class="is-no-data"></i>暂无数据</span>
-          </div>
+        </div>
+
+        <div v-if="layers.heatmap" class="layer-legend layer-legend--below" aria-label="交通拥堵图例">
+          <span><i class="is-free"></i>畅通</span>
+          <span><i class="is-slow"></i>缓行</span>
+          <span><i class="is-congested"></i>拥堵</span>
+          <span><i class="is-severe"></i>严重</span>
+          <span><i class="is-no-data"></i>暂无数据</span>
         </div>
       </div>
 
@@ -3528,6 +3529,27 @@ onBeforeUnmount(() => {
 
 .layer-chip.is-active:disabled {
   opacity: 0.38;
+}
+
+
+/* 图例固定在芯片下方，出现/消失不影响三个芯片的位置 */
+.home-layer-bar {
+  position: absolute;
+}
+
+.layer-legend--below {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: rgba(251, 250, 247, 0.95);
+  z-index: 2;
+}
+
+.home-layer-bar .layer-bar__main {
+  min-width: 0;
 }
 
 </style>
