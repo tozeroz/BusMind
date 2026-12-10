@@ -11,8 +11,11 @@
         <p class="label">站点详情 / STATION</p>
         <h2 class="card-title" :title="station.name || '公交站点'">{{ station.name || '公交站点' }}</h2>
         <p class="card-sub">
-          站点编号 <span class="mono mono--ink num">{{ stationId || '—' }}</span>
-          · 站点编码 <span class="mono mono--ink num">{{ stationCode }}</span>
+          站点编号
+          <span class="mono mono--ink num">{{ stationId || '—' }}</span>
+          <template v-if="stationCode && String(stationCode) !== String(stationId)">
+            · 站点编码 <span class="mono mono--ink num">{{ stationCode }}</span>
+          </template>
         </p>
         <p v-if="stationAddressText" class="card-sub card-sub--geo">{{ stationAddressText }}</p>
       </div>

@@ -5,11 +5,11 @@
   实现功能：向首页派发路线选择、关闭、重试、修改条件、评分与收藏事件，所有状态共用固定尺寸。
 -->
 <template>
-  <aside class="route-results-popup" aria-live="polite">
+  <aside class="route-results-popup" :class="{ 'is-inline': inline }" aria-live="polite">
     <header class="route-results-header">
       <p class="label">推荐路线 / ROUTES</p>
       <div class="route-results-head-right">
-        <span v-if="state === 'success'" class="route-results-count">{{ routes.length }} 条 · 综合排序</span>
+        <span v-if="state === 'success'" class="route-results-count">{{ routes.length }} 条</span>
         <span v-else-if="state === 'loading'" class="route-results-count">检索中</span>
         <span v-else-if="state === 'empty'" class="route-results-count">0 条</span>
         <span v-else class="route-results-count">请求失败</span>
@@ -140,6 +140,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // inline：嵌在左面板里，按文档流排版，不再绝对定位浮在地图上。
+  inline: {
+    type: Boolean,
+    default: false
+  },
   state: {
     type: String,
     default: 'success'
@@ -243,6 +248,41 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.route-results-popup.is-inline {
+  position: static;
+  left: auto;
+  top: auto;
+  width: 100%;
+  max-height: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.route-results-popup.is-inline .route-results-header {
+  padding: 14px 0 10px;
+}
+
+.route-results-popup.is-inline .route-results-body {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.route-results-popup.is-inline {
+  flex: 0 0 auto;
+  height: auto;
+  display: block;
+}
+
+.route-results-popup.is-inline .route-results-list {
+  padding: 0;
+}
+
+.route-results-popup.is-inline .route-state {
+  padding: 16px 0 4px;
+}
+
 .route-results-popup {
   position: absolute;
   left: 400px;

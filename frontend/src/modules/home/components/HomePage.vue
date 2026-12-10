@@ -129,6 +129,21 @@
             <p class="home-search-notice" role="status">{{ notice || '\u00a0' }}</p>
           </form>
 
+          <Transition name="card-pop">
+            <RouteResultsPopup
+              v-if="panelMode === 'search' && searchStatus !== 'idle'"
+              inline
+              compact
+              :routes="routeOptions"
+              :state="searchStatus"
+              :error="searchError"
+              @select="applyRecommendedRoute"
+              @close="closeSearchResults"
+              @retry="searchRoutes"
+              @modify="handleModifySearch"
+            />
+          </Transition>
+
           <hr class="rule" />
 
           <section class="home-section">
@@ -190,21 +205,6 @@
           </footer>
         </div>
       </aside>
-
-      <!-- 路线结果：轻量列表，点击任意一行进入右侧"路线"页签 -->
-      <Transition name="card-pop">
-        <RouteResultsPopup
-          v-if="panelMode === 'search' && searchStatus !== 'idle' && !isStationDetailOpen"
-          :routes="routeOptions"
-          :state="searchStatus"
-          :error="searchError"
-          compact
-          @select="applyRecommendedRoute"
-          @close="closeSearchResults"
-          @retry="searchRoutes"
-          @modify="handleModifySearch"
-        />
-      </Transition>
 
       <!-- 右侧上下文抽屉：站点 / 线路 / 路线 / 客流 -->
       <aside
@@ -323,7 +323,6 @@
                   <strong class="num">{{ flowTotalText }}</strong>
                   <span>人次 / 30 分钟</span>
                 </div>
-                <p class="flow-panel__hint">柱状图按 30 分钟聚合最近 24 小时进站客流，选中的站点会同步切换。</p>
               </div>
             </template>
           </div>
@@ -596,8 +595,8 @@ const updatedClock = ref(formatSgtClock())
 let clockTimer = null
 
 // 右侧上下文抽屉：一个容器 + 四个页签，替代原来互斥弹出的多张卡片。
-const drawerVisible = ref(false)
-const drawerTab = ref('station')
+const drawerVisible = ref(true)
+const drawerTab = ref('flow')
 const contextTabs = Object.freeze([
   { key: 'station', label: '站点' },
   { key: 'line', label: '线路' },
@@ -608,11 +607,11 @@ const contextTabs = Object.freeze([
 const isRightPanelOpen = computed(() => Boolean(isAiChatOpen.value || drawerVisible.value))
 
 const closeDrawer = () => {
-  drawerVisible.value = false
   selectedRecommendedRoute.value = null
   closeSelectedLineDetail()
   closeStationDetail()
-  // 关闭抽屉即回到“无选中”：地图上的高亮线路与车辆一起收起。
+  // 关闭详情 = 回到“客流”页签；右侧抽屉常驻，地图上的高亮线路与车辆一起收起。
+  drawerTab.value = 'flow'
   busMapRef.value?.hideRoutes()
   layers.routes = false
 }
@@ -908,8 +907,15 @@ async function toggleLayer(key) {
       }
       return
     }
+    const focusedLineId = Number(
+      selectedLineDetail.value?.line_id
+      ?? selectedInfo.lineId
+      ?? 0
+    )
     try {
-      const response = await getTrafficHeatmap({})
+      const response = await getTrafficHeatmap(
+        Number.isInteger(focusedLineId) && focusedLineId > 0 ? { line_id: focusedLineId } : {}
+      )
       const heatmap = unwrapData(response, {})
       const count = mapApi?.showTrafficHeatmap?.(heatmap.traffic_segments || []) || 0
       if (!count) {
@@ -1774,9 +1780,7 @@ const openChartPanel = (mode) => {
 const handleVehiclesUpdated = (count) => {
   if (!selectedRecommendedRoute.value) return
   const title = selectedRecommendedRoute.value.title || '当前路线'
-  notice.value = count > 0
-    ? `已在地图中定位：${title} · 在线车辆 ${count} 辆`
-    : `已在地图中定位：${title} · 该路段暂无在线车辆`
+  notice.value = count > 0 ? `${title} · ${count} 辆车在线` : `${title} · 暂无车辆在线`
 }
 
 const selectStation = (stop) => {
@@ -1872,6 +1876,7 @@ const selectRoad = (route) => {
   selectedRecommendedRoute.value = null
   openChartPanel('road')
   selectedInfo.id = route.line_id || route.id
+  selectedInfo.lineId = Number(route.line_id || route.id) || null
   selectedInfo.name = route.line_name || route.title
   selectedInfo.crowd = route.load || loadLevelText(route.crowd_level || route.load_code)
   selectedInfo.status = route.status || (selectedInfo.crowd === '拥挤' ? '建议关注' : '运行正常')
@@ -1880,8 +1885,28 @@ const selectRoad = (route) => {
   selectedInfo.chart = normalizeChart(route.chart)
 }
 
+const openLineDetail = async (route) => {
+  const lineId = Number(route?.line_id ?? route?.id)
+  if (!Number.isInteger(lineId) || lineId <= 0) return
+  drawerVisible.value = true
+  drawerTab.value = 'line'
+  selectedInfo.lineId = lineId
+  selectedLineDetail.value = { ...route, line_id: lineId }
+  isSelectedLineLoading.value = true
+  selectedLineLoadError.value = ''
+  try {
+    const response = await getLineDetail(lineId)
+    selectedLineDetail.value = { ...selectedLineDetail.value, ...unwrapData(response, {}) }
+  } catch (error) {
+    selectedLineLoadError.value = getApiErrorMessage(error, '线路详情暂时无法读取')
+  } finally {
+    isSelectedLineLoading.value = false
+  }
+}
+
 const selectMapRoute = (route) => {
   selectRoad(route)
+  openLineDetail(route)
 }
 
 const handleShowRoutes = async () => {
@@ -3151,6 +3176,60 @@ onBeforeUnmount(() => {
 @media (max-width: 1180px) {
   .layer-legend {
     display: none;
+  }
+}
+
+
+/* ---------------------------- 面板自适应 ---------------------------- */
+
+/* 左面板与右侧抽屉按视口收缩，任何窗口宽度下都不会互相覆盖 */
+.home-left-panel {
+  width: clamp(300px, 23vw, 352px);
+}
+
+.home-right-dock {
+  width: clamp(300px, 26vw, 392px);
+  max-width: calc(100vw - 420px);
+}
+
+@media (max-width: 1200px) {
+  .home-left-panel {
+    width: clamp(280px, 26vw, 320px);
+  }
+
+  .home-right-dock {
+    width: clamp(280px, 28vw, 340px);
+    max-width: calc(100vw - 380px);
+    right: 16px;
+  }
+}
+
+@media (max-width: 980px) {
+  .home-left-panel {
+    left: 12px;
+    top: 12px;
+    bottom: 12px;
+    width: 300px;
+  }
+
+  .home-right-dock {
+    right: 12px;
+    top: 12px;
+    bottom: 12px;
+    width: min(320px, calc(100vw - 340px));
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-left-panel {
+    display: none;
+  }
+
+  .home-right-dock {
+    left: 12px;
+    width: auto;
+    max-width: none;
   }
 }
 

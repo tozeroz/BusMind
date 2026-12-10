@@ -22,7 +22,6 @@
       </nav>
 
       <div class="topbar__meta">
-        <span class="mono share-hidden-mobile">LTA REALTIME</span>
         <span class="mono num">{{ sgtTime }}</span>
         <span class="topbar__user">
           <span>{{ displayName }}</span>
