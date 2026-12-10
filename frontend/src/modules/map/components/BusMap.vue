@@ -665,6 +665,8 @@ function addRouteLayers() {
     source: 'routes',
     minzoom: 12,
     layout: {
+      // 静态箭头全部隐藏：只在聚焦单条线路时用动画箭头表示方向。
+      'visibility': 'none',
       'symbol-placement': 'line',
       'symbol-spacing': 180,
       'text-field': '>',
