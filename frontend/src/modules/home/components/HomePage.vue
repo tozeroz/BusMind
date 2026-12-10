@@ -612,6 +612,9 @@ const closeDrawer = () => {
   selectedRecommendedRoute.value = null
   closeSelectedLineDetail()
   closeStationDetail()
+  // 关闭抽屉即回到“无选中”：地图上的高亮线路与车辆一起收起。
+  busMapRef.value?.hideRoutes()
+  layers.routes = false
 }
 
 const lifeTips = computed(() => localTips.value.filter((item) => item.label !== '天气'))
