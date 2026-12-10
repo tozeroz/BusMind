@@ -602,6 +602,8 @@ let clockTimer = null
 // 右侧上下文抽屉：一个容器 + 四个页签，替代原来互斥弹出的多张卡片。
 const drawerVisible = ref(false)
 const drawerTab = ref('station')
+// 当前关注/选中的线路，仅用于热力图等联动，不参与站点对象的字段。
+const focusedLineId = ref(null)
 const contextTabs = Object.freeze([
   { key: 'station', label: '站点' },
   { key: 'line', label: '线路' },
@@ -922,7 +924,7 @@ const loadHeatmapForSelection = async () => {
     } else {
       const lineId = Number(
         selectedLineDetail.value?.line_id
-        ?? selectedInfo.lineId
+        ?? focusedLineId.value
         ?? 0
       )
       response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId } : {})
@@ -1879,16 +1881,9 @@ const selectMapDestination = (stop) => {
 }
 
 const selectRoad = (route) => {
+  // 只记录当前关注的地图线路；站点页签继续显示站点自己的名称与数据。
   clearStationEtaRefreshTimer()
-  openChartPanel('road')
-  selectedInfo.id = route.line_id || route.id
-  selectedInfo.lineId = Number(route.line_id || route.id) || null
-  selectedInfo.name = route.line_name || route.title
-  selectedInfo.crowd = route.load || loadLevelText(route.crowd_level || route.load_code)
-  selectedInfo.status = route.status || (selectedInfo.crowd === '拥挤' ? '建议关注' : '运行正常')
-  selectedInfo.eta = route.eta || route.eta_minutes ? `约 ${route.eta || route.eta_minutes} 分钟` : '暂无实时到站'
-  selectedInfo.routes = ''
-  selectedInfo.chart = normalizeChart(route.chart)
+  focusedLineId.value = Number(route.line_id || route.id) || null
 }
 
 const openLineDetail = async (route) => {
@@ -1896,7 +1891,7 @@ const openLineDetail = async (route) => {
   if (!Number.isInteger(lineId) || lineId <= 0) return
   drawerVisible.value = true
   drawerTab.value = 'line'
-  selectedInfo.lineId = lineId
+  focusedLineId.value = lineId
   selectedLineDetail.value = { ...route, line_id: lineId }
   isSelectedLineLoading.value = true
   selectedLineLoadError.value = ''
