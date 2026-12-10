@@ -12,14 +12,6 @@
       <strong>地图加载中</strong>
       <p>{{ mapLoadingText }}</p>
     </div>
-    <div v-if="isTrafficHeatmapVisible" class="traffic-heatmap-legend" aria-label="交通拥堵热力图图例">
-      <strong>道路拥堵</strong>
-      <span><i class="is-free"></i>畅通</span>
-      <span><i class="is-slow"></i>缓行</span>
-      <span><i class="is-congested"></i>拥堵</span>
-      <span><i class="is-severe"></i>严重</span>
-      <span><i class="is-no-data"></i>暂无数据</span>
-    </div>
   </div>
 </template>
 

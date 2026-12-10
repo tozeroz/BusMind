@@ -13,7 +13,7 @@
           <h2 class="card-title" :title="lineTitle">{{ lineTitle }}</h2>
           <p class="card-sub" :title="subLine">{{ subLine }}</p>
         </div>
-        <button class="card-close" type="button" @click="emit('close')">关闭</button>
+        <button v-if="!embedded" class="card-close" type="button" @click="emit('close')">关闭</button>
       </div>
 
       <div class="action-grid">
@@ -95,7 +95,9 @@ const props = defineProps({
   stationName: { type: String, default: '' },
   loads: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
-  error: { type: String, default: '' }
+  error: { type: String, default: '' },
+  // 放进右侧抽屉时由抽屉提供关闭按钮。
+  embedded: { type: Boolean, default: false }
 })
 
 const { canFavorite, isFavorite, loading: favoriteLoading, message: favoriteMessage, toggleFavorite } = useLineFavorite(toRef(props, 'line'))

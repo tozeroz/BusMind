@@ -12,7 +12,7 @@
         <h2 class="card-title" :title="headerTitle">{{ headerTitle }}</h2>
         <p class="card-sub">{{ headerSub }}</p>
       </div>
-      <button class="card-close" type="button" @click="emit('close')">关闭</button>
+      <button v-if="!embedded" class="card-close" type="button" @click="emit('close')">关闭</button>
     </header>
 
     <div class="card-body">
@@ -50,26 +50,57 @@
         <p class="reason">{{ route.reason || '该路线根据预计到达时间、客流和出行体验综合计算得出。' }}</p>
       </section>
 
+      <section class="route-feedback" aria-label="出行体验与收藏">
+        <div class="route-feedback__row">
+          <span class="label">本次出行体验</span>
+          <div class="route-stars">
+            <button
+              v-for="star in 5"
+              :key="star"
+              class="route-star"
+              :class="{ 'is-on': star <= (hoverRating || rating) }"
+              type="button"
+              :aria-label="`${star} 星`"
+              @mouseenter="hoverRating = star"
+              @mouseleave="hoverRating = 0"
+              @click="emit('rate', star)"
+            >{{ star <= (hoverRating || rating) ? '★' : '☆' }}</button>
+          </div>
+          <button class="btn btn--sm route-favorite" type="button" :disabled="favoriteLoading" @click="emit('favorite')">
+            {{ favoriteLoading ? '处理中…' : '收藏路线 ☆' }}
+          </button>
+        </div>
+        <p v-if="ratingMessage || favoriteMessage" class="route-feedback__message" role="status">
+          {{ ratingMessage || favoriteMessage }}
+        </p>
+      </section>
+
       <button class="map-action" type="button" @click="emit('close')">
-        <span>在地图中查看</span>
+        <span>收起详情</span>
         <span aria-hidden="true">→</span>
       </button>
-      <p class="map-note">当前路线已在地图中高亮 · 关闭卡片后可继续查看地图。</p>
     </div>
   </article>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'rate', 'favorite'])
 
 const props = defineProps({
   route: {
     type: Object,
     required: true
-  }
+  },
+  rating: { type: Number, default: 0 },
+  ratingMessage: { type: String, default: '' },
+  favoriteMessage: { type: String, default: '' },
+  favoriteLoading: { type: Boolean, default: false },
+  embedded: { type: Boolean, default: false }
 })
+
+const hoverRating = ref(0)
 
 const isEmpty = (value) => value === null || value === undefined || value === ''
 
@@ -403,4 +434,46 @@ const personalizationText = computed(() => {
     font-size: 24px;
   }
 }
+
+.route-feedback {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+
+.route-feedback__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.route-stars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.route-star {
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--muted-2);
+}
+
+.route-star.is-on {
+  color: var(--ink);
+}
+
+.route-favorite {
+  margin-left: auto;
+}
+
+.route-feedback__message {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
 </style>

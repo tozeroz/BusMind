@@ -83,20 +83,20 @@
 
       <template v-else>
         <ol class="route-results-list">
-          <li v-for="(route, index) in routes.slice(0, 6)" :key="route.routeId || route.id || index" class="route-result-item">
+          <li v-for="(route, index) in routes.slice(0, compact ? 3 : 6)" :key="route.routeId || route.id || index" class="route-result-item">
             <button class="route-result-button" type="button" @click="emit('select', route)">
               <span class="route-result-rank">{{ String(index + 1).padStart(2, '0') }}</span>
               <span class="route-result-content">
                 <strong class="route-result-title">{{ routeTitle(route) }}</strong>
                 <span class="route-result-meta">{{ routeMeta(route) }}</span>
-                <span class="route-result-scores">{{ routeScores(route) }}</span>
+                <span v-if="!compact" class="route-result-scores">{{ routeScores(route) }}</span>
               </span>
               <span class="route-result-view">查看 →</span>
             </button>
           </li>
         </ol>
 
-        <footer class="route-results-footer">
+        <footer v-if="!compact" class="route-results-footer">
           <p class="route-sort-note">排序：时间 40% · 舒适 30% · 换乘 20% · 步行 10%</p>
           <div class="route-feedback-row">
             <span class="route-feedback-label">本次出行体验</span>
@@ -135,6 +135,10 @@ const props = defineProps({
   routes: {
     type: Array,
     default: () => []
+  },
+  compact: {
+    type: Boolean,
+    default: false
   },
   state: {
     type: String,

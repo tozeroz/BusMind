@@ -16,7 +16,7 @@
         </p>
         <p v-if="stationAddressText" class="card-sub card-sub--geo">{{ stationAddressText }}</p>
       </div>
-      <button class="card-close" type="button" @click="closeCard">关闭</button>
+      <button v-if="!embedded" class="card-close" type="button" @click="closeCard">关闭</button>
     </header>
 
     <div class="card-body">
@@ -144,6 +144,11 @@ const props = defineProps({
     required: true
   },
   isRoutesExpanded: {
+    type: Boolean,
+    default: false
+  },
+  // 放进右侧抽屉时由抽屉提供标题与关闭按钮，卡片自身不再重复。
+  embedded: {
     type: Boolean,
     default: false
   }
