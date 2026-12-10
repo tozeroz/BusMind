@@ -586,6 +586,19 @@ function snapSegmentToRoute(segment, coordinates) {
   // 离线路太远的匹配（> 60m）说明吸附到了别的道路，宁可不画也不画偏。
   if (start.distance > 60 || end.distance > 60) return []
 
+  // 投影跨度校验：分段本身只有几十到几百米，若两端投影在线路上相隔过远，
+  // 说明吸附到了环线/对向车道，强行截取会在原路线上"多出一大段"，直接丢弃。
+  const lengths = cumulativeLengths(routeCoordinates)
+  const distanceAt = (projection) => {
+    const index = Math.min(projection.index, lengths.length - 2)
+    return lengths[index] + (lengths[index + 1] - lengths[index]) * projection.t
+  }
+  const spanMeters = Math.abs(distanceAt(start) - distanceAt(end))
+  const segmentMeters = coordinates.reduce((sum, point, index) => (
+    index === 0 ? 0 : sum + planarDistanceMeters(coordinates[index - 1], point)
+  ), 0)
+  if (spanMeters > Math.max(600, segmentMeters * 2.5)) return []
+
   const slice = slicePolylineBetween(routeCoordinates, start, end)
   return slice.length >= 2 ? slice : []
 }
@@ -1565,12 +1578,12 @@ onMounted(() => {
   map.on('load', () => {
     addRouteSources()
     addStopSources()
-    // 图层顺序：热力图在最底层，线路与方向提示压在上面，最后才是站点与车辆。
-    addTrafficHeatmapLayers()
     addRouteLayers()
-    addDirectionLayer()
+    addTrafficHeatmapLayers()
     addStopLayers()
     addVehicleLayers()
+    // 方向圆点最后添加，保证它在热力图、线路、站点、车辆之上。
+    addDirectionLayer()
     bindRouteLayerEvents()
     bindStopLayerEvents()
     // 点击地图空白处（既不是站点也不是线路）时，通知页面收起详情。
@@ -1725,9 +1738,12 @@ function showTrafficHeatmap(segments = []) {
     // 优先把道路分段吸附到当前线路几何上；吸附失败（没有对应线路或偏离过远）
     // 才退回道路自身几何，保证"有线必贴合"。
     const snappedCoordinates = snapSegmentToRoute(segment, coordinates)
+    const hasFocusRoute = Number.isInteger(Number(segment?.line_id))
+      && Boolean(findRouteFeature(Number(segment?.line_id)))
     const smoothedCoordinates = snappedCoordinates.length >= 2
       ? snappedCoordinates
-      : smoothRouteCoordinates(coordinates)
+      : (hasFocusRoute ? [] : smoothRouteCoordinates(coordinates))
+    if (smoothedCoordinates.length < 2) return []
 
     return [{
       type: 'Feature',
