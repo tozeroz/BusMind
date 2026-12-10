@@ -14,7 +14,7 @@
         @select-stop-destination="selectMapDestination"
         @select-route="selectMapRoute"
         @load-error="notice = $event"
-        @initial-data-loaded="refreshArrivals"
+        @initial-data-loaded="handleInitialDataLoaded"
         @vehicles-updated="handleVehiclesUpdated"
         @blank-click="handleBlankMapClick"
       />
@@ -31,16 +31,19 @@
             class="layer-chip"
             :class="{ 'is-active': layers[chip.key] }"
             :aria-pressed="layers[chip.key]"
+            :disabled="chip.key === 'heatmap' && !layers.heatmap && !canUseHeatmap"
+            :title="chip.key === 'heatmap' && !layers.heatmap && !canUseHeatmap ? '先选中一条线路再开启热力图' : undefined"
             @click="toggleLayer(chip.key)"
           >{{ chip.label }}</button>
           </div>
-          <div v-if="layers.heatmap" class="layer-legend" aria-label="交通拥堵图例">
-            <span><i class="is-free"></i>畅通</span>
-            <span><i class="is-slow"></i>缓行</span>
-            <span><i class="is-congested"></i>拥堵</span>
-            <span><i class="is-severe"></i>严重</span>
-            <span><i class="is-no-data"></i>暂无数据</span>
-          </div>
+        </div>
+
+        <div v-if="layers.heatmap" class="layer-legend layer-legend--below" aria-label="交通拥堵图例">
+          <span><i class="is-free"></i>畅通</span>
+          <span><i class="is-slow"></i>缓行</span>
+          <span><i class="is-congested"></i>拥堵</span>
+          <span><i class="is-severe"></i>严重</span>
+          <span><i class="is-no-data"></i>暂无数据</span>
         </div>
       </div>
 
@@ -58,9 +61,10 @@
                 <label for="home-start-input">起点 / FROM</label>
                 <span class="home-field-note">左键地图选点</span>
               </div>
-              <div class="station-autocomplete">
-                <input
-                  id="home-start-input"
+              <div class="home-field-row">
+                <div class="station-autocomplete">
+                  <input
+                    id="home-start-input"
                   ref="startInputRef"
                   v-model="query.start"
                   placeholder="输入当前位置"
@@ -69,18 +73,20 @@
                   @focus="openStationSuggestions('start')"
                   @blur="closeStationSuggestions('start')"
                 />
-                <div v-if="stationSuggestionOpen.start" class="station-suggestion-list">
-                  <button
-                    v-for="station in stationSuggestions.start"
-                    :key="station.station_id"
-                    type="button"
-                    @mousedown.prevent="chooseStationSuggestion('start', station)"
-                  >
-                    <strong>{{ station.station_name }}</strong>
-                    <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
-                  </button>
-                  <p v-if="stationSuggestionLoading.start">正在搜索站点…</p>
+                  <div v-if="stationSuggestionOpen.start" class="station-suggestion-list">
+                    <button
+                      v-for="station in stationSuggestions.start"
+                      :key="station.station_id"
+                      type="button"
+                      @mousedown.prevent="chooseStationSuggestion('start', station)"
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.start">正在搜索站点…</p>
+                  </div>
                 </div>
+                <button class="home-locate-inline" type="button" :disabled="nearbyInfo.loading" @click="locateStation('start')">定位</button>
               </div>
             </div>
 
@@ -89,9 +95,10 @@
                 <label for="home-end-input">终点 / TO</label>
                 <span class="home-field-note">站点或线路</span>
               </div>
-              <div class="station-autocomplete">
-                <input
-                  id="home-end-input"
+              <div class="home-field-row">
+                <div class="station-autocomplete">
+                  <input
+                    id="home-end-input"
                   ref="endInputRef"
                   v-model="query.end"
                   placeholder="输入站点或线路"
@@ -100,23 +107,24 @@
                   @focus="openStationSuggestions('end')"
                   @blur="closeStationSuggestions('end')"
                 />
-                <div v-if="stationSuggestionOpen.end" class="station-suggestion-list">
-                  <button
-                    v-for="station in stationSuggestions.end"
-                    :key="station.station_id"
-                    type="button"
-                    @mousedown.prevent="chooseStationSuggestion('end', station)"
-                  >
-                    <strong>{{ station.station_name }}</strong>
-                    <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
-                  </button>
-                  <p v-if="stationSuggestionLoading.end">正在搜索站点…</p>
+                  <div v-if="stationSuggestionOpen.end" class="station-suggestion-list">
+                    <button
+                      v-for="station in stationSuggestions.end"
+                      :key="station.station_id"
+                      type="button"
+                      @mousedown.prevent="chooseStationSuggestion('end', station)"
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.end">正在搜索站点…</p>
+                  </div>
                 </div>
+                <button class="home-locate-inline" type="button" :disabled="nearbyInfo.loading" @click="locateStation('end')">定位</button>
               </div>
             </div>
 
             <div class="home-search-actions">
-              <button class="home-outline-button home-locate-button" type="button" :disabled="nearbyInfo.loading" @click="getCurrentLocation">定位</button>
               <button class="home-primary-button" type="submit" :disabled="isSearching">
                 <span>{{ isSearching ? '检索中…' : '查询路线' }}</span>
                 <span aria-hidden="true">→</span>
@@ -253,19 +261,36 @@
 
           <div class="context-drawer__body">
             <template v-if="drawerTab === 'station'">
-              <SelectedStationDetailCard
-                v-if="isStationDetailOpen"
-                embedded
-                :station="selectedInfo"
-                :is-routes-expanded="isRoutesExpanded"
-                @show-routes="handleShowRoutes"
-                @close-routes="handleCloseRoutes"
-                @select-route="handleSelectRoute"
-              />
-              <div v-else class="context-empty">
-                <p class="context-empty__title">还没有选中的站点</p>
-                <p class="context-empty__text">在地图上点击任意站点，这里会显示站点编号、经过线路、实时到站与客流预测。</p>
-                <button class="home-outline-button" type="button" @click="focusMapToCurrentLocation">定位到我的位置</button>
+              <div class="station-pair">
+                <section class="station-slot">
+                  <p class="label station-slot__label">起点 / ORIGIN</p>
+                  <SelectedStationDetailCard
+                    v-if="isStationDetailOpen"
+                    embedded
+                    compact
+                    :station="selectedInfo"
+                    :is-routes-expanded="isRoutesExpanded"
+                    @show-routes="handleShowRoutes"
+                    @close-routes="handleCloseRoutes"
+                    @select-route="handleSelectRoute"
+                  />
+                  <p v-else class="station-slot__hint">在地图上左键点选起点站点</p>
+                </section>
+
+                <section class="station-slot station-slot--destination">
+                  <p class="label station-slot__label">目的地 / DESTINATION</p>
+                  <div v-if="destinationInfo.active" class="destination-card">
+                    <h3 class="destination-card__name">{{ destinationInfo.name }}</h3>
+                    <p class="destination-card__meta">
+                      <span class="mono">{{ destinationInfo.code || '—' }}</span>
+                      <span v-if="destinationInfo.area"> · {{ destinationInfo.area }}</span>
+                      <span v-if="destinationInfo.distanceText"> · {{ destinationInfo.distanceText }}</span>
+                    </p>
+                    <p v-if="destinationInfo.address" class="destination-card__address">{{ destinationInfo.address }}</p>
+                    <p v-if="destinationInfo.routesText" class="destination-card__routes">{{ destinationInfo.routesText }}</p>
+                  </div>
+                  <p v-else class="station-slot__hint">在地图上右键点选目的地站点</p>
+                </section>
               </div>
             </template>
 
@@ -386,6 +411,11 @@ import { addUserFavorite, triggerArrivalRefresh } from '@/api/user'
 
 const refreshArrivals = () => {
   triggerArrivalRefresh().catch(() => {})
+}
+
+const handleInitialDataLoaded = () => {
+  refreshArrivals()
+  syncJourneyMarkers()
 }
 
 const busMapRef = ref(null)
@@ -602,11 +632,32 @@ let clockTimer = null
 // 右侧上下文抽屉：一个容器 + 四个页签，替代原来互斥弹出的多张卡片。
 const drawerVisible = ref(false)
 const drawerTab = ref('station')
+// 当前关注/选中的线路，仅用于热力图等联动，不参与站点对象的字段。
+const focusedLineId = ref(null)
+// 右键选中的目的地（与左键选中的起点分开保存，站点页签上下两段展示）
+const destinationInfo = reactive({
+  active: false,
+  id: '',
+  name: '',
+  code: '',
+  area: '',
+  address: '',
+  routesText: '',
+  distanceText: ''
+})
 const contextTabs = Object.freeze([
   { key: 'station', label: '站点' },
   { key: 'line', label: '线路' },
   { key: 'route', label: '路线' }
 ])
+// 热力图必须依附于一条具体线路：推荐路线、线路详情或地图上聚焦的线路。
+const canUseHeatmap = computed(() => Boolean(
+  selectedRecommendedRoute.value?.line_ids?.length
+  || selectedRecommendedRoute.value?.line_id
+  || selectedLineDetail.value?.line_id
+  || focusedLineId.value
+))
+
 const currentTabLabel = computed(() => (
   contextTabs.find((tab) => tab.key === drawerTab.value)?.label || '详情'
 ))
@@ -622,6 +673,10 @@ const handleBlankMapClick = () => {
   drawerVisible.value = false
   selectedRecommendedRoute.value = null
   selectedLineDetail.value = null
+  selectedJourneyStations.start = null
+  selectedJourneyStations.end = null
+  destinationInfo.active = false
+  syncJourneyMarkers()
   closeStationDetail()
   busMapRef.value?.hideRoutes()
   layers.routes = false
@@ -897,6 +952,11 @@ async function toggleLayer(key) {
       mapApi?.hideTrafficHeatmap?.()
       return
     }
+    if (!canUseHeatmap.value) {
+      layers.heatmap = false
+      notice.value = '先选中一条线路，再开启热力图'
+      return
+    }
     await loadHeatmapForSelection()
   }
 }
@@ -922,13 +982,27 @@ const loadHeatmapForSelection = async () => {
     } else {
       const lineId = Number(
         selectedLineDetail.value?.line_id
-        ?? selectedInfo.lineId
+        ?? focusedLineId.value
         ?? 0
       )
       response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId } : {})
     }
     const heatmap = unwrapData(response, {})
-    const count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
+    let count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
+
+    // 推荐路线的上下车站信息可能不完整，POST 返回空时按线路再取一次。
+    if (!count && heatmapContext) {
+      const lineId = Number(
+        selectedLineDetail.value?.line_id
+        ?? focusedLineId.value
+        ?? 0
+      )
+      if (lineId > 0) {
+        const fallback = await getTrafficHeatmap({ line_id: lineId })
+        count = mapApi.showTrafficHeatmap(unwrapData(fallback, {}).traffic_segments || []) || 0
+      }
+    }
+
     if (!count) {
       layers.heatmap = false
       notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
@@ -1347,6 +1421,7 @@ const rememberJourneyStation = (type, station, { focus = true } = {}) => {
   stationSuggestionOpen[type] = false
   clearJourneyResults()
   if (focus) busMapRef.value?.focusStopByName(stationName)
+  syncJourneyMarkers()
   return normalizedStation
 }
 
@@ -1377,6 +1452,7 @@ const handleStationInput = (type) => {
   selectedJourneyStations[type] = null
   resolvedJourney[type === 'start' ? 'startStationId' : 'endStationId'] = null
   clearJourneyResults()
+  syncJourneyMarkers()
   if (stationSuggestionTimers[type]) window.clearTimeout(stationSuggestionTimers[type])
   stationSuggestionTimers[type] = window.setTimeout(() => loadStationSuggestions(type), 180)
 }
@@ -1415,7 +1491,6 @@ const searchRoutes = async () => {
   busMapRef.value?.clearSelection()
   recommendation.value = null
   selectedRecommendedRoute.value = null
-  isStationDetailOpen.value = false
   clearStationEtaRefreshTimer()
   routeOptions.value = []
   rawRouteOptions.value = []
@@ -1583,7 +1658,7 @@ const loadStationCoordinates = async () => {
   return stationCoordinateCache.promise
 }
 
-const getCurrentLocation = async () => {
+const getCurrentLocation = async (targetType = 'start') => {
   if (nearbyInfo.loading) return
   const sequence = ++nearbyRequestSequence
   nearbyInfo.loading = true
@@ -1635,7 +1710,7 @@ const getCurrentLocation = async () => {
       return
     }
 
-    const selected = rememberJourneyStation('start', nearest, { focus: true })
+    const selected = rememberJourneyStation(targetType, nearest, { focus: true })
     const count = nearbyStations.length
       || candidateStations.filter((station) => station.distanceMeters <= NEARBY_RADIUS_KM * 1000).length
     nearbyInfo.summary = `附近 ${count} 个站点 · 最近 ${stationNameOf(nearest)} 约 ${formatNearbyDistance(nearest.distanceMeters)}`
@@ -1649,6 +1724,31 @@ const getCurrentLocation = async () => {
   } finally {
     if (sequence === nearbyRequestSequence) nearbyInfo.loading = false
   }
+}
+
+const locateStation = (type) => {
+  const station = selectedJourneyStations[type]
+  const label = type === 'start' ? '起点' : '终点'
+  if (station?.station_name) {
+    busMapRef.value?.focusStopByName?.(station.station_name)
+    notice.value = `已定位到${label}：${station.station_name}`
+    return
+  }
+  getCurrentLocation(type)
+}
+
+const syncJourneyMarkers = () => {
+  const toMarker = (station) => {
+    if (!station) return null
+    const latitude = Number(station.latitude ?? station.lat)
+    const longitude = Number(station.longitude ?? station.lng)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+    return { latitude, longitude, name: station.station_name || '' }
+  }
+  busMapRef.value?.setJourneyMarkers?.({
+    origin: toMarker(selectedJourneyStations.start),
+    destination: toMarker(selectedJourneyStations.end)
+  })
 }
 
 const focusMapToCurrentLocation = () => {
@@ -1778,6 +1878,7 @@ const resetPanel = () => {
   favoriteMessage.value = ''
   userRating.value = 0
   busMapRef.value?.hideRoutes()
+  busMapRef.value?.setJourneyMarkers?.({ origin: null, destination: null })
   layers.routes = false
 }
 
@@ -1846,7 +1947,6 @@ const selectStation = (stop) => {
 const clearJourneyResults = () => {
   selectedLineRequestSequence += 1
   recommendation.value = null
-  selectedLineDetail.value = null
   selectedLineLoads.value = []
   selectedLineLoadError.value = ''
   isSelectedLineLoading.value = false
@@ -1872,23 +1972,43 @@ const selectMapDestination = (stop) => {
   panelMode.value = 'search'
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
-  isStationDetailOpen.value = false
   isRoutesExpanded.value = false
   clearStationEtaRefreshTimer()
-  notice.value = `\u5df2\u5c06 ${selected.station_name} \u8bbe\u4e3a\u76ee\u7684\u5730\uff0c\u53ef\u76f4\u63a5\u70b9\u51fb\u68c0\u7d22`
+
+  // 右键目的地单独保存，站点页签里与左键起点上下分开展示。
+  destinationInfo.active = true
+  destinationInfo.id = String(selected.stop_id ?? '')
+  destinationInfo.name = selected.station_name || ''
+  destinationInfo.code = selected.station_code || selected.bus_stop_code || ''
+  destinationInfo.area = String(selected.zone || '').toUpperCase()
+  destinationInfo.address = selected.address || selected.road_name || ''
+  const lines = [selected.service_nos, selected.line_names, selected.line_ids].flat().filter(Boolean)
+  destinationInfo.routesText = lines.length ? `${new Set(lines.map(String)).size} 条线路经过` : ''
+
+  const origin = selectedJourneyStations.start || {}
+  const originLat = Number(origin.latitude ?? origin.lat)
+  const originLng = Number(origin.longitude ?? origin.lng)
+  const destLat = Number(selected.latitude ?? selected.lat)
+  const destLng = Number(selected.longitude ?? selected.lng)
+  if ([originLat, originLng, destLat, destLng].every(Number.isFinite)) {
+    const meters = distanceMetersBetween(
+      { latitude: originLat, longitude: originLng },
+      { latitude: destLat, longitude: destLng }
+    )
+    destinationInfo.distanceText = meters >= 1000
+      ? `距起点 ${(meters / 1000).toFixed(1)} km`
+      : `距起点 ${Math.round(meters)} m`
+  } else {
+    destinationInfo.distanceText = ''
+  }
+
+  notice.value = `已把 ${selected.station_name} 设为目的，可直接点击检索`
 }
 
 const selectRoad = (route) => {
+  // 只记录当前关注的地图线路；站点页签继续显示站点自己的名称与数据。
   clearStationEtaRefreshTimer()
-  openChartPanel('road')
-  selectedInfo.id = route.line_id || route.id
-  selectedInfo.lineId = Number(route.line_id || route.id) || null
-  selectedInfo.name = route.line_name || route.title
-  selectedInfo.crowd = route.load || loadLevelText(route.crowd_level || route.load_code)
-  selectedInfo.status = route.status || (selectedInfo.crowd === '拥挤' ? '建议关注' : '运行正常')
-  selectedInfo.eta = route.eta || route.eta_minutes ? `约 ${route.eta || route.eta_minutes} 分钟` : '暂无实时到站'
-  selectedInfo.routes = ''
-  selectedInfo.chart = normalizeChart(route.chart)
+  focusedLineId.value = Number(route.line_id || route.id) || null
 }
 
 const openLineDetail = async (route) => {
@@ -1896,7 +2016,7 @@ const openLineDetail = async (route) => {
   if (!Number.isInteger(lineId) || lineId <= 0) return
   drawerVisible.value = true
   drawerTab.value = 'line'
-  selectedInfo.lineId = lineId
+  focusedLineId.value = lineId
   selectedLineDetail.value = { ...route, line_id: lineId }
   isSelectedLineLoading.value = true
   selectedLineLoadError.value = ''
@@ -1913,6 +2033,12 @@ const openLineDetail = async (route) => {
 const selectMapRoute = (route) => {
   selectRoad(route)
   openLineDetail(route)
+  const lineId = Number(route?.line_id ?? route?.id)
+  if (Number.isInteger(lineId) && lineId > 0) {
+    busMapRef.value?.ensureLineGeometry?.([lineId])
+      .then(() => busMapRef.value?.focusRouteById?.(lineId))
+      .catch(() => {})
+  }
 }
 
 const handleShowRoutes = async () => {
@@ -1924,6 +2050,7 @@ const handleShowRoutes = async () => {
 const handleCloseRoutes = () => {
   isRoutesExpanded.value = false
   busMapRef.value?.hideRoutes()
+  busMapRef.value?.setJourneyMarkers?.({ origin: null, destination: null })
   layers.routes = false
 }
 
@@ -2129,6 +2256,7 @@ const applyRecommendedRoute = (route) => {
   const lineIds = Array.isArray(route.line_ids) && route.line_ids.length
     ? route.line_ids
     : [route.id || route.line_id].filter(Boolean)
+  focusedLineId.value = Number(lineIds[0]) || focusedLineId.value
   const routeKey = route.routeId || route.id || route.line_id
   const mapApi = busMapRef.value
   if (!mapApi?.ensureLineGeometry || !lineIds.length) {
@@ -3351,6 +3479,154 @@ onBeforeUnmount(() => {
 
 .context-drawer .context-drawer__body > * {
   border: 0;
+}
+
+
+/* ---------------------------- 站点页签上下两段 ---------------------------- */
+
+.station-pair {
+  display: grid;
+  gap: 0;
+}
+
+.station-slot {
+  padding: 14px 16px 16px;
+}
+
+.station-slot--destination {
+  border-top: 1px solid var(--line);
+}
+
+.station-slot__label {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.station-slot__hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 12px 0 4px;
+}
+
+.destination-card {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.destination-card__name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.destination-card__meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.destination-card__address {
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.destination-card__routes {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 同一行内的按钮统一高度，避免高矮不齐 */
+.home-search-actions > button,
+.context-drawer .btn,
+.context-empty .home-outline-button {
+  height: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-text-button {
+  min-height: 18px;
+  line-height: 1.4;
+}
+
+.context-tabs .context-tab {
+  height: 40px;
+}
+
+
+/* 未选中线路时热力图不可用 */
+.layer-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.layer-chip:disabled:hover {
+  background: transparent;
+}
+
+.layer-chip.is-active:disabled {
+  opacity: 0.38;
+}
+
+
+/* 图例固定在芯片下方，出现/消失不影响三个芯片的位置 */
+.home-layer-bar {
+  position: absolute;
+}
+
+.layer-legend--below {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: rgba(251, 250, 247, 0.95);
+  z-index: 2;
+}
+
+.home-layer-bar .layer-bar__main {
+  min-width: 0;
+}
+
+
+/* 起终点输入右侧的定位按钮 */
+.home-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.home-field-row .station-autocomplete {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home-locate-inline {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.home-locate-inline:hover:not(:disabled) {
+  background: rgba(13, 13, 14, 0.05);
+}
+
+.home-locate-inline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 </style>

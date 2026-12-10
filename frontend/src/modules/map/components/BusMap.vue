@@ -54,6 +54,12 @@ let areStopsVisible = true
 let areVehiclesVisible = false
 let vehicleRefreshTimer = null
 let vehicleLineFilter = null
+// 选中线路的运行方向提示：沿线路匀速移动的小箭头
+let directionFrame = null
+let directionRoute = null
+let directionPhase = 0
+const DIRECTION_SPACING_M = 220
+const DIRECTION_SPEED_MPS = 45
 
 const emptyFeatureCollection = {
   type: 'FeatureCollection',
@@ -580,6 +586,19 @@ function snapSegmentToRoute(segment, coordinates) {
   // 离线路太远的匹配（> 60m）说明吸附到了别的道路，宁可不画也不画偏。
   if (start.distance > 60 || end.distance > 60) return []
 
+  // 投影跨度校验：分段本身只有几十到几百米，若两端投影在线路上相隔过远，
+  // 说明吸附到了环线/对向车道，强行截取会在原路线上"多出一大段"，直接丢弃。
+  const lengths = cumulativeLengths(routeCoordinates)
+  const distanceAt = (projection) => {
+    const index = Math.min(projection.index, lengths.length - 2)
+    return lengths[index] + (lengths[index + 1] - lengths[index]) * projection.t
+  }
+  const spanMeters = Math.abs(distanceAt(start) - distanceAt(end))
+  const segmentMeters = coordinates.reduce((sum, point, index) => (
+    index === 0 ? 0 : sum + planarDistanceMeters(coordinates[index - 1], point)
+  ), 0)
+  if (spanMeters > Math.max(600, segmentMeters * 2.5)) return []
+
   const slice = slicePolylineBetween(routeCoordinates, start, end)
   return slice.length >= 2 ? slice : []
 }
@@ -659,6 +678,8 @@ function addRouteLayers() {
     source: 'routes',
     minzoom: 12,
     layout: {
+      // 静态箭头全部隐藏：只在聚焦单条线路时用动画箭头表示方向。
+      'visibility': 'none',
       'symbol-placement': 'line',
       'symbol-spacing': 180,
       'text-field': '>',
@@ -876,6 +897,196 @@ function lineColorForId(lineId) {
   return vehiclePalette[id % vehiclePalette.length]
 }
 
+function cumulativeLengths(coordinates) {
+  const lengths = [0]
+  for (let index = 1; index < coordinates.length; index += 1) {
+    lengths.push(lengths[index - 1] + planarDistanceMeters(coordinates[index - 1], coordinates[index]))
+  }
+  return lengths
+}
+
+function pointAtDistance(coordinates, lengths, distance) {
+  const total = lengths[lengths.length - 1]
+  if (!Number.isFinite(total) || total <= 0) return null
+  const target = ((distance % total) + total) % total
+  let low = 0
+  let high = lengths.length - 1
+  while (low < high - 1) {
+    const mid = Math.floor((low + high) / 2)
+    if (lengths[mid] <= target) low = mid
+    else high = mid
+  }
+  const from = coordinates[low]
+  const to = coordinates[Math.min(low + 1, coordinates.length - 1)]
+  const segmentLength = lengths[low + 1] - lengths[low] || 1
+  const ratio = (target - lengths[low]) / segmentLength
+  const point = [from[0] + (to[0] - from[0]) * ratio, from[1] + (to[1] - from[1]) * ratio]
+  const bearing = (Math.atan2(to[0] - from[0], to[1] - from[1]) * 180) / Math.PI
+  return { point, bearing }
+}
+
+function renderDirectionFrame() {
+  if (!directionRoute || !map || !map.getSource('route-direction')) return
+  const { coordinates, lengths, total } = directionRoute
+  const features = []
+  const count = Math.min(60, Math.max(3, Math.round(total / DIRECTION_SPACING_M)))
+  const spacing = total / count
+  for (let index = 0; index < count; index += 1) {
+    const sampled = pointAtDistance(coordinates, lengths, directionPhase + index * spacing)
+    if (!sampled) continue
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: sampled.point },
+      properties: { ratio: 0 }
+    })
+  }
+  setSourceData('route-direction', { type: 'FeatureCollection', features })
+}
+
+function tickDirection() {
+  if (!directionRoute) return
+  directionPhase += DIRECTION_SPEED_MPS / 60
+  renderDirectionFrame()
+  directionFrame = window.requestAnimationFrame(tickDirection)
+}
+
+function startDirectionAnimation(coordinates) {
+  stopDirectionAnimation()
+  const clean = normalizeCoordinates(coordinates)
+  if (clean.length < 2 || !map || !map.getSource('route-direction')) return
+  const lengths = cumulativeLengths(clean)
+  const total = lengths[lengths.length - 1]
+  if (!Number.isFinite(total) || total < 40) return
+  directionRoute = { coordinates: clean, lengths, total }
+  directionPhase = 0
+  if (map.getLayer('route-direction-arrows')) {
+    map.setLayoutProperty('route-direction-arrows', 'visibility', 'visible')
+  }
+  renderDirectionFrame()
+  directionFrame = window.requestAnimationFrame(tickDirection)
+}
+
+function stopDirectionAnimation() {
+  if (directionFrame) {
+    window.cancelAnimationFrame(directionFrame)
+    directionFrame = null
+  }
+  directionRoute = null
+  directionPhase = 0
+  if (map && map.getLayer('route-direction-arrows')) {
+    map.setLayoutProperty('route-direction-arrows', 'visibility', 'none')
+  }
+  if (map && map.getSource('route-direction')) {
+    setSourceData('route-direction', emptyFeatureCollection)
+  }
+}
+
+function addDirectionLayer() {
+  if (map.getSource('route-direction')) return
+  // 选中线路用移动箭头表示方向，隐藏原来的静态箭头，避免两套叠加。
+  if (map.getLayer('route-path-arrows')) {
+    map.setLayoutProperty('route-path-arrows', 'visibility', 'none')
+  }
+  map.addSource('route-direction', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+  map.addLayer({
+    id: 'route-direction-arrows',
+    type: 'circle',
+    source: 'route-direction',
+    layout: { visibility: 'none' },
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2, 14, 3.2, 18, 4.4],
+      'circle-color': '#0D0D0E',
+      'circle-stroke-color': '#F3F1EB',
+      'circle-stroke-width': 1.4,
+      'circle-opacity': 0.92
+    }
+  })
+}
+
+function addJourneyMarkerLayers() {
+  if (map.getSource('journey-markers')) return
+  map.addSource('journey-markers', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+
+  // 起点：实心墨点 + 外圈
+  map.addLayer({
+    id: 'journey-origin-ring',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'origin'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 9, 17, 13],
+      'circle-color': 'rgba(13, 13, 14, 0)',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 1.4,
+      'circle-opacity': 0.85
+    }
+  })
+  map.addLayer({
+    id: 'journey-origin',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'origin'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 17, 6.5],
+      'circle-color': '#0D0D0E',
+      'circle-stroke-color': '#FBFAF7',
+      'circle-stroke-width': 2
+    }
+  })
+
+  // 目的地：空心白点 + 粗墨环 + 外圈
+  map.addLayer({
+    id: 'journey-destination-ring',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'destination'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 10, 17, 14],
+      'circle-color': 'rgba(251, 250, 247, 0)',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 1.2,
+      'circle-opacity': 0.75
+    }
+  })
+  map.addLayer({
+    id: 'journey-destination',
+    type: 'circle',
+    source: 'journey-markers',
+    filter: ['==', ['get', 'role'], 'destination'],
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4.5, 17, 7],
+      'circle-color': '#FBFAF7',
+      'circle-stroke-color': '#0D0D0E',
+      'circle-stroke-width': 2.6
+    }
+  })
+}
+
+function setJourneyMarkers({ origin = null, destination = null } = {}) {
+  if (!map || !map.getSource('journey-markers')) return
+  const features = []
+  const pushMarker = (item, role) => {
+    if (!item) return
+    const latitude = Number(item.latitude)
+    const longitude = Number(item.longitude)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [longitude, latitude] },
+      properties: { role, name: item.name || '' }
+    })
+  }
+  pushMarker(origin, 'origin')
+  pushMarker(destination, 'destination')
+  setSourceData('journey-markers', { type: 'FeatureCollection', features })
+}
+
 function addVehicleLayers() {
   if (map.getSource('vehicles')) return
 
@@ -934,6 +1145,8 @@ function setStopsVisible(visible) {
 
 function setVehiclesVisible(visible) {
   areVehiclesVisible = Boolean(visible)
+  // 没有聚焦线路时（站点模式、全部线路、关闭详情）停止方向动画。
+  if (!areVehiclesVisible) stopDirectionAnimation()
   const value = areVehiclesVisible ? 'visible' : 'none'
   ;['vehicles', 'vehicle-labels'].forEach((id) => {
     if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', value)
@@ -1144,6 +1357,7 @@ function focusRoutesByIds(routeIds, options = {}) {
   )
 
   scheduleFocusOnCoordinates(coordinates, features.length > 1 ? 13.6 : 14)
+  startDirectionAnimation(coordinates)
   syncVehiclesForRoutes(ids)
 
   return {
@@ -1448,7 +1662,10 @@ onMounted(() => {
     addRouteLayers()
     addTrafficHeatmapLayers()
     addStopLayers()
+    addJourneyMarkerLayers()
     addVehicleLayers()
+    // 方向圆点最后添加，保证它在热力图、线路、站点、车辆之上。
+    addDirectionLayer()
     bindRouteLayerEvents()
     bindStopLayerEvents()
     // 点击地图空白处（既不是站点也不是线路）时，通知页面收起详情。
@@ -1478,6 +1695,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopDirectionAnimation()
   if (vehicleRefreshTimer) {
     window.clearInterval(vehicleRefreshTimer)
     vehicleRefreshTimer = null
@@ -1602,9 +1820,12 @@ function showTrafficHeatmap(segments = []) {
     // 优先把道路分段吸附到当前线路几何上；吸附失败（没有对应线路或偏离过远）
     // 才退回道路自身几何，保证"有线必贴合"。
     const snappedCoordinates = snapSegmentToRoute(segment, coordinates)
+    const hasFocusRoute = Number.isInteger(Number(segment?.line_id))
+      && Boolean(findRouteFeature(Number(segment?.line_id)))
     const smoothedCoordinates = snappedCoordinates.length >= 2
       ? snappedCoordinates
-      : smoothRouteCoordinates(coordinates)
+      : (hasFocusRoute ? [] : smoothRouteCoordinates(coordinates))
+    if (smoothedCoordinates.length < 2) return []
 
     return [{
       type: 'Feature',
@@ -1653,6 +1874,7 @@ defineExpose({
   hideTrafficHeatmap,
   setStopsVisible,
   setVehiclesVisible,
+  setJourneyMarkers,
   getStopRoutes
 })
 </script>
