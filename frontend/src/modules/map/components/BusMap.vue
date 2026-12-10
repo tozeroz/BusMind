@@ -30,6 +30,7 @@ import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { getMapLines, getMapStations, getRoadSegments } from '@/api/map'
+import { getRealtimeVehicles } from '@/api/vehicle'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
 
@@ -56,6 +57,9 @@ let isStopBoundsFitted = false
 let selectedStopForRoutes = null
 let selectedStopFeatureId = null
 let areRoutesVisible = false
+let areStopsVisible = true
+let areVehiclesVisible = false
+let vehicleRefreshTimer = null
 
 const emptyFeatureCollection = {
   type: 'FeatureCollection',
@@ -72,15 +76,15 @@ if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'lines')) mapDataCache.l
 if (!Object.prototype.hasOwnProperty.call(mapDataCache, 'linesPromise')) mapDataCache.linesPromise = null
 globalThis.__busmindMapDataCache = mapDataCache
 
-const routeRed = '#e11d2e'
-const routeMuted = '#4f8fc0'
-const routePalette = ['#FDE14E', '#FDE14E', '#F58329', '#BE9106', '#D6CB00', '#5d9eb7', '#8cb6c6', '#72c0cf', '#5798d0']
-const routeColorExpression = ['coalesce', ['get', 'display_color'], routeMuted]
-const routeBg = '#ffffff'
-const stopFill = '#e11d2e'
-const stopDefaultFill = '#2f80ed'
-const stopStroke = '#e11d2e'
-const stopMutedStroke = '#e11d2e'
+const routeRed = '#0D0D0E'
+const routeMuted = '#2A2A2C'
+const routePalette = ['#2A2A2C', '#33333A', '#3B3B41', '#262629', '#44444A', '#4E4E54', '#585860', '#62626A', '#6C6C74']
+const routeColorExpression = '#232326'
+const routeBg = '#F3F1EB'
+const stopFill = '#F3F1EB'
+const stopDefaultFill = '#F3F1EB'
+const stopStroke = '#0D0D0E'
+const stopMutedStroke = '#6B6B6E'
 const stopPriorityColorExpression = ['case', ['boolean', ['get', 'is_priority_stop'], false], stopFill, stopDefaultFill]
 const stopsOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 1, 15, 1]
 const stopsDimmedOpacityByZoom = ['interpolate', ['linear'], ['zoom'], 9, 0.3, 15, 0.3]
@@ -505,7 +509,7 @@ function addRouteLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#f7fbff',
+      'line-color': '#F3F1EB',
       'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.2, 17, 8],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.18]
@@ -559,7 +563,7 @@ function addRouteLayers() {
     },
     paint: {
       'text-color': routeColorExpression,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 0.8,
       'text-opacity': 1
     }
@@ -574,7 +578,7 @@ function addRouteLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#f7fbff',
+      'line-color': '#F3F1EB',
       'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.2, 14, 7.8, 17, 10.5],
       'line-opacity': 1,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.16]
@@ -613,7 +617,7 @@ function addRouteLayers() {
     },
     paint: {
       'text-color': routeColorExpression,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 1,
       'text-opacity': 1
     }
@@ -630,7 +634,7 @@ function addTrafficHeatmapLayers() {
       'line-join': 'round'
     },
     paint: {
-      'line-color': '#ffffff',
+      'line-color': '#FBFAF7',
       'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.2, 14, 7.8, 17, 10.5],
       'line-opacity': 0.92,
       'line-blur': ['interpolate', ['linear'], ['zoom'], 10, 0.08, 17, 0.16]
@@ -701,7 +705,7 @@ function addStopLayers() {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 10.5, 2.8, 12, 3.4],
       'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': '#ffffff',
+      'circle-stroke-color': '#0D0D0E',
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0.4, 11, 0.7],
       'circle-opacity': 0.82
     }
@@ -715,7 +719,7 @@ function addStopLayers() {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 11, 1, 13, 2, 14, 3.5, 15, 5],
       'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#ffffff'],
+      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#0D0D0E'],
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.5, 15, 1.5],
       'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.35, 15, 0.85],
       'circle-opacity': stopsOpacityByZoom
@@ -730,7 +734,7 @@ function addStopLayers() {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 2, 15, 5, 17, 7],
       'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#ffffff'],
+      'circle-stroke-color': ['case', ['boolean', ['feature-state', 'selected'], false], stopStroke, '#0D0D0E'],
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 1, 15, 2, 17, 3],
       'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.5, 0.62, 17, 0.9],
       'circle-opacity': 1
@@ -753,8 +757,8 @@ function addStopLayers() {
       'text-ignore-placement': false
     },
     paint: {
-      'text-color': '#1f2937',
-      'text-halo-color': '#ffffff',
+      'text-color': '#101012',
+      'text-halo-color': '#F3F1EB',
       'text-halo-width': 1.5,
       'text-halo-blur': 0.5,
       'text-opacity': stopLabelsOpacityByZoom
@@ -767,7 +771,7 @@ function addStopLayers() {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 10.5, 0.9, 11.5, 1.4, 13, 2, 15, 3.1, 17, 4.4],
       'circle-color': stopPriorityColorExpression,
-      'circle-stroke-color': '#ffffff',
+      'circle-stroke-color': '#0D0D0E',
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10.5, 0, 14, 0.4, 17, 0.75],
       'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 10.5, 0, 14, 0.34, 17, 0.62],
       'circle-opacity': ['interpolate', ['linear'], ['zoom'], 10.5, 0.82, 14, 0.9, 17, 0.90]
@@ -786,6 +790,90 @@ function addStopLayers() {
       'circle-opacity': 1
     }
   })
+}
+
+function addVehicleLayers() {
+  if (map.getSource('vehicles')) return
+
+  map.addSource('vehicles', {
+    type: 'geojson',
+    data: emptyFeatureCollection
+  })
+
+  map.addLayer({
+    id: 'vehicles',
+    type: 'circle',
+    source: 'vehicles',
+    layout: { visibility: 'none' },
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 5, 17, 7.5],
+      'circle-color': '#0D0D0E',
+      'circle-stroke-color': '#F3F1EB',
+      'circle-stroke-width': 1.5
+    }
+  })
+}
+
+function setStopsVisible(visible) {
+  areStopsVisible = Boolean(visible)
+  const value = areStopsVisible ? 'visible' : 'none'
+  ;['stops-hub', 'stops', 'stops-detail', 'stop-labels', 'stops-highlight', 'stops-highlight-selected'].forEach((id) => {
+    if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', value)
+  })
+}
+
+function setVehiclesVisible(visible) {
+  areVehiclesVisible = Boolean(visible)
+  if (map && map.getLayer('vehicles')) {
+    map.setLayoutProperty('vehicles', 'visibility', areVehiclesVisible ? 'visible' : 'none')
+  }
+
+  if (areVehiclesVisible) {
+    refreshVehicles()
+    if (!vehicleRefreshTimer) {
+      vehicleRefreshTimer = window.setInterval(refreshVehicles, 20000)
+    }
+  } else if (vehicleRefreshTimer) {
+    window.clearInterval(vehicleRefreshTimer)
+    vehicleRefreshTimer = null
+  }
+}
+
+function vehicleCoordinates(vehicle) {
+  const lat = Number(vehicle?.latitude ?? vehicle?.lat ?? vehicle?.current_lat ?? vehicle?.y)
+  const lng = Number(vehicle?.longitude ?? vehicle?.lng ?? vehicle?.lon ?? vehicle?.current_lng ?? vehicle?.x)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null
+  return [lng, lat]
+}
+
+async function refreshVehicles() {
+  try {
+    const response = await getRealtimeVehicles({})
+    const payload = response?.data ?? response
+    const list = Array.isArray(payload)
+      ? payload
+      : (payload?.vehicles || payload?.items || payload?.data || [])
+    const features = []
+    for (const vehicle of Array.isArray(list) ? list : []) {
+      const coordinates = vehicleCoordinates(vehicle)
+      if (!coordinates) continue
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates },
+        properties: {
+          vehicle_id: String(vehicle.vehicle_id ?? vehicle.id ?? ''),
+          line_no: String(vehicle.line_no ?? vehicle.line_id ?? ''),
+          label: String(vehicle.vehicle_no ?? vehicle.plate_no ?? vehicle.vehicle_id ?? '')
+        }
+      })
+    }
+    if (map && map.getSource('vehicles')) {
+      setSourceData('vehicles', { type: 'FeatureCollection', features })
+    }
+  } catch (error) {
+    // 车辆图层属于可选增强，失败时保持静默，不影响地图主流程。
+  }
 }
 
 function registerPmtilesProtocol() {
@@ -1170,7 +1258,10 @@ onMounted(() => {
     container: mapContainer.value,
     style: createProtomapsStyle(),
     center: [103.8198, 1.3521],
-    zoom: 11
+    zoom: 11,
+    // 首页有大量绝对定位浮层压在画布上，默认的 drawingBuffer 会被浏览器按“遮挡”
+    // 丢弃，导致浮层下方出现未绘制的空白竖条；保留缓冲区可避免该残影。
+    preserveDrawingBuffer: true
   })
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
@@ -1196,6 +1287,7 @@ onMounted(() => {
     addRouteLayers()
     addTrafficHeatmapLayers()
     addStopLayers()
+    addVehicleLayers()
     bindRouteLayerEvents()
     bindStopLayerEvents()
 
@@ -1215,6 +1307,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (vehicleRefreshTimer) {
+    window.clearInterval(vehicleRefreshTimer)
+    vehicleRefreshTimer = null
+  }
+
   if (map) {
     map.remove()
     map = null
@@ -1364,6 +1461,8 @@ defineExpose({
   hideRoutes,
   showTrafficHeatmap,
   hideTrafficHeatmap,
+  setStopsVisible,
+  setVehiclesVisible,
   getStopRoutes
 })
 </script>
@@ -1381,6 +1480,29 @@ defineExpose({
   height: 100%;
 }
 
+.bus-map :deep(.maplibregl-ctrl-group) {
+  border-radius: 0;
+  background: var(--card, #fbfaf7);
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  box-shadow: none;
+}
+
+.bus-map :deep(.maplibregl-ctrl-group button + button) {
+  border-top: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+}
+
+.bus-map :deep(.maplibregl-ctrl-attrib) {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  background: rgba(251, 250, 247, 0.86);
+  border-radius: 0;
+  color: var(--muted, #6b6b6e);
+}
+
+.bus-map :deep(.maplibregl-ctrl-attrib a) {
+  color: var(--muted, #6b6b6e);
+}
+
 .map-loading-overlay {
   position: absolute;
   z-index: 6;
@@ -1390,33 +1512,32 @@ defineExpose({
   justify-items: center;
   gap: 8px;
   min-width: 220px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 14px;
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  border-radius: 0;
   padding: 18px 24px;
-  color: #123353;
+  color: var(--ink, #0d0d0e);
   text-align: center;
-  background: rgba(248, 252, 255, 0.92);
-  box-shadow: 0 16px 44px rgba(12, 38, 70, 0.24);
-  backdrop-filter: blur(14px);
+  background: var(--card, #fbfaf7);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
 
 .map-loading-overlay strong {
-  font-size: 15px;
+  font-size: 13px;
+  letter-spacing: 0.4px;
 }
 
 .map-loading-overlay p {
   margin: 0;
-  color: #47647f;
-  font-size: 12px;
+  color: var(--muted, #6b6b6e);
+  font-size: 11px;
 }
 
 .map-loading-spinner {
-  width: 26px;
-  height: 26px;
-  border: 3px solid rgba(47, 128, 237, 0.22);
-  border-top-color: #2f80ed;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(13, 13, 14, 0.16);
+  border-top-color: var(--ink, #0d0d0e);
   border-radius: 50%;
   animation: map-loading-spin 0.8s linear infinite;
 }
@@ -1434,13 +1555,11 @@ defineExpose({
   align-items: center;
   gap: 9px;
   max-width: calc(100% - 40px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
+  border: 1px solid var(--line, rgba(13, 13, 14, 0.12));
+  border-radius: 0;
   padding: 7px 11px;
-  color: #334155;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-  backdrop-filter: blur(14px);
+  color: var(--muted, #6b6b6e);
+  background: var(--card, #fbfaf7);
   transform: translateX(-50%);
 }
 
@@ -1451,8 +1570,11 @@ defineExpose({
 
 .traffic-heatmap-legend strong {
   margin-right: 2px;
-  color: #0f172a;
-  font-size: 10px;
+  color: var(--ink, #0d0d0e);
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-weight: 400;
 }
 
 .traffic-heatmap-legend span {
@@ -1464,8 +1586,8 @@ defineExpose({
 
 .traffic-heatmap-legend i {
   width: 15px;
-  height: 4px;
-  border-radius: 999px;
+  height: 3px;
+  border-radius: 0;
 }
 
 .traffic-heatmap-legend .is-free { background: #22C55E; }

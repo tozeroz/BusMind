@@ -5,10 +5,11 @@
   实现功能：集中承载模块业务功能，并与路由入口、公共层和 API 层保持职责分离。
 -->
 <template>
-  <section class="home-map-layout fullscreen-map-layout">
-    <section class="home-map-panel real-map-panel fullscreen-map-panel">
+  <section class="home-workspace">
+    <section class="home-map-stage">
       <BusMap
         ref="busMapRef"
+        class="home-map"
         @select-stop="selectMapStop"
         @select-stop-destination="selectMapDestination"
         @select-route="selectMapRoute"
@@ -16,61 +17,68 @@
         @initial-data-loaded="refreshArrivals"
       />
 
-      <button
-        class="map-current-locate-button"
-        type="button"
-        title="定位到当前位置"
-        @click="focusMapToCurrentLocation"
-      >
-        ▲
-      </button>
+      <!-- 客流趋势 / FLOW -->
+      <aside v-if="!isRightPanelOpen" class="home-flow-card" aria-label="站点客流趋势">
+        <header class="home-flow-head">
+          <p class="label">客流趋势 / FLOW</p>
+          <span class="home-flow-station mono">{{ flowStationLabel }}</span>
+        </header>
+        <div class="home-flow-bars" aria-hidden="true">
+          <span
+            v-for="(bar, index) in flowBars"
+            :key="index"
+            class="home-flow-bar"
+            :style="{ height: `${bar.height}%`, opacity: bar.opacity }"
+          ></span>
+        </div>
+        <div class="home-flow-axis mono" aria-hidden="true">
+          <span>00</span>
+          <span>06</span>
+          <span>12</span>
+          <span>18</span>
+          <span>23</span>
+        </div>
+        <div class="home-flow-total">
+          <strong class="num">{{ flowTotalText }}</strong>
+          <span>人次 / 30 分钟</span>
+        </div>
+      </aside>
 
-      <button
-        class="map-reload-button"
-        type="button"
-        title="重新加载地图数据"
-        @click="reloadMapData"
-      >
-        ⟳
-      </button>
-
-      <Transition name="dock-pop" mode="out-in">
-        <button
-          v-if="!isInfoPanelOpen"
-          class="map-mini-toggle"
-          type="button"
-          @click="isInfoPanelOpen = true"
-        >
-          <strong>{{ selectedInfo.name || '目的地检索' }}</strong>
-          <span>{{ panelSubtitle }}</span>
-        </button>
-
-        <aside v-else :class="['map-info-dock', `weather-${weatherTone}`]">
+      <!-- 图层 / LAYERS -->
+      <div class="layer-bar home-layer-bar">
+        <span class="layer-bar__label">图层 / LAYERS</span>
+        <div class="layer-bar__group" role="group" aria-label="地图图层开关">
           <button
-            v-if="panelMode === 'search'"
-            class="dock-text-action dock-collapse-action"
+            v-for="chip in layerChips"
+            :key="chip.key"
             type="button"
-            @click="isInfoPanelOpen = false"
-          >
-            收起
-          </button>
+            class="layer-chip"
+            :class="{ 'is-active': layers[chip.key] }"
+            :aria-pressed="layers[chip.key]"
+            @click="toggleLayer(chip.key)"
+          >{{ chip.label }}</button>
+        </div>
+      </div>
 
-          <div v-if="panelMode !== 'search'" class="section-title map-detail-title">
-            <div>
-              <p class="eyebrow">{{ panelLabel }}</p>
-              <h1>{{ panelTitle }}</h1>
-            </div>
-            <button class="dock-text-action compact-ghost" type="button" @click="isInfoPanelOpen = false">
-              收起
-            </button>
-          </div>
-
+      <!-- 左侧规划 / 站点 / 线路面板 -->
+      <aside class="workspace__panel workspace__panel--left home-left-panel" aria-label="路线规划与站点信息">
+        <div class="home-dock-scroll">
           <template v-if="panelMode === 'search'">
-            <form class="destination-search floating-search" @submit.prevent="searchRoutes">
-              <label class="search-header-line current-location-row">
-                <span>当前位置</span>
+            <header class="home-dock-head">
+              <p class="label">目的地 / DESTINATION</p>
+              <h1 class="home-dock-title">规划路线</h1>
+            </header>
+
+            <form class="home-search-form" @submit.prevent="searchRoutes">
+              <div class="home-field">
+                <div class="home-field-head">
+                  <label for="home-start-input">起点 / FROM</label>
+                  <span class="home-field-note">左键地图选点</span>
+                </div>
                 <div class="station-autocomplete">
                   <input
+                    id="home-start-input"
+                    ref="startInputRef"
                     v-model="query.start"
                     placeholder="输入当前位置"
                     autocomplete="off"
@@ -84,20 +92,26 @@
                       :key="station.station_id"
                       type="button"
                       @mousedown.prevent="chooseStationSuggestion('start', station)"
-                    ><strong>{{ station.station_name }}</strong><small>{{ station.station_code || station.bus_stop_code || '' }}</small></button>
-                    <p v-if="stationSuggestionLoading.start">&#x6B63;&#x5728;&#x641C;&#x7D22;&#x7AD9;&#x70B9;...</p>
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.start">正在搜索站点…</p>
                   </div>
                 </div>
-                <button class="locate-current-button" type="button" @click="getCurrentLocation">
-                  定位
-                </button>
-              </label>
-              <label class="search-box-row">
-                <span>目标地点</span>
+              </div>
+
+              <div class="home-field">
+                <div class="home-field-head">
+                  <label for="home-end-input">终点 / TO</label>
+                  <span class="home-field-note">站点或线路</span>
+                </div>
                 <div class="station-autocomplete">
                   <input
+                    id="home-end-input"
+                    ref="endInputRef"
                     v-model="query.end"
-                    placeholder="搜索地点、公交站、线路"
+                    placeholder="输入站点或线路"
                     autocomplete="off"
                     @input="handleStationInput('end')"
                     @focus="openStationSuggestions('end')"
@@ -109,166 +123,254 @@
                       :key="station.station_id"
                       type="button"
                       @mousedown.prevent="chooseStationSuggestion('end', station)"
-                    ><strong>{{ station.station_name }}</strong><small>{{ station.station_code || station.bus_stop_code || '' }}</small></button>
-                    <p v-if="stationSuggestionLoading.end">&#x6B63;&#x5728;&#x641C;&#x7D22;&#x7AD9;&#x70B9;...</p>
+                    >
+                      <strong>{{ station.station_name }}</strong>
+                      <small>{{ station.station_code || station.bus_stop_code || '' }}</small>
+                    </button>
+                    <p v-if="stationSuggestionLoading.end">正在搜索站点…</p>
                   </div>
                 </div>
-                <button class="search-submit-chip" type="submit" :disabled="isSearching">
-                  {{ isSearching ? '检索中…' : '检索' }}
+              </div>
+
+              <div class="home-search-actions">
+                <button class="home-outline-button home-locate-button" type="button" @click="getCurrentLocation">定位</button>
+                <button class="home-primary-button" type="submit" :disabled="isSearching">
+                  <span>{{ isSearching ? '检索中…' : '查询路线' }}</span>
+                  <span aria-hidden="true">→</span>
                 </button>
-              </label>
-              <p v-if="notice" class="form-tip">{{ notice }}</p>
-              <p class="muted map-selection-tip">
-                &#x5730;&#x56FE;&#x5FEB;&#x6377;&#x64CD;&#x4F5C;&#xFF1A;&#x5DE6;&#x952E;&#x8BBE;&#x4E3A;&#x8D77;&#x70B9; &middot; &#x53F3;&#x952E;&#x8BBE;&#x4E3A;&#x76EE;&#x7684;&#x5730;
-              </p>
+              </div>
+
+              <p class="home-search-notice" role="status">{{ notice || '\u00a0' }}</p>
             </form>
 
-            <div class="home-waterfall-cards">
-              <component
-                :is="item.clickable ? 'button' : 'article'"
-                v-for="item in localTips"
-                :key="item.label"
-                :type="item.clickable ? 'button' : undefined"
-                :class="['life-card', item.tone, { 'life-card-action': item.clickable }]"
-                :aria-label="item.clickable ? '查看新加坡实时天气' : undefined"
-                @click="item.clickable && openWeatherPanel()"
-              >
-                <span>{{ item.label }}</span>
-                <strong>{{ item.value }}</strong>
-                <p>{{ item.tip }}</p>
-                <small v-if="item.clickable" class="life-card-link">查看详情 →</small>
-              </component>
-            </div>
+            <hr class="rule" />
+
+            <section class="home-section">
+              <div class="home-section-head">
+                <p class="label">当前天气 / WEATHER</p>
+                <button class="home-text-button" type="button" :disabled="weatherLoading" @click="refreshWeather">
+                  {{ weatherLoading ? '刷新中…' : '刷新 →' }}
+                </button>
+              </div>
+              <button class="home-weather" type="button" @click="openWeatherPanel">
+                <span class="home-weather-temp num">{{ weatherTempText }}</span>
+                <span class="home-weather-copy">
+                  <strong>{{ weatherConditionText }}</strong>
+                  <small v-if="weatherCurrent">{{ weatherMetaText }}</small>
+                  <small v-if="weatherCurrent">{{ weatherWindText }}</small>
+                  <small v-else>{{ weatherSummary.tip }}</small>
+                </span>
+              </button>
+            </section>
+
+            <hr class="rule" />
+
+            <section class="home-section">
+              <p class="label">生活提示 / LIFE</p>
+              <div class="home-life">
+                <p v-for="tip in lifeTips" :key="tip.label" :title="tip.tip">
+                  <span>{{ tip.label }}</span>
+                  <strong>{{ tip.value }}</strong>
+                </p>
+              </div>
+            </section>
+
+            <hr class="rule" />
+
+            <footer class="home-status">
+              <p :class="['home-status-line', `is-${backendHealth.state}`]" role="status">
+                <span class="home-status-dot" aria-hidden="true"></span>
+                <span>{{ ltaStatusText }}</span>
+              </p>
+              <p class="mono home-status-meta">UPDATED {{ updatedClock }} SGT</p>
+              <p class="mono home-status-meta">AI ASSISTANT READY</p>
+              <p class="home-status-tools">
+                <button type="button" @click="focusMapToCurrentLocation">定位当前</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" @click="reloadMapData">重载地图</button>
+              </p>
+            </footer>
           </template>
 
           <template v-else-if="panelMode === 'station'">
-            <button class="ghost-button back-side-button" type="button" @click="resetPanel">返回检索</button>
-            <div class="info-list info-list-station">
-              <header class="info-list-header">
-                <div class="info-list-header-line">
-                  <strong class="info-list-line-code">{{ selectedInfo.id || '路线' }}</strong>
-                </div>
-                <div class="info-list-header-route">
-                  <span class="info-list-route-label">目的地</span>
-                  <span class="info-list-route-divider" aria-hidden="true"></span>
-                  <span class="info-list-route-value">{{ selectedInfo.routes || '暂无线路关联' }}</span>
-                </div>
-              </header>
-              <div class="info-list-rows">
-                <p><span>始发站 · 末班车</span><strong>{{ selectedInfo.eta || '暂无末班信息' }}</strong></p>
-                <p><span>客流状态</span><strong>{{ selectedInfo.crowd || '暂无客流' }}</strong></p>
-                <p><span>发车间隔</span><strong>{{ selectedInfo.status || '数据接入中' }}</strong></p>
+            <header class="home-dock-head home-station-head">
+              <div>
+                <p class="label">站点 / STATION</p>
+                <h1 class="home-dock-title home-station-title">{{ selectedInfo.name || '公交站点' }}</h1>
+                <p class="home-station-sub">{{ stationCodeLabel }} · {{ stationAreaLabel }} · 新加坡</p>
+              </div>
+              <button class="home-text-button" type="button" @click="resetPanel">返回检索</button>
+            </header>
+
+            <hr class="rule" />
+
+            <div class="metric-row home-station-metrics">
+              <div class="metric">
+                <span class="metric__unit">今日客流</span>
+                <strong class="metric__value num">{{ stationTodayFlow }}</strong>
+                <span class="metric__unit">人次 / 今日</span>
+              </div>
+              <div class="metric">
+                <span class="metric__unit">当前拥挤</span>
+                <strong class="metric__value">{{ selectedInfo.crowd || '—' }}</strong>
+                <span class="metric__unit">{{ stationCrowdNote }}</span>
+              </div>
+              <div class="metric">
+                <span class="metric__unit">下一班</span>
+                <strong class="metric__value">{{ stationNextArrival }}</strong>
+                <span class="metric__unit">{{ stationNextRouteLabel }}</span>
               </div>
             </div>
+
+            <hr class="rule" />
+
+            <section class="home-section">
+              <div class="home-section-head">
+                <p class="label">经过线路 / ROUTES</p>
+                <button class="home-text-button" type="button" @click="handleShowRoutes">全部 {{ stationRouteTotal }} 条 →</button>
+              </div>
+              <ul v-if="stationRoutePreview.length" class="home-station-routes">
+                <li
+                  v-for="(route, index) in stationRoutePreview"
+                  :key="`${route.line_id || route.id || route.line_name}-${index}`"
+                >
+                  <button type="button" @click="handleSelectRoute(route)">
+                    <strong>{{ routeLineName(route) }}</strong>
+                    <span>{{ routeDirectionLabel(route) }}</span>
+                  </button>
+                </li>
+              </ul>
+              <p v-else class="home-empty-note">暂无线路数据</p>
+            </section>
+
+            <hr class="rule" />
+
+            <section class="home-section">
+              <div class="home-section-head">
+                <p class="label">实时到站 / ARRIVALS</p>
+                <span class="home-field-note">LTA</span>
+              </div>
+              <ul class="home-arrivals">
+                <li v-for="(row, index) in stationArrivalRows" :key="`${row.line}-${index}`" class="home-arrival">
+                  <strong>{{ row.line }}</strong>
+                  <span>{{ row.eta }}<template v-if="row.crowd"> · {{ row.crowd }}</template></span>
+                </li>
+              </ul>
+              <button class="home-outline-button home-station-refresh" type="button" :disabled="arrivalRefreshing" @click="refreshStationArrivals">
+                {{ arrivalRefreshing ? '刷新中…' : '刷新到站' }}
+              </button>
+            </section>
+
+            <footer class="home-station-footer">
+              <p class="tiny">客流与到站数据 · {{ updatedClock }} 更新</p>
+              <p class="mono">GET /map/stations · GET /map/bus-arrival</p>
+            </footer>
           </template>
 
           <template v-else>
-            <button class="ghost-button back-side-button" type="button" @click="resetPanel">返回检索</button>
-            <div class="info-list info-list-road">
-              <header class="info-list-header">
-                <div class="info-list-header-line">
-                  <strong class="info-list-line-code">{{ selectedInfo.id || '路线' }}</strong>
-                </div>
-                <div class="info-list-header-route">
-                  <span class="info-list-route-label">目的地</span>
-                  <span class="info-list-route-divider" aria-hidden="true"></span>
-                  <span class="info-list-route-value">{{ selectedInfo.name || '暂无目的地' }}</span>
-                </div>
-              </header>
-              <div class="info-list-rows">
-                <p><span>始发站 · 末班车</span><strong>{{ selectedInfo.eta || '暂无末班信息' }}</strong></p>
-                <p><span>客流状态</span><strong>{{ selectedInfo.crowd || '暂无客流' }}</strong></p>
-                <p><span>发车间隔</span><strong>{{ selectedInfo.status || '数据接入中' }}</strong></p>
+            <header class="home-dock-head home-station-head">
+              <div>
+                <p class="label">线路 / LINE</p>
+                <h1 class="home-dock-title home-station-title">{{ selectedInfo.name || '公交线路' }}</h1>
+                <p class="home-station-sub">{{ selectedInfo.id || '—' }} · LTA · 新加坡</p>
               </div>
+              <button class="home-text-button" type="button" @click="resetPanel">返回检索</button>
+            </header>
+
+            <hr class="rule" />
+
+            <div class="home-kv">
+              <p><span>目的地</span><strong>{{ selectedInfo.routes || '—' }}</strong></p>
+              <p><span>客流状态</span><strong>{{ selectedInfo.crowd || '—' }}</strong></p>
+              <p><span>实时到站</span><strong>{{ selectedInfo.eta || '—' }}</strong></p>
+              <p><span>运行状态</span><strong>{{ selectedInfo.status || '—' }}</strong></p>
             </div>
+
+            <button class="home-outline-button" type="button" @click="resetPanel">返回检索</button>
           </template>
+        </div>
+      </aside>
 
-          <p :class="['backend-listen-status', `is-${backendHealth.state}`]" role="status">
-            <span class="backend-status-dot" aria-hidden="true"></span>
-            {{ backendHealth.label }}
-          </p>
-        </aside>
-      </Transition>
-
-
+      <!-- 路线结果卡（含加载 / 空 / 失败三态） -->
       <Transition name="card-pop">
         <RouteResultsPopup
-          v-if="panelMode === 'search' && recommendation && routeOptions.length"
+          v-if="panelMode === 'search' && searchStatus !== 'idle' && !isStationDetailOpen"
           :routes="routeOptions"
+          :state="searchStatus"
+          :error="searchError"
+          :rating="userRating"
+          :rating-message="ratingMessage"
+          :favorite-message="favoriteMessage"
+          :favorite-loading="favoriteLoading"
           @select="applyRecommendedRoute"
-          @close="recommendation = null"
-        />
-      </Transition>
-      <Transition name="side-card">
-        <aside v-if="isInfoPanelOpen" class="map-player-panel map-player-slot">
-          <div class="map-player-heading">
-            <div>
-              <p class="eyebrow">网易云播客</p>
-              <strong>出行播放器</strong>
-            </div>
-            <span>点击播放器开始或暂停</span>
-          </div>
-          <iframe
-            class="netease-cloud-player"
-            title="网易云音乐播客播放器"
-            src="https://music.163.com/outchain/player?type=3&id=3087083007&auto=0&height=66"
-            frameborder="0"
-            allow="encrypted-media; fullscreen"
-          ></iframe>
-        </aside>
-      </Transition>
-      <Transition name="side-card">
-        <SelectedRouteDetailCard
-          v-if="selectedRecommendedRoute && !isAiChatOpen"
-          :route="selectedRecommendedRoute"
-          @close="selectedRecommendedRoute = null"
-        />
-        <SelectedLineDetailCard
-          v-else-if="selectedLineDetail && !isAiChatOpen"
-          :line="selectedLineDetail"
-          :station-id="selectedLineStation.id"
-          :station-name="selectedLineStation.name"
-          :loads="selectedLineLoads"
-          :loading="isSelectedLineLoading"
-          :error="selectedLineLoadError"
-          @close="closeSelectedLineDetail"
-        />
-        <SelectedStationDetailCard
-          v-else-if="isStationDetailOpen && !isAiChatOpen"
-          :station="selectedInfo"
-          :is-routes-expanded="isRoutesExpanded"
-          @close="closeStationDetail"
-          @show-routes="handleShowRoutes"
-          @close-routes="handleCloseRoutes"
-          @select-route="handleSelectRoute"
+          @close="closeSearchResults"
+          @retry="searchRoutes"
+          @modify="handleModifySearch"
+          @rate="handleRateRoute"
+          @favorite="handleFavoriteRoute"
         />
       </Transition>
 
-      <Transition name="side-card">
-        <AiAssistantPanel
-          v-if="isAiChatOpen"
-          :messages="aiMessages"
-          :route="aiRecommendation"
-          :loading="aiSending"
-          :status="aiStatus"
-          :missing-fields="aiMissingFields"
-          :conversation-id="aiConversationId"
-          @close="isAiChatOpen = false"
-          @new-chat="newAiConversation"
-          @send="sendAiMessage"
-          @map="applyRecommendedRoute"
-          @explain="explainAiRoute"
-          @next="nextAiRoute"
-        />
-      </Transition>
+      <!-- 右侧详情 / 站点 / 线路 / AI 面板定位容器 -->
+      <aside
+        class="home-right-dock"
+        :class="{ 'is-fill': isAiChatOpen, 'is-open': isRightPanelOpen }"
+        aria-label="详情面板"
+      >
+        <Transition name="side-card" mode="out-in">
+          <AiAssistantPanel
+            v-if="isAiChatOpen"
+            :messages="aiMessages"
+            :route="aiRecommendation"
+            :loading="aiSending"
+            :status="aiStatus"
+            :missing-fields="aiMissingFields"
+            :conversation-id="aiConversationId"
+            @close="closeAiChat"
+            @new-chat="newAiConversation"
+            @send="sendAiMessage"
+            @map="applyRecommendedRoute"
+            @explain="explainAiRoute"
+            @next="nextAiRoute"
+          />
+          <SelectedRouteDetailCard
+            v-else-if="selectedRecommendedRoute"
+            :route="selectedRecommendedRoute"
+            @close="selectedRecommendedRoute = null"
+          />
+          <SelectedLineDetailCard
+            v-else-if="selectedLineDetail"
+            :line="selectedLineDetail"
+            :station-id="selectedLineStation.id"
+            :station-name="selectedLineStation.name"
+            :loads="selectedLineLoads"
+            :loading="isSelectedLineLoading"
+            :error="selectedLineLoadError"
+            @close="closeSelectedLineDetail"
+          />
+          <SelectedStationDetailCard
+            v-else-if="isStationDetailOpen"
+            :station="selectedInfo"
+            :is-routes-expanded="isRoutesExpanded"
+            @close="closeStationDetail"
+            @show-routes="handleShowRoutes"
+            @close-routes="handleCloseRoutes"
+            @select-route="handleSelectRoute"
+          />
+        </Transition>
+      </aside>
+
+      <!-- AI 悬浮按钮：固定右下，保留拖拽逻辑 -->
+      <AiAssistantTrigger
+        v-show="!isAiChatOpen"
+        class="home-ai-trigger"
+        :style="{ left: `${floatPosition.x}px`, top: `${floatPosition.y}px` }"
+        @drag-start="startFloatDrag"
+        @toggle="toggleAiChat"
+      />
+
+      <div class="map-footer home-map-footer">MAP DATA © LTA · OSM</div>
     </section>
-
-    <AiAssistantTrigger
-      v-show="!isAiChatOpen"
-      :style="{ left: `${floatPosition.x}px`, top: `${floatPosition.y}px` }"
-      @drag-start="startFloatDrag"
-      @toggle="toggleAiChat"
-    />
 
     <WeatherDetailPanel
       :open="isWeatherOpen"
@@ -281,8 +383,11 @@
   </section>
 </template>
 
+          
+
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BusMap from '@/modules/map/components/BusMap.vue'
 import RouteResultsPopup from '@/modules/home/components/RouteResultsPopup.vue'
 import SelectedRouteDetailCard from '@/modules/home/components/SelectedRouteDetailCard.vue'
@@ -293,7 +398,7 @@ import AiAssistantPanel from '@/modules/ai-assistant/components/AiAssistantPanel
 import AiAssistantTrigger from '@/modules/ai-assistant/components/AiAssistantTrigger.vue'
 import { useAiTravelConversation } from '@/modules/ai-assistant/composables/useAiTravelConversation'
 import { searchLocations } from '@/api/location'
-import { getEta, getRealtimePassengerLoad } from '@/api/intelligence'
+import { evaluateTravelExperience, getEta, getRealtimePassengerLoad } from '@/api/intelligence'
 import { getCachedBusArrival, getTrafficHeatmap } from '@/api/map'
 import { getProgressiveRouteRecommendations } from '@/api/recommendation'
 import { getPassengerFlowTrend } from '@/api/history'
@@ -302,9 +407,9 @@ import { getLineDetail, getStationDetail } from '@/api/transit'
 import { getApiHealth } from '@/api/health'
 import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
-import { buildWeatherAdvice, buildWeatherSummary } from '@/modules/home/weatherDisplay'
+import { buildWeatherAdvice, buildWeatherSummary, formatWeatherTime } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
-import { triggerArrivalRefresh } from '@/api/user'
+import { addUserFavorite, triggerArrivalRefresh } from '@/api/user'
 
 const refreshArrivals = () => {
   triggerArrivalRefresh().catch(() => {})
@@ -353,10 +458,10 @@ const selectedInfo = reactive({
   latitude: null,
   longitude: null
 })
-const floatPosition = reactive({ x: window.innerWidth - 112, y: window.innerHeight - 120 })
+const floatPosition = reactive({ x: window.innerWidth - 88, y: window.innerHeight - 88 })
 const clampAssistantPosition = () => {
-  floatPosition.x = Math.min(Math.max(8, floatPosition.x), Math.max(8, window.innerWidth - 74))
-  floatPosition.y = Math.min(Math.max(76, floatPosition.y), Math.max(76, window.innerHeight - 74))
+  floatPosition.x = Math.min(Math.max(16, floatPosition.x), Math.max(16, window.innerWidth - 88))
+  floatPosition.y = Math.min(Math.max(76, floatPosition.y), Math.max(76, window.innerHeight - 88))
 }
 onMounted(() => window.addEventListener('resize', clampAssistantPosition))
 onBeforeUnmount(() => window.removeEventListener('resize', clampAssistantPosition))
@@ -425,6 +530,411 @@ const resolvedJourney = reactive({ startStationId: null, endStationId: null })
 const stationEtaRefreshIntervalMs = 30000
 let stationEtaRefreshTimer = null
 let stationEtaRefreshStop = null
+
+/* ------------------------------------------------------------------ */
+/* 工作台外壳：状态、图层、客流卡、三态与评价/收藏                        */
+/* ------------------------------------------------------------------ */
+
+const route = useRoute()
+const router = useRouter()
+const startInputRef = ref(null)
+const endInputRef = ref(null)
+const searchStatus = ref('idle')
+const searchError = ref(null)
+const stationFlowTotal = ref(null)
+const userRating = ref(0)
+const ratingMessage = ref('')
+const favoriteMessage = ref('')
+const favoriteLoading = ref(false)
+const arrivalRefreshing = ref(false)
+const defaultFlow = reactive({ chart: [], total: null, stationName: '', stationCode: '' })
+const layers = reactive({ routes: true, stops: true, vehicles: true, heatmap: false })
+const layerChips = Object.freeze([
+  { key: 'routes', label: '线路' },
+  { key: 'stops', label: '站点' },
+  { key: 'vehicles', label: '车辆' },
+  { key: 'heatmap', label: '热力图' }
+])
+
+const formatSgtClock = () => new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Singapore',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false
+}).format(new Date())
+
+const updatedClock = ref(formatSgtClock())
+let clockTimer = null
+
+const isRightPanelOpen = computed(() => Boolean(
+  isAiChatOpen.value
+  || selectedRecommendedRoute.value
+  || selectedLineDetail.value
+  || isStationDetailOpen.value
+))
+
+const lifeTips = computed(() => localTips.value.filter((item) => item.label !== '天气'))
+
+const ltaStatusText = computed(() => {
+  if (backendHealth.state === 'online') return 'LTA · 实时数据在线'
+  if (backendHealth.state === 'offline') return 'LTA · 实时数据离线'
+  return 'LTA · 连接检查中'
+})
+
+const weatherCurrent = computed(() => weatherOverview.value?.current || null)
+const weatherToday = computed(() => weatherOverview.value?.today || null)
+const weatherTempText = computed(() => {
+  const summary = String(weatherSummary.value.value || '')
+  const match = summary.match(/-?\d+(?:\.\d+)?°C/)
+  if (match) return match[0]
+  const temperature = Number(weatherCurrent.value?.temperature_c)
+  return Number.isFinite(temperature) ? `${temperature.toFixed(1)}°C` : '--'
+})
+const weatherConditionText = computed(() => {
+  const current = weatherCurrent.value
+  if (current) {
+    const zh = current.forecast_zh || current.forecast || '天气数据'
+    const en = current.forecast && current.forecast_zh ? ` · ${current.forecast}` : ''
+    return `${zh}${en}`
+  }
+  return String(weatherSummary.value.value || weatherSummary.value.tip || '天气数据暂不可用')
+})
+const weatherMetaText = computed(() => {
+  const current = weatherCurrent.value
+  if (!current) return ''
+  const feels = Number.isFinite(Number(current.feels_like_c)) ? `${Number(current.feels_like_c).toFixed(1)}°` : '--'
+  const today = weatherToday.value || {}
+  const humidity = Number.isFinite(Number(today.humidity_low)) && Number.isFinite(Number(today.humidity_high))
+    ? `${Number(today.humidity_low).toFixed(0)}–${Number(today.humidity_high).toFixed(0)}%`
+    : '--'
+  return `体感 ${feels} · 湿度 ${humidity}`
+})
+const weatherWindText = computed(() => {
+  const current = weatherCurrent.value
+  if (!current) return ''
+  const today = weatherToday.value || {}
+  const low = Number(today.wind_speed_low_kmh)
+  const high = Number(today.wind_speed_high_kmh)
+  const speed = Number.isFinite(low) && Number.isFinite(high) ? `${low.toFixed(0)}–${high.toFixed(0)} km/h` : '--'
+  const wind = today.wind_direction ? `${today.wind_direction} ${speed}` : speed
+  const observed = formatWeatherTime(current.observed_at || weatherOverview.value?.observed_at)
+  return `风 ${wind}${observed ? ` · ${observed} 观测` : ''}`
+})
+
+const stationCodeLabel = computed(() => (
+  selectedInfo.stationCode || selectedInfo.busStopCode || selectedInfo.id || '—'
+))
+const stationAreaLabel = computed(() => {
+  const name = String(selectedInfo.name || '').trim().toUpperCase()
+  return name.split(/\s+/).find(Boolean) || 'LTA'
+})
+const stationTodayFlow = computed(() => {
+  const summary = String(selectedInfo.flowSummary || '')
+  const matched = summary.match(/总客流\s*([\d,]+)/)
+  if (matched) return matched[1]
+  const chart = Array.isArray(selectedInfo.chart) ? selectedInfo.chart : []
+  if (!chart.length) return '--'
+  const total = chart.reduce((sum, value) => sum + (Number(value) || 0), 0)
+  return total ? formatNumber(total) : '--'
+})
+const stationCrowdNote = computed(() => (selectedInfo.crowd ? '实时估计' : '等待实时数据'))
+const stationNextArrival = computed(() => {
+  const eta = String(selectedInfo.eta || '').trim()
+  if (!eta) return '—'
+  return eta.replace(/^约\s*/, '').replace(/分钟$/, '分').trim()
+})
+const stationNextRouteLabel = computed(() => {
+  const first = selectedInfo.routesList?.[0]
+  const lineName = routeLineName(first) || String(selectedInfo.routes || '').split('/')[0].trim()
+  const code = selectedInfo.stationCode || selectedInfo.busStopCode || selectedInfo.id || '—'
+  return `${lineName || '—'} · ${code}`
+})
+const stationRoutePreview = computed(() => {
+  if (Array.isArray(selectedInfo.routesList) && selectedInfo.routesList.length) {
+    return selectedInfo.routesList.slice(0, 4)
+  }
+  return String(selectedInfo.routes || '')
+    .split('/')
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((lineName) => ({ line_name: lineName }))
+})
+const stationRouteTotal = computed(() => (
+  selectedInfo.routesList?.length || stationRoutePreview.value.length
+))
+const stationArrivalRows = computed(() => {
+  const preview = stationRoutePreview.value.slice(0, 3)
+  if (!preview.length) {
+    return [{ line: '—', eta: stationNextArrival.value, crowd: selectedInfo.crowd || '' }]
+  }
+  return preview.map((item, index) => ({
+    line: routeLineName(item) || '—',
+    eta: index === 0 ? stationNextArrival.value : '待更新',
+    crowd: index === 0 ? (selectedInfo.crowd || '') : ''
+  }))
+})
+
+const flowChartSource = computed(() => {
+  if (selectedInfo.id && Array.isArray(selectedInfo.chart) && selectedInfo.chart.length) return selectedInfo.chart
+  if (Array.isArray(defaultFlow.chart) && defaultFlow.chart.length) return defaultFlow.chart
+  return Array.isArray(selectedInfo.chart) ? selectedInfo.chart : []
+})
+const flowBars = computed(() => {
+  const values = flowChartSource.value
+    .map((value) => Number(value))
+    .filter((value) => Number.isFinite(value) && value >= 0)
+  const source = values.length ? values : [42, 70, 56, 88, 64]
+  const count = 12
+  const sampled = Array.from({ length: count }, (_, index) => {
+    if (source.length === 1) return source[0]
+    const position = index * (source.length - 1) / (count - 1)
+    const lowIndex = Math.floor(position)
+    const highIndex = Math.ceil(position)
+    const ratio = position - lowIndex
+    return source[lowIndex] + (source[highIndex] - source[lowIndex]) * ratio
+  })
+  const peak = Math.max(...sampled, 1)
+  return sampled.map((value) => ({
+    height: Math.max(8, Math.round(value / peak * 100)),
+    opacity: Math.min(0.75, 0.22 + value / peak * 0.5)
+  }))
+})
+const flowTotalText = computed(() => {
+  if (selectedInfo.id && Number.isFinite(Number(stationFlowTotal.value))) {
+    return formatNumber(stationFlowTotal.value)
+  }
+  if (Number.isFinite(Number(defaultFlow.total)) && Number(defaultFlow.total) > 0) {
+    return formatNumber(defaultFlow.total)
+  }
+  const chart = flowChartSource.value
+  const total = chart.reduce((sum, value) => sum + (Number(value) || 0), 0) * 4
+  return total ? formatNumber(total) : '--'
+})
+const flowStationLabel = computed(() => {
+  const name = selectedInfo.name || defaultFlow.stationName || query.start || 'Singapore'
+  const code = selectedInfo.stationCode || selectedInfo.busStopCode || defaultFlow.stationCode || ''
+  return `${String(name).trim().toUpperCase()}${code ? ` · ${code}` : ''}`
+})
+
+function formatNumber(value) {
+  const number = Number(value)
+  return Number.isFinite(number) ? Math.round(number).toLocaleString('en-US') : '--'
+}
+
+function routeLineName(routeItem) {
+  const text = String(
+    routeItem?.line_name
+    || routeItem?.service_no
+    || routeItem?.title
+    || routeItem?.line_code
+    || routeItem?.id
+    || ''
+  ).trim()
+  if (/^\d+$/.test(text)) return `${text} 路`
+  return text || '线路'
+}
+
+function routeDirectionLabel(routeItem) {
+  if (!routeItem) return '方向待定'
+  if (routeItem.start_station || routeItem.end_station) {
+    return `${routeItem.start_station || '起点待定'} → ${routeItem.end_station || '终点待定'}`
+  }
+  return routeItem.direction === 1 || routeItem.direction === '1'
+    ? '正向'
+    : routeItem.direction === 2 || routeItem.direction === '2'
+      ? '反向'
+      : '方向待定'
+}
+
+function isNoRouteSearchError(error) {
+  return error?.response?.status === 404 || Number(error?.code) === 40400
+}
+
+function describeSearchError(error) {
+  const status = Number(error?.response?.status)
+  const statusText = {
+    400: 'BAD REQUEST',
+    401: 'UNAUTHORIZED',
+    403: 'FORBIDDEN',
+    404: 'NOT FOUND',
+    408: 'REQUEST TIMEOUT',
+    429: 'TOO MANY REQUESTS',
+    500: 'INTERNAL SERVER ERROR',
+    502: 'BAD GATEWAY',
+    503: 'SERVICE UNAVAILABLE',
+    504: 'GATEWAY TIMEOUT'
+  }[status]
+  const code = status
+    ? `ERROR ${status} · ${statusText || 'REQUEST FAILED'}`
+    : 'ERROR NETWORK · NO RESPONSE'
+  return {
+    code,
+    detail: getApiErrorMessage(error, '网络异常或服务暂时不可用。'),
+    time: `${formatSgtClock()} SGT`
+  }
+}
+
+async function toggleLayer(key) {
+  layers[key] = !layers[key]
+  const mapApi = busMapRef.value
+  if (key === 'routes') {
+    if (layers.routes) mapApi?.showAllRoutes?.()
+    else mapApi?.hideRoutes?.()
+    return
+  }
+  if (key === 'stops') {
+    mapApi?.setStopsVisible?.(layers.stops)
+    return
+  }
+  if (key === 'vehicles') {
+    mapApi?.setVehiclesVisible?.(layers.vehicles)
+    return
+  }
+  if (key === 'heatmap') {
+    if (!layers.heatmap) {
+      mapApi?.hideTrafficHeatmap?.()
+      return
+    }
+    try {
+      const response = await getTrafficHeatmap({})
+      const heatmap = unwrapData(response, {})
+      const count = mapApi?.showTrafficHeatmap?.(heatmap.traffic_segments || []) || 0
+      if (!count) {
+        layers.heatmap = false
+        notice.value = '当前暂无可用的道路拥堵热力数据'
+      } else {
+        notice.value = `已显示 ${count} 个道路热力分段`
+      }
+    } catch (error) {
+      layers.heatmap = false
+      notice.value = getApiErrorMessage(error, '道路热力图加载失败')
+    }
+  }
+}
+
+async function refreshStationArrivals() {
+  if (arrivalRefreshing.value) return
+  arrivalRefreshing.value = true
+  notice.value = '正在刷新实时到站…'
+  try {
+    await triggerArrivalRefresh()
+    if (stationEtaRefreshStop) await loadStationRealtime(stationEtaRefreshStop)
+    notice.value = '实时到站信息已刷新'
+  } catch (error) {
+    notice.value = getApiErrorMessage(error, '刷新到站失败，请稍后重试')
+  } finally {
+    arrivalRefreshing.value = false
+  }
+}
+
+async function handleRateRoute(score) {
+  userRating.value = score
+  ratingMessage.value = ''
+  const routeItem = recommendation.value || routeOptions.value[0]
+  if (!routeItem) {
+    ratingMessage.value = '暂无可评价的路线'
+    return
+  }
+  const load = routeItem.predicted_load
+  if (!load || (load.predicted_load_rate == null && !load.predicted_load_level)) {
+    ratingMessage.value = `已记录 ${score} 星（当前路线缺少客流数据，未提交后端）`
+    return
+  }
+  try {
+    await evaluateTravelExperience({
+      eta_minutes: Number(routeItem.total_time_minutes ?? routeItem.predicted_eta_minutes ?? routeItem.eta) || 0,
+      predicted_load_rate: load.predicted_load_rate ?? null,
+      predicted_load_level: load.predicted_load_level ?? null,
+      transfer_count: Number(routeItem.transfer_count) || 0,
+      walk_time_minutes: Number(routeItem.walk_time_minutes) || 0,
+      station_flow_level: selectedInfo.crowd || undefined,
+      reliability_score: Number.isFinite(Number(routeItem.reliability_score))
+        ? Number(routeItem.reliability_score)
+        : undefined
+    })
+    ratingMessage.value = `已记录本次出行体验 ${score} 星`
+  } catch {
+    ratingMessage.value = '体验评价提交失败，已保留本地评分'
+  }
+}
+
+async function handleFavoriteRoute() {
+  if (favoriteLoading.value) return
+  favoriteMessage.value = ''
+  const routeItem = recommendation.value || routeOptions.value[0]
+  if (!routeItem) {
+    favoriteMessage.value = '暂无可收藏的路线'
+    return
+  }
+  const lineId = Number(routeItem.line_ids?.[0] ?? routeItem.line_id ?? routeItem.id)
+  if (!Number.isInteger(lineId) || lineId <= 0) {
+    favoriteMessage.value = '当前路线缺少线路编号，暂不能收藏'
+    return
+  }
+  favoriteLoading.value = true
+  try {
+    await addUserFavorite({
+      favorite_type: 'route',
+      target_id: Math.trunc(lineId),
+      target_name: routeItem.title || `线路 ${lineId}`
+    })
+    favoriteMessage.value = '已加入收藏'
+  } catch (error) {
+    if (error?.response?.status === 409) favoriteMessage.value = '该线路已在收藏中'
+    else favoriteMessage.value = getApiErrorMessage(error, '收藏失败，请稍后重试')
+  } finally {
+    favoriteLoading.value = false
+  }
+}
+
+function closeSearchResults() {
+  recommendation.value = null
+  searchStatus.value = 'idle'
+  searchError.value = null
+}
+
+function handleModifySearch() {
+  closeSearchResults()
+  endInputRef.value?.focus()
+}
+
+function closeAiChat() {
+  isAiChatOpen.value = false
+}
+
+async function loadDefaultFlow() {
+  if (selectedInfo.id) return
+  try {
+    const station = await searchStation(query.start)
+    if (!station) return
+    defaultFlow.stationName = stationNameOf(station)
+    defaultFlow.stationCode = station.station_code || station.bus_stop_code || ''
+    const stationId = stationIdOf(station)
+    if (!stationId) return
+    const response = await getPassengerFlowTrend({ station_id: stationId, granularity: 'hour' })
+    const data = response?.data || {}
+    const items = Array.isArray(data) ? data : (data.items || [])
+    const summary = data.summary || {}
+    const chart = buildChartFromFlow(items, summary.total_flow)
+    if (chart && chart.length) defaultFlow.chart = chart
+    const total = summary.total_flow ?? items.reduce((sum, item) => sum + (Number(item.total_flow) || 0), 0)
+    if (Number.isFinite(Number(total)) && Number(total) > 0) defaultFlow.total = Number(total)
+  } catch {
+    // 客流卡保持本地占位柱状图；后端恢复后由站点流程刷新。
+  }
+}
+
+watch(() => route.query.ai, (value) => {
+  if (value === '1') isAiChatOpen.value = true
+}, { immediate: true })
+
+watch(isAiChatOpen, (open) => {
+  if (open || route.query.ai !== '1') return
+  const nextQuery = { ...route.query }
+  delete nextQuery.ai
+  router.replace({ query: nextQuery }).catch(() => {})
+})
 
 const panelLabel = computed(() => {
   if (panelMode.value === 'station') return '站点信息'
@@ -524,6 +1034,7 @@ const loadStationFlowChart = async (station) => {
     selectedInfo.flowSource = 'backend'
 
     const totalFlow = summary.total_flow ?? items.reduce((sum, item) => sum + (Number(item.total_flow) || 0), 0)
+    stationFlowTotal.value = Number.isFinite(Number(totalFlow)) && Number(totalFlow) > 0 ? Number(totalFlow) : null
     const dominantLevel = summary.dominant_flow_level || items.find((item) => item.flow_level)?.flow_level
     selectedInfo.crowd = dominantLevel ? loadLevelText(dominantLevel) : (totalFlow ? String(totalFlow) : selectedInfo.crowd)
     selectedInfo.status = totalFlow ? `\u603b\u5ba2\u6d41 ${totalFlow}` : '\u5386\u53f2\u5ba2\u6d41\u5df2\u63a5\u5165'
@@ -531,6 +1042,7 @@ const loadStationFlowChart = async (station) => {
   } catch (error) {
     selectedInfo.flowSource = 'local'
     selectedInfo.flowSummary = ''
+    stationFlowTotal.value = null
   }
 }
 
@@ -777,12 +1289,18 @@ const searchRoutes = async () => {
   clearStationEtaRefreshTimer()
   routeOptions.value = []
   rawRouteOptions.value = []
+  searchError.value = null
+  ratingMessage.value = ''
+  favoriteMessage.value = ''
+  userRating.value = 0
   if (!query.start.trim() || !query.end.trim()) {
     notice.value = '请输入完整的起点和终点'
+    searchStatus.value = 'idle'
     return
   }
 
   notice.value = '正在检索路线，首次查询可能需要几秒…'
+  searchStatus.value = 'loading'
   isSearching.value = true
   backendHealth.state = backendHealth.lastOnlineLabel ? 'online' : 'checking'
   backendHealth.label = '\u540e\u7aef\u76d1\u542c\uff1a\u6b63\u5728\u5904\u7406\u68c0\u7d22'
@@ -793,10 +1311,12 @@ const searchRoutes = async () => {
     ])
     if (!startStation || !endStation) {
       notice.value = '没有找到匹配站点，请输入更准确的站点名称'
+      searchStatus.value = 'empty'
       return
     }
     if (startStation.station_id === endStation.station_id) {
       notice.value = '起点和终点不能是同一站点'
+      searchStatus.value = 'empty'
       return
     }
     query.start = stationNameOf(startStation)
@@ -816,15 +1336,23 @@ const searchRoutes = async () => {
     const matchedRoute = bestRoute ? normalizeRecommendation(bestRoute) : null
     if (!matchedRoute) {
       notice.value = '后端没有返回可用路线'
+      searchStatus.value = 'empty'
       return
     }
     recommendation.value = {
       ...matchedRoute,
       title: `${startStation.station_name} → ${endStation.station_name}`
     }
+    searchStatus.value = 'success'
     notice.value = `已找到 ${routeOptions.value.length} 条候选路线`
   } catch (error) {
     notice.value = getApiErrorMessage(error, '路线检索失败，请检查后端服务和站点数据')
+    if (isNoRouteSearchError(error)) {
+      searchStatus.value = 'empty'
+    } else {
+      searchStatus.value = 'error'
+      searchError.value = describeSearchError(error)
+    }
   } finally {
     isSearching.value = false
     checkBackendHealth()
@@ -964,6 +1492,12 @@ const resetPanel = () => {
   selectedInfo.longitude = null
   isStationDetailOpen.value = false
   isRoutesExpanded.value = false
+  stationFlowTotal.value = null
+  searchStatus.value = 'idle'
+  searchError.value = null
+  ratingMessage.value = ''
+  favoriteMessage.value = ''
+  userRating.value = 0
   busMapRef.value?.hideRoutes()
 }
 
@@ -975,7 +1509,7 @@ const openChartPanel = (mode) => {
 
 const selectStation = (stop) => {
   clearStationEtaRefreshTimer()
-  panelMode.value = 'search'
+  panelMode.value = 'station'
   isInfoPanelOpen.value = true
   isAiChatOpen.value = false
   selectedRecommendedRoute.value = null
@@ -1018,6 +1552,10 @@ const clearJourneyResults = () => {
   routeOptions.value = []
   rawRouteOptions.value = []
   selectedRecommendedRoute.value = null
+  if (!isSearching.value) {
+    searchStatus.value = 'idle'
+    searchError.value = null
+  }
 }
 
 const selectMapStop = (stop) => {
@@ -1248,8 +1786,8 @@ const onFloatDrag = (event) => {
   const moveDistance = Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY)
   if (moveDistance < 6) return
   dragState.moved = true
-  floatPosition.x = Math.min(Math.max(16, event.clientX - dragState.offsetX), window.innerWidth - 72)
-  floatPosition.y = Math.min(Math.max(76, event.clientY - dragState.offsetY), window.innerHeight - 72)
+  floatPosition.x = Math.min(Math.max(16, event.clientX - dragState.offsetX), window.innerWidth - 88)
+  floatPosition.y = Math.min(Math.max(76, event.clientY - dragState.offsetY), window.innerHeight - 88)
 }
 
 const stopFloatDrag = () => {
@@ -1276,6 +1814,10 @@ onMounted(() => {
   weatherRefreshTimer = window.setInterval(() => {
     if (document.visibilityState === 'visible') loadWeather()
   }, 10 * 60 * 1000)
+  clockTimer = window.setInterval(() => {
+    updatedClock.value = formatSgtClock()
+  }, 30 * 1000)
+  loadDefaultFlow()
 })
 
 onBeforeUnmount(() => {
@@ -1285,5 +1827,775 @@ onBeforeUnmount(() => {
   })
   if (backendHealthTimer) window.clearInterval(backendHealthTimer)
   if (weatherRefreshTimer) window.clearInterval(weatherRefreshTimer)
+  if (clockTimer) window.clearInterval(clockTimer)
 })
 </script>
+
+<style scoped>
+/* ------------------------------------------------------------------ */
+/* 首页地图工作台：地图铺满主区域，其余全部为无圆角、无阴影的纸面浮层。 */
+/* ------------------------------------------------------------------ */
+
+.home-workspace {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.home-map-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.home-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home-map-stage :deep(.bus-map-wrapper) {
+  min-height: 0;
+}
+
+/* 设计稿不出现 MapLibre 默认控件；地图版权由页脚统一呈现。 */
+.home-map-stage :deep(.maplibregl-ctrl-top-right),
+.home-map-stage :deep(.maplibregl-ctrl-bottom-right) {
+  display: none;
+}
+
+/* ---------------------------- 左侧面板 ---------------------------- */
+
+.home-left-panel {
+  left: 32px;
+  top: 24px;
+  bottom: 24px;
+  width: 352px;
+  z-index: 24;
+  border-left: 4px solid var(--ink);
+}
+
+.home-dock-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  scrollbar-width: thin;
+}
+
+.home-dock-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-dock-title {
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+/* ---------------------------- 搜索表单 ---------------------------- */
+
+.home-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.home-field-head label {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+
+.home-field-note {
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.station-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.home-field input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 0 9px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+  outline: none;
+}
+
+.home-field input::placeholder {
+  color: var(--muted-2);
+}
+
+.home-field input:focus {
+  border-bottom-color: var(--ink);
+}
+
+.home-search-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.home-search-actions .home-locate-button {
+  width: 88px;
+}
+
+.home-search-actions .home-primary-button {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.station-suggestion-list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--card-plain);
+  border: 1px solid var(--line-strong);
+}
+
+.station-suggestion-list button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.station-suggestion-list button:hover {
+  background: rgba(13, 13, 14, 0.04);
+}
+
+.station-suggestion-list strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.station-suggestion-list small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.station-suggestion-list p {
+  padding: 8px 10px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.home-outline-button {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.home-outline-button:hover:not(:disabled) {
+  background: rgba(13, 13, 14, 0.05);
+}
+
+.home-outline-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.home-primary-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 116px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: #f7f5ef;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-primary-button:hover:not(:disabled) {
+  background: #242428;
+}
+
+.home-primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.home-search-notice {
+  min-height: 17px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------- 区块 ---------------------------- */
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-text-button {
+  font-size: 9.5px;
+  letter-spacing: 0.6px;
+  color: var(--ink);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+}
+
+.home-text-button:hover:not(:disabled) {
+  border-bottom-color: var(--ink);
+}
+
+.home-text-button:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.home-weather {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.home-weather-temp {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.home-weather-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.home-weather-copy strong {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.home-weather-copy small {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.home-weather:hover .home-weather-temp,
+.home-weather:focus-visible .home-weather-temp {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-life {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-life p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.home-life span {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.home-life strong {
+  font-weight: 400;
+  text-align: right;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.home-status {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: auto;
+  padding-bottom: 68px;
+}
+
+.home-status-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  letter-spacing: 1.4px;
+  color: #3a3a3d;
+}
+
+.home-status-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.home-status-line.is-offline {
+  color: var(--error);
+}
+
+.home-status-line.is-offline .home-status-dot {
+  background: var(--error);
+}
+
+.home-status-line.is-checking .home-status-dot {
+  background: var(--muted-2);
+}
+
+.home-status-meta {
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+
+/* ---------------------------- 站点模式 ---------------------------- */
+
+.home-station-head {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-station-title {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+.home-station-sub {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.home-station-metrics {
+  gap: 10px;
+}
+
+.home-station-metrics .metric__value {
+  font-size: 20px;
+}
+
+.home-station-routes {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-station-routes li {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.home-station-routes li:last-child {
+  border-bottom: 0;
+}
+
+.home-station-routes button {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left;
+}
+
+.home-station-routes button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-station-routes strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-station-routes span {
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-arrivals {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-arrival {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11.5px;
+}
+
+.home-arrival:last-child {
+  border-bottom: 0;
+}
+
+.home-arrival strong {
+  flex: 0 0 44px;
+  font-weight: 700;
+}
+
+.home-arrival span {
+  color: var(--muted);
+}
+
+.home-station-refresh {
+  align-self: flex-start;
+  padding: 0 14px;
+  font-size: 11px;
+}
+
+.home-station-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.home-empty-note {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.home-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 11.5px;
+}
+
+.home-kv p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-kv span {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.home-kv strong {
+  font-weight: 400;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.home-kv + .home-outline-button {
+  align-self: flex-start;
+}
+
+/* ---------------------------- 客流趋势卡 ---------------------------- */
+
+.home-flow-card {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 320px;
+  padding: 16px 20px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.home-flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-flow-station {
+  overflow: hidden;
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.home-flow-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 88px;
+  padding-top: 8px;
+}
+
+.home-flow-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--ink);
+}
+
+.home-flow-axis {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+  font-size: 8px;
+  color: var(--muted-2);
+}
+
+.home-flow-total {
+  display: flex;
+  align-items: baseline;
+  align-self: flex-end;
+  gap: 8px;
+}
+
+.home-flow-total strong {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1;
+}
+
+.home-flow-total span {
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+/* ---------------------------- 图层栏 ---------------------------- */
+
+.home-layer-bar {
+  bottom: 72px;
+  z-index: 26;
+  gap: 6px;
+}
+
+.home-status-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  color: var(--muted-2);
+}
+
+.home-status-tools button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.home-status-tools button:hover {
+  color: var(--ink);
+}
+
+.home-layer-bar .layer-bar__group {
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.home-layer-bar .layer-chip {
+  min-width: 64px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-plain);
+  font-size: 10px;
+}
+
+.home-layer-bar .layer-chip.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f7f5ef;
+}
+
+/* ---------------------------- 页脚与 AI ---------------------------- */
+
+.home-map-footer {
+  right: 32px;
+  bottom: 10px;
+  z-index: 17;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  color: var(--muted-2);
+}
+
+.home-ai-trigger {
+  position: fixed;
+  z-index: 32;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: #f7f5ef;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.home-ai-trigger::after {
+  content: "ASK";
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  opacity: 0.7;
+}
+
+/* ---------------------------- 右侧面板容器 ---------------------------- */
+
+.home-right-dock {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  bottom: 24px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 392px;
+  pointer-events: none;
+}
+
+.home-right-dock > * {
+  width: 100%;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.home-right-dock.is-fill > * {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.home-right-dock :deep(.map-ai-card) {
+  height: 100%;
+}
+
+/* ---------------------------- 过渡 ---------------------------- */
+
+.card-pop-enter-active,
+.card-pop-leave-active,
+.side-card-enter-active,
+.side-card-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.card-pop-enter-from,
+.card-pop-leave-to,
+.side-card-enter-from,
+.side-card-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* ---------------------------- 响应式 ---------------------------- */
+
+@media (max-width: 1180px) {
+  .home-flow-card {
+    display: none;
+  }
+
+  .home-right-dock {
+    width: 360px;
+  }
+}
+</style>
