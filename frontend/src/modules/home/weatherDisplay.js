@@ -51,6 +51,55 @@ export const formatTemperature = (value) => {
   return Number.isFinite(number) ? `${number.toFixed(1)}°C` : '--'
 }
 
+const midpoint = (...values) => {
+  const numbers = values.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+  if (!numbers.length) return null
+  return numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+}
+
+// 体感温度按澳大利亚气象局 (BOM) 的 Steadman 体感公式计算：
+//   AT = Ta + 0.33e − 0.70ws − 4.00
+//   e  = (RH/100) × 6.105 × exp(17.27Ta / (237.7 + Ta))
+// Ta 为气温 °C，RH 为相对湿度 %，ws 为风速 m/s。NEA 接口不直接给出体感温度。
+export const apparentTemperature = (temperature, humidity, windSpeedMs) => {
+  const vapourPressure = (humidity / 100) * 6.105 * Math.exp((17.27 * temperature) / (237.7 + temperature))
+  return temperature + 0.33 * vapourPressure - 0.7 * windSpeedMs - 4
+}
+
+export const formatFeelsLike = (overview) => {
+  const current = overview?.current || {}
+  const today = overview?.today || {}
+  const temperature = Number(current.temperature_c)
+  if (!Number.isFinite(temperature)) return '—'
+  const humidity = midpoint(today.humidity_low, today.humidity_high)
+  if (humidity === null) return `${temperature.toFixed(1)}°C`
+  const windKmh = midpoint(today.wind_speed_low_kmh, today.wind_speed_high_kmh)
+  const windMs = windKmh === null ? 0 : Math.max(0, windKmh / 3.6)
+  return `${apparentTemperature(temperature, Math.min(100, Math.max(0, humidity)), windMs).toFixed(1)}°C`
+}
+
+export const formatHumidity = (overview) => {
+  const today = overview?.today || {}
+  const low = Number(today.humidity_low)
+  const high = Number(today.humidity_high)
+  if (Number.isFinite(low) && Number.isFinite(high)) return `${low.toFixed(0)}–${high.toFixed(0)}%`
+  if (Number.isFinite(high)) return `${high.toFixed(0)}%`
+  if (Number.isFinite(low)) return `${low.toFixed(0)}%`
+  return '—'
+}
+
+export const formatWind = (overview) => {
+  const today = overview?.today || {}
+  const direction = String(today.wind_direction || '').trim()
+  const low = Number(today.wind_speed_low_kmh)
+  const high = Number(today.wind_speed_high_kmh)
+  let speed = ''
+  if (Number.isFinite(low) && Number.isFinite(high)) speed = `${low.toFixed(0)}–${high.toFixed(0)} km/h`
+  else if (Number.isFinite(high)) speed = `${high.toFixed(0)} km/h`
+  else if (Number.isFinite(low)) speed = `${low.toFixed(0)} km/h`
+  return [direction, speed].filter(Boolean).join(' ') || '—'
+}
+
 export const buildWeatherSummary = (overview, { loading = false, error = '' } = {}) => {
   if (loading && !overview) {
     return {

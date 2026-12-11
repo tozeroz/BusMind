@@ -180,9 +180,9 @@
             <div v-if="isWeatherOpen" class="home-weather-detail">
               <p class="label">天气详情 / DETAIL</p>
               <dl class="home-kv">
-                <p><span>体感温度</span><strong class="num">{{ weatherCurrent ? `${Number(weatherCurrent.feels_like_c || 0).toFixed(1)}°C` : '—' }}</strong></p>
-                <p><span>湿度</span><strong class="num">{{ weatherToday && Number.isFinite(Number(weatherToday.humidity_low)) ? `${Number(weatherToday.humidity_low).toFixed(0)}–${Number(weatherToday.humidity_high).toFixed(0)}%` : '—' }}</strong></p>
-                <p><span>风力</span><strong>{{ weatherToday && weatherToday.wind_direction ? weatherToday.wind_direction : '—' }}</strong></p>
+                <p><span>体感温度</span><strong class="num">{{ formatFeelsLike(weatherOverview) }}</strong></p>
+                <p><span>湿度</span><strong class="num">{{ formatHumidity(weatherOverview) }}</strong></p>
+                <p><span>风力</span><strong>{{ formatWind(weatherOverview) }}</strong></p>
                 <p><span>观测时间</span><strong>{{ formatWeatherTime(weatherCurrent?.observed_at || weatherOverview?.observed_at) || '—' }}</strong></p>
               </dl>
               <p class="tiny">数据来源 NEA · 每 10 分钟更新一次</p>
@@ -404,7 +404,7 @@ import {
 import { getApiHealth } from '@/api/health'
 import { getWeatherOverview } from '@/api/weather'
 import { getRealtimeVehicles } from '@/api/vehicle'
-import { buildWeatherAdvice, buildWeatherSummary, formatWeatherTime } from '@/modules/home/weatherDisplay'
+import { buildWeatherAdvice, buildWeatherSummary, formatFeelsLike, formatHumidity, formatWeatherTime, formatWind } from '@/modules/home/weatherDisplay'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 import { lineStatusLabel } from '@/utils/labels'
 import { addUserFavorite, triggerArrivalRefresh } from '@/api/user'
@@ -713,12 +713,7 @@ const weatherConditionText = computed(() => {
 const weatherMetaText = computed(() => {
   const current = weatherCurrent.value
   if (!current) return ''
-  const feels = Number.isFinite(Number(current.feels_like_c)) ? `${Number(current.feels_like_c).toFixed(1)}°` : '--'
-  const today = weatherToday.value || {}
-  const humidity = Number.isFinite(Number(today.humidity_low)) && Number.isFinite(Number(today.humidity_high))
-    ? `${Number(today.humidity_low).toFixed(0)}–${Number(today.humidity_high).toFixed(0)}%`
-    : '--'
-  return `体感 ${feels} · 湿度 ${humidity}`
+  return `体感 ${formatFeelsLike(weatherOverview.value)} · 湿度 ${formatHumidity(weatherOverview.value)}`
 })
 const weatherWindText = computed(() => {
   const current = weatherCurrent.value
