@@ -213,13 +213,13 @@ watch(
   grid-template-columns: repeat(var(--station-count), var(--item-width));
   width: max-content;
   min-width: 100%;
-  padding: 54px calc(var(--item-width) / 2) 4px;
+  padding: 46px calc(var(--item-width) / 2) 4px;
 }
 
 .arrival-rail,
 .arrival-rail--passed {
   position: absolute;
-  top: 63px;
+  top: 55px;
   left: calc(var(--item-width) / 2);
   height: 3px;
 }
@@ -367,7 +367,7 @@ watch(
 
   .arrival-rail,
   .arrival-rail--passed {
-    top: 63px;
+    top: 55px;
   }
 }
 </style>

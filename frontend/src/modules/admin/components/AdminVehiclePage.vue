@@ -6,7 +6,7 @@
            createVehicle / updateVehicle / deleteVehicle / updateVehicleStatus。
 -->
 <template>
-  <section class="admin-page vehicle-page">
+  <section ref="pageRef" class="admin-page vehicle-page">
     <header class="page-head">
       <div>
         <h1 class="page-head__title">车辆状态</h1>
@@ -133,8 +133,8 @@
                   :key="vehicle.vehicle_id"
                   :class="{ 'is-active': isSelected(vehicle) }"
                   tabindex="0"
-                  @click="selectVehicle(vehicle)"
-                  @keydown.enter.prevent="selectVehicle(vehicle)"
+                  @click="handleSelect(vehicle)"
+                  @keydown.enter.prevent="handleSelect(vehicle)"
                 >
                   <td class="cell-vehicle">{{ vehicle.vehicle_code || `Vehicle ${vehicle.vehicle_id}` }}</td>
                   <td class="cell-line">{{ vehicle.line_name || vehicle.service_no || lineText(vehicle) }}</td>
@@ -278,7 +278,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { getApiErrorMessage } from '@/api/response'
 import { dataStatusLabel } from '@/utils/labels'
 import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
@@ -310,7 +310,7 @@ const {
 
 const { feedback, notify, notifyError } = useAdminFeedback()
 
-const PAGE_SIZE = 9
+const PAGE_SIZE = 5
 const page = ref(1)
 const pageCount = computed(() => Math.max(1, Math.ceil(filteredVehicles.value.length / PAGE_SIZE)))
 const pagedVehicles = computed(() => {
@@ -333,6 +333,25 @@ watch(
     page.value = 1
   }
 )
+
+const pageRef = ref(null)
+
+async function handleSelect(vehicle) {
+  if (isSelected(vehicle)) return
+  await selectVehicle(vehicle)
+  revealArrivalBoard()
+}
+
+// 到站条在表格下方，选中车辆后如果它还在视口外就滚进来，避免"点了没反应"。
+function revealArrivalBoard() {
+  nextTick(() => {
+    const board = pageRef.value?.querySelector('.arrival-board')
+    if (!board) return
+    if (board.getBoundingClientRect().bottom > window.innerHeight) {
+      board.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+  })
+}
 
 const deleting = ref(false)
 const deleteOpen = ref(false)
@@ -491,7 +510,7 @@ function lineText(vehicle) {
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   margin-top: 22px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .vehicle-workspace.has-detail {
@@ -686,7 +705,9 @@ function lineText(vehicle) {
 .vehicle-detail {
   display: flex;
   flex-direction: column;
-  min-height: 620px;
+  max-height: calc(100vh - 340px);
+  overflow-y: auto;
+  scrollbar-width: thin;
   background: var(--card);
   border: 1px solid var(--line);
 }

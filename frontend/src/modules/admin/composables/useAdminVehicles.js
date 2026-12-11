@@ -72,7 +72,7 @@ export function useAdminVehicles() {
     })
   })
 
-  async function loadVehicles() {
+  async function loadVehicles(options = {}) {
     loading.value = true
     error.value = null
     try {
@@ -107,6 +107,9 @@ export function useAdminVehicles() {
       selectedVehicle.value = null
     } finally {
       loading.value = false
+    }
+    if (options.selectFirst && !selectedVehicle.value && vehicles.value.length) {
+      await selectVehicle(vehicles.value[0])
     }
   }
 
@@ -229,7 +232,7 @@ export function useAdminVehicles() {
 
   onMounted(() => {
     loadLines()
-    loadVehicles()
+    loadVehicles({ selectFirst: true })
   })
 
   return {
