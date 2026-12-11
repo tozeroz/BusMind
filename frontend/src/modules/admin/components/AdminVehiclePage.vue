@@ -129,7 +129,7 @@
               </thead>
               <tbody>
                 <tr
-                  v-for="vehicle in filteredVehicles"
+                  v-for="vehicle in pagedVehicles"
                   :key="vehicle.vehicle_id"
                   :class="{ 'is-active': isSelected(vehicle) }"
                   tabindex="0"
@@ -156,8 +156,25 @@
             </table>
           </div>
           <footer class="vehicle-pager">
-            <span class="tiny num">共 {{ filteredVehicles.length }} 辆 · 按线路筛选可缩小范围</span>
-            
+            <span class="tiny num">{{ rangeLabel }}</span>
+            <div class="pager-actions">
+              <button
+                class="btn-link btn-link--muted"
+                type="button"
+                :disabled="page <= 1"
+                @click="page -= 1"
+              >
+                ← 上一页
+              </button>
+              <button
+                class="btn-link"
+                type="button"
+                :disabled="page >= pageCount"
+                @click="page += 1"
+              >
+                下一页 →
+              </button>
+            </div>
           </footer>
         </template>
       </div>
@@ -229,6 +246,12 @@
       </aside>
     </div>
 
+    <VehicleRouteStrip
+      v-if="selectedVehicle"
+      :vehicle="selectedVehicle"
+      :stations="routeStations"
+    />
+
     <VehicleFormSheet
       v-if="vehicleForm.open"
       :mode="vehicleForm.mode"
@@ -263,6 +286,7 @@ import { useAdminVehicles } from '@/modules/admin/composables/useAdminVehicles'
 import AdminConfirm from './AdminConfirm.vue'
 import AdminFeedback from './AdminFeedback.vue'
 import VehicleFormSheet from './VehicleFormSheet.vue'
+import VehicleRouteStrip from './VehicleRouteStrip.vue'
 
 const {
   filters,
@@ -274,6 +298,7 @@ const {
   selectedVehicle,
   detailLoading,
   detailError,
+  routeStations,
   refreshRealtime,
   selectVehicle,
   closeSelection,
@@ -284,6 +309,30 @@ const {
 } = useAdminVehicles()
 
 const { feedback, notify, notifyError } = useAdminFeedback()
+
+const PAGE_SIZE = 9
+const page = ref(1)
+const pageCount = computed(() => Math.max(1, Math.ceil(filteredVehicles.value.length / PAGE_SIZE)))
+const pagedVehicles = computed(() => {
+  const start = (page.value - 1) * PAGE_SIZE
+  return filteredVehicles.value.slice(start, start + PAGE_SIZE)
+})
+const rangeLabel = computed(() => {
+  const total = filteredVehicles.value.length
+  if (!total) return '0 辆'
+  const start = (page.value - 1) * PAGE_SIZE + 1
+  const end = Math.min(total, start + PAGE_SIZE - 1)
+  return `${start} — ${end} / ${total} 辆 · 按线路筛选可缩小范围`
+})
+watch(pageCount, (count) => {
+  if (page.value > count) page.value = count
+})
+watch(
+  () => [filters.keyword, filters.status, filters.lineId],
+  () => {
+    page.value = 1
+  }
+)
 
 const deleting = ref(false)
 const deleteOpen = ref(false)
@@ -495,7 +544,7 @@ function lineText(vehicle) {
 }
 
 .vehicle-table th:nth-child(1) {
-  width: 15%;
+  width: 21%;
 }
 
 .vehicle-table th:nth-child(2) {
@@ -507,7 +556,7 @@ function lineText(vehicle) {
 }
 
 .vehicle-table th:nth-child(4) {
-  width: 28%;
+  width: 22%;
 }
 
 .vehicle-table th:nth-child(5) {
@@ -614,6 +663,12 @@ function lineText(vehicle) {
 .vehicle-pager .mono {
   font-size: 8.5px;
   color: var(--muted-2);
+}
+
+.vehicle-pager .pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
 
 .table-fallback {

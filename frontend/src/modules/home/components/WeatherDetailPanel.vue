@@ -83,7 +83,7 @@
                   <div class="weather-metric">
                     <dt class="label">体感</dt>
                     <dd class="num">{{ feelsLikeText }}</dd>
-                    <small>按气温与湿度估算</small>
+                    <small>按气温 / 湿度 / 风速计算</small>
                   </div>
                   <div class="weather-metric">
                     <dt class="label">湿度</dt>
@@ -197,20 +197,31 @@ const temperatureText = computed(() => {
 
 const today = computed(() => props.overview?.today || {})
 
+// 体感温度用澳大利亚气象局 (BOM) 的 Steadman 体感公式：
+//   AT = Ta + 0.33e − 0.70ws − 4.00
+//   e  = (RH/100) × 6.105 × exp(17.27Ta / (237.7 + Ta))
+// Ta 为气温 °C，RH 为相对湿度 %，ws 为风速 m/s。
+const apparentTemperature = (tempC, humidityPct, windMs) => {
+  const vapourPressure = (humidityPct / 100) * 6.105 * Math.exp((17.27 * tempC) / (237.7 + tempC))
+  return tempC + 0.33 * vapourPressure - 0.7 * windMs - 4
+}
+
+const midValue = (...values) => {
+  const numbers = values.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+  if (!numbers.length) return null
+  return numbers.reduce((sum, value) => sum + value, 0) / numbers.length
+}
+
 const feelsLikeText = computed(() => {
   const raw = current.value.temperature_c
   if (raw === null || raw === undefined || raw === '') return '—'
   const temperature = Number(raw)
   if (!Number.isFinite(temperature)) return '—'
-  const low = Number(today.value.humidity_low)
-  const high = Number(today.value.humidity_high)
-  const humidity = Number.isFinite(low) && Number.isFinite(high)
-    ? (low + high) / 2
-    : Number.isFinite(high)
-      ? high
-      : low
-  if (!Number.isFinite(humidity)) return `${temperature.toFixed(1)}°C`
-  const feelsLike = temperature + Math.max(0, humidity - 60) * 0.04
+  const humidity = midValue(today.value.humidity_low, today.value.humidity_high)
+  const windKmh = midValue(today.value.wind_speed_low_kmh, today.value.wind_speed_high_kmh)
+  if (humidity === null) return `${temperature.toFixed(1)}°C`
+  const windMs = windKmh === null ? 0 : Math.max(0, windKmh / 3.6)
+  const feelsLike = apparentTemperature(temperature, Math.min(100, Math.max(0, humidity)), windMs)
   return `${feelsLike.toFixed(1)}°C`
 })
 

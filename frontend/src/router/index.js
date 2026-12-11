@@ -8,6 +8,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import MainLayout from '@/layouts/MainLayout.vue'
 import LoginView from '@/views/login/LoginView.vue'
 import RegisterView from '@/views/login/RegisterView.vue'
+import AdminLoginView from '@/views/admin/AdminLoginView.vue'
 import HomeView from '@/views/home/HomeView.vue'
 import AdminView from '@/views/admin/AdminView.vue'
 import ProfileView from '@/views/profile/ProfileView.vue'
@@ -19,6 +20,7 @@ const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', component: LoginView, meta: { guestOnly: true } },
   { path: '/register', component: RegisterView, meta: { guestOnly: true } },
+  { path: '/admin/login', component: AdminLoginView, meta: { guestOnly: true } },
   { path: '/admin', component: AdminView, meta: { requiresAuth: true, requiresAdmin: true } },
   {
     path: '/',

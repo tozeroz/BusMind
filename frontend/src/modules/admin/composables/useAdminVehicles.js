@@ -6,7 +6,7 @@
  *           createVehicle / updateVehicle / deleteVehicle / updateVehicleStatus 接到界面上。
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { getLines } from '@/api/transit'
+import { getLineStations, getLines } from '@/api/transit'
 import {
   createVehicle,
   deleteVehicle,
@@ -54,6 +54,11 @@ export function useAdminVehicles() {
   const selectedVehicle = ref(null)
   const detailLoading = ref(false)
   const detailError = ref('')
+  const routeStations = ref([])
+  const stationsLoading = ref(false)
+  const stationCache = new Map()
+
+  const normalizeStation = (item) => ({ ...item, ...(item.station || {}) })
 
   const filteredVehicles = computed(() => {
     const keyword = filters.keyword.trim().toLowerCase()
@@ -124,14 +129,39 @@ export function useAdminVehicles() {
     }
   }
 
+  async function loadRouteStations(lineId) {
+    if (!lineId && lineId !== 0) {
+      routeStations.value = []
+      return
+    }
+    const key = String(lineId)
+    if (stationCache.has(key)) {
+      routeStations.value = stationCache.get(key)
+      return
+    }
+    stationsLoading.value = true
+    try {
+      const response = await getLineStations(lineId)
+      const list = unwrapList(response, 'stations').map(normalizeStation)
+      stationCache.set(key, list)
+      routeStations.value = list
+    } catch {
+      routeStations.value = []
+    } finally {
+      stationsLoading.value = false
+    }
+  }
+
   async function selectVehicle(vehicle) {
     if (!vehicle) return
     selectedVehicle.value = { ...vehicle }
     detailError.value = ''
     detailLoading.value = true
+    loadRouteStations(vehicle.line_id)
     try {
       const response = await getVehicleDetail(vehicle.vehicle_id)
       selectedVehicle.value = { ...vehicle, ...(unwrapData(response, {}) || {}) }
+      if (selectedVehicle.value?.line_id) loadRouteStations(selectedVehicle.value.line_id)
     } catch (detailLoadError) {
       detailError.value = getApiErrorMessage(detailLoadError, '车辆详情加载失败')
     } finally {
@@ -142,6 +172,7 @@ export function useAdminVehicles() {
   function closeSelection() {
     selectedVehicle.value = null
     detailError.value = ''
+    routeStations.value = []
   }
 
   async function createVehicleRecord(payload) {
@@ -211,6 +242,8 @@ export function useAdminVehicles() {
     selectedVehicle,
     detailLoading,
     detailError,
+    routeStations,
+    stationsLoading,
     loadVehicles,
     refreshRealtime,
     selectVehicle,

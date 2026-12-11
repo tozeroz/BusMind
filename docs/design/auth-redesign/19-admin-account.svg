@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="BusMind 管理端账号管理（预留）页设计稿">
+  <title>管理端 · 账号管理（预留） 1440×900</title>
+
+  <rect width="1440" height="900" fill="#F3F1EB"/>
+
+  <!-- ================= SIDEBAR ================= -->
+  <rect x="0" y="0" width="232" height="900" fill="#E9E5DA"/>
+  <rect x="231" y="0" width="1" height="900" fill="#000000" opacity="0.18"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" fill="#101012">
+    <text x="24" y="48" font-size="14" font-weight="700" letter-spacing="0.4">管理端</text>
+    <text x="24" y="64" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="2" fill="#5F5F63">ADMIN CONSOLE</text>
+    <rect x="24" y="88" width="184" height="1" fill="#000000" opacity="0.16"/>
+
+    <text x="24" y="133" font-size="12.5" fill="#5F5F63">公交线路</text>
+    <text x="24" y="176" font-size="12.5" fill="#5F5F63">车辆状态</text>
+    <text x="24" y="219" font-size="12.5" fill="#5F5F63">客流趋势</text>
+    <rect x="0" y="241" width="3" height="32" fill="#0D0D0E"/>
+    <text x="24" y="262" font-size="12.5" font-weight="700">账号管理</text>
+
+    <rect x="24" y="300" width="184" height="1" fill="#000000" opacity="0.16"/>
+    <text x="24" y="334" font-size="9.5" letter-spacing="1.8" fill="#5F5F63">数据源 / DATA</text>
+    <circle cx="29" cy="356" r="3" fill="#0D0D0E"/>
+    <text x="42" y="360" font-size="10.5">LTA DataMall 在线</text>
+    <text x="24" y="380" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.6" fill="#5F5F63">SYNC 23:12 SGT</text>
+    <text x="24" y="396" font-family="Consolas, Courier New, monospace" font-size="9" letter-spacing="0.6" fill="#5F5F63">4079 STOPS / 273 LINES</text>
+    <text x="24" y="418" font-size="9.5" fill="#5F5F63">调度器 60s · 运行中</text>
+    <text x="24" y="436" font-size="9.5" fill="#5F5F63">刷新：到站 · 车速带</text>
+
+    <rect x="24" y="792" width="184" height="1" fill="#000000" opacity="0.16"/>
+    <text x="24" y="824" font-size="11.5" fill="#3A3A3D">退出管理员端 →</text>
+    <text x="24" y="860" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#6B6B6E">BUSMIND v1.0</text>
+  </g>
+
+  <!-- ================= HEADER ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+    <text x="280" y="116" font-size="30" font-weight="700" letter-spacing="-0.8" fill="#101012">账号管理</text>
+    <text x="280" y="140" font-size="11.5" fill="#6B6B6E">管理员账号、角色与审计能力预留；当前版本未接入接口。</text>
+
+    <rect x="1292" y="96" width="100" height="28" fill="none" stroke="#101012" stroke-opacity="0.25"/>
+    <circle cx="1306" cy="110" r="3" fill="#101012"/>
+    <text x="1318" y="114" font-size="9.5" letter-spacing="1.2" fill="#101012">预留页面</text>
+  </g>
+  <rect x="280" y="164" width="1112" height="1" fill="#000000" opacity="0.14"/>
+
+  <!-- ================= PLACEHOLDER CARD ================= -->
+  <rect x="280" y="196" width="720" height="344" fill="#FBFAF7" stroke="#000000" stroke-opacity="0.1"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+    <text x="304" y="228" font-size="8.5" letter-spacing="2" fill="#6B6B6E">账号管理 / ACCOUNT</text>
+    <text x="976" y="228" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#A2A2A5" text-anchor="end">NOT CONNECTED</text>
+    <rect x="304" y="242" width="672" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="302" y="292" font-size="28" font-weight="700" letter-spacing="-0.8" fill="#101012">暂未开放</text>
+    <text x="304" y="322" font-size="11.5" fill="#6B6B6E">本版本只提供线路、站点、车辆与客流数据的运维视图。</text>
+    <text x="304" y="340" font-size="11.5" fill="#6B6B6E">账号管理不在本轮接口范围内，该页仅作占位，不提供任何写操作。</text>
+
+    <rect x="304" y="366" width="672" height="1" fill="#000000" opacity="0.12"/>
+    <text x="304" y="394" font-size="8.5" letter-spacing="1.8" fill="#6B6B6E">后续能力 / ROADMAP</text>
+
+    <text x="304" y="424" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#A2A2A5">01</text>
+    <text x="332" y="424" font-size="11.5" fill="#101012">管理员账号列表与状态管理</text>
+    <text x="304" y="452" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#A2A2A5">02</text>
+    <text x="332" y="452" font-size="11.5" fill="#101012">角色权限与菜单可见性配置</text>
+    <text x="304" y="480" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#A2A2A5">03</text>
+    <text x="332" y="480" font-size="11.5" fill="#101012">线路 / 站点 / 车辆写操作审计记录</text>
+    <text x="304" y="508" font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="1" fill="#A2A2A5">04</text>
+    <text x="332" y="508" font-size="11.5" fill="#101012">LTA 刷新任务的手动触发记录</text>
+  </g>
+
+  <!-- ================= SCOPE COLUMN ================= -->
+  <g font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif">
+    <text x="1040" y="228" font-size="8.5" letter-spacing="2" fill="#6B6B6E">当前能力 / AVAILABLE</text>
+    <rect x="1040" y="242" width="352" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="1040" y="272" font-size="11.5" fill="#101012">线路与站点维护</text>
+    <text x="1392" y="272" font-size="9.5" fill="#3A3A3D" text-anchor="end">已开放</text>
+    <rect x="1040" y="292" width="352" height="1" fill="#000000" opacity="0.08"/>
+
+    <text x="1040" y="316" font-size="11.5" fill="#101012">车辆状态与模拟写入</text>
+    <text x="1392" y="316" font-size="9.5" fill="#3A3A3D" text-anchor="end">已开放</text>
+    <rect x="1040" y="336" width="352" height="1" fill="#000000" opacity="0.08"/>
+
+    <text x="1040" y="360" font-size="11.5" fill="#101012">客流与预测查询</text>
+    <text x="1392" y="360" font-size="9.5" fill="#3A3A3D" text-anchor="end">已开放</text>
+    <rect x="1040" y="380" width="352" height="1" fill="#000000" opacity="0.08"/>
+
+    <text x="1040" y="404" font-size="11.5" fill="#6B6B6E">管理员账号与角色</text>
+    <text x="1392" y="404" font-size="9.5" fill="#8A8A8D" text-anchor="end">未开放</text>
+    <rect x="1040" y="424" width="352" height="1" fill="#000000" opacity="0.12"/>
+
+    <text x="1040" y="466" font-size="10.5" fill="#6B6B6E">账号管理涉及权限模型，</text>
+    <text x="1040" y="484" font-size="10.5" fill="#6B6B6E">需要后端先提供账号列表</text>
+    <text x="1040" y="502" font-size="10.5" fill="#6B6B6E">与角色接口后再接入。</text>
+  </g>
+
+  <g font-family="Consolas, Courier New, monospace" font-size="8.5" letter-spacing="0.8" fill="#7A7A7D">
+    <text x="280" y="876">ADMIN · 公交线路 / 车辆状态 / 客流趋势</text>
+    <text x="1392" y="876" text-anchor="end">BUSMIND / ADMIN</text>
+  </g>
+</svg>

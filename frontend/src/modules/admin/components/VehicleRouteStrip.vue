@@ -1,41 +1,65 @@
+<!--
+  文件：src/modules/admin/components/VehicleRouteStrip.vue
+  用途：管理端「车辆状态」页内的线路到站条。
+  存放内容：横向站点轨道、经过/当前/未到三态标记、当前站 BUS 标与进度页脚。
+  实现功能：按设计稿 20-admin-vehicles-arrival-board 重建纸面到站表，支持横向拖动与当前站自动居中。
+-->
 <template>
-  <section class="vehicle-route-card">
-    <header>
+  <section class="arrival-board">
+    <header class="arrival-board__head">
       <div>
-        <p class="eyebrow">&#x5F53;&#x524D;&#x7EBF;&#x8DEF;</p>
-        <h3>{{ vehicle?.line_name || vehicle?.service_no || `Line ${vehicle?.line_id || '--'}` }}</h3>
+        <p class="label">线路到站 / ROUTE ARRIVALS</p>
+        <h3 class="arrival-board__title">{{ title }}</h3>
       </div>
-      <span>&#x6C34;&#x5E73;&#x62D6;&#x52A8;&#x67E5;&#x770B;&#x5176;&#x4ED6;&#x7AD9;&#x70B9;</span>
+      <span class="arrival-board__hint">水平拖动查看其他站点</span>
     </header>
+
     <div
       ref="viewportRef"
-      class="route-strip-viewport"
+      class="arrival-board__viewport"
       @pointerdown="startDrag"
       @pointermove="dragRoute"
       @pointerup="stopDrag"
       @pointercancel="stopDrag"
       @pointerleave="stopDrag"
     >
-      <div v-if="stations.length" class="route-strip-track" :style="{ '--station-count': stations.length }">
+      <div
+        v-if="stations.length"
+        class="arrival-track"
+        :style="{
+          '--station-count': stations.length,
+          '--current-index': Math.max(0, currentIndex),
+          '--item-width': '150px'
+        }"
+      >
+        <span class="arrival-rail"></span>
+        <span v-if="currentIndex > 0" class="arrival-rail arrival-rail--passed"></span>
+
         <article
           v-for="(station, index) in stations"
-          :key="station.line_station_id || station.id || station.station_id"
-          :class="['route-station', { 'is-current': index === currentIndex, 'is-passed': currentIndex >= 0 && index < currentIndex }]"
+          :key="station.line_station_id || station.id || station.station_id || index"
+          :class="[
+            'arrival-station',
+            {
+              'is-current': index === currentIndex,
+              'is-passed': currentIndex >= 0 && index < currentIndex
+            }
+          ]"
         >
-          <div class="station-marker">
-            <span v-if="index === currentIndex" class="vehicle-marker" aria-label="Current vehicle">BUS</span>
-            <i></i>
-          </div>
-          <strong>{{ station.station_name || station.station_code || `Stop ${index + 1}` }}</strong>
-          <small>{{ station.station_code || `#${index + 1}` }}</small>
+          <span class="arrival-station__marker-wrap">
+            <span v-if="index === currentIndex" class="arrival-station__bus">BUS</span>
+            <i class="arrival-station__marker"></i>
+          </span>
+          <strong class="arrival-station__name">{{ stationName(station, index) }}</strong>
+          <small class="arrival-station__code">{{ stationCode(station, index) }}</small>
         </article>
       </div>
-      <p v-else class="route-empty">&#x8BE5;&#x7EBF;&#x8DEF;&#x6682;&#x65E0;&#x7AD9;&#x5E8F;&#x6570;&#x636E;</p>
+      <p v-else class="arrival-board__empty">该线路暂无站序数据</p>
     </div>
-    <footer>
-      <span>&#x524D;&#x4E24;&#x7AD9;</span>
-      <strong>{{ currentStationName }}</strong>
-      <span>&#x540E;&#x4E24;&#x7AD9;</span>
+
+    <footer class="arrival-board__foot">
+      <span>{{ progressLabel }}</span>
+      <span class="mono">{{ updatedLabel }}</span>
     </footer>
   </section>
 </template>
@@ -47,33 +71,71 @@ const props = defineProps({
   vehicle: { type: Object, default: null },
   stations: { type: Array, default: () => [] }
 })
+
 const viewportRef = ref(null)
 const dragState = { active: false, startX: 0, scrollLeft: 0 }
 
 const currentIndex = computed(() => {
   const currentId = props.vehicle?.current_station_id
   if (currentId !== null && currentId !== undefined) {
-    const index = props.stations.findIndex((station) => String(station.station_id) === String(currentId))
+    const index = props.stations.findIndex(
+      (station) => String(station.station_id) === String(currentId)
+    )
     if (index >= 0) return index
   }
   const currentName = String(props.vehicle?.current_station_name || '').trim().toLowerCase()
   return currentName
-    ? props.stations.findIndex((station) => String(station.station_name || '').trim().toLowerCase() === currentName)
+    ? props.stations.findIndex(
+      (station) => String(station.station_name || '').trim().toLowerCase() === currentName
+    )
     : -1
 })
 
-const currentStationName = computed(() => {
-  const station = props.stations[currentIndex.value]
-  return station?.station_name || props.vehicle?.current_station_name || '--'
+const title = computed(() => {
+  const line = props.vehicle?.line_name || props.vehicle?.service_no
+  const lineLabel = line ? String(line) : `Line ${props.vehicle?.line_id ?? '--'}`
+  const current = props.stations[currentIndex.value]?.station_name
+  return current ? `${lineLabel} · 至 ${current}` : lineLabel
 })
+
+const progressLabel = computed(() => {
+  if (!props.stations.length) return '暂无站序'
+  if (currentIndex.value < 0) return `共 ${props.stations.length} 站`
+  const passed = currentIndex.value
+  const rest = props.stations.length - currentIndex.value - 1
+  const current = stationName(props.stations[currentIndex.value], currentIndex.value)
+  return `已过 ${passed} 站 · 剩余 ${rest} 站 · 当前站 ${current}`
+})
+
+const updatedLabel = computed(() => {
+  const stamp = props.vehicle?.last_reported_at || props.vehicle?.updated_at
+  if (!stamp) return 'UPDATED —'
+  const time = new Date(stamp)
+  if (Number.isNaN(time.getTime())) return 'UPDATED —'
+  return `UPDATED ${new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Singapore'
+  }).format(time)} SGT`
+})
+
+const stationName = (station, index) =>
+  station?.station_name || station?.station_code || `Stop ${index + 1}`
+
+const stationCode = (station, index) =>
+  station?.station_code || station?.bus_stop_code || `#${index + 1}`
 
 function centerCurrentStation() {
   nextTick(() => {
     const viewport = viewportRef.value
     if (!viewport || currentIndex.value < 0) return
-    const current = viewport.querySelector('.route-station.is-current')
+    const current = viewport.querySelector('.arrival-station.is-current')
     if (!current) return
-    viewport.scrollTo({ left: current.offsetLeft - viewport.clientWidth / 2 + current.clientWidth / 2, behavior: 'smooth' })
+    viewport.scrollTo({
+      left: current.offsetLeft - viewport.clientWidth / 2 + current.clientWidth / 2,
+      behavior: 'smooth'
+    })
   })
 }
 
@@ -96,17 +158,216 @@ function stopDrag(event) {
   viewportRef.value?.releasePointerCapture?.(event.pointerId)
 }
 
-watch(() => [props.vehicle?.vehicle_id, props.stations.length], centerCurrentStation, { immediate: true })
+watch(
+  () => [props.vehicle?.vehicle_id, props.stations.length],
+  centerCurrentStation,
+  { immediate: true }
+)
 </script>
 
 <style scoped>
-.vehicle-route-card { min-height:360px; display:grid; grid-template-rows:auto minmax(230px,1fr) auto; gap:16px; border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:20px; overflow:hidden; background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(69,107,147,.26)); box-shadow:inset 0 1px rgba(255,255,255,.11),0 18px 42px rgba(9,28,49,.14); backdrop-filter:blur(18px) saturate(125%); -webkit-backdrop-filter:blur(18px) saturate(125%); }
-header,footer { display:flex; align-items:center; justify-content:space-between; gap:18px; } header p,header h3 { margin:0; } header h3 { margin-top:5px; font-size:22px; } header>span,footer { color:rgba(255,255,255,.62); font-size:12px; }
-.route-strip-viewport { min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; cursor:grab; scrollbar-color:rgba(141,228,206,.7) rgba(255,255,255,.08); scrollbar-width:thin; }.route-strip-viewport:active { cursor:grabbing; }
-.route-strip-track { --item-width:150px; position:relative; display:grid; grid-template-columns:repeat(var(--station-count),var(--item-width)); width:max-content; min-width:100%; padding:58px 75px 28px; }.route-strip-track::before { content:''; position:absolute; top:93px; left:75px; right:75px; height:4px; border-radius:999px; background:linear-gradient(90deg,#5cc7ae,#9dded2); }
-.route-station { position:relative; z-index:1; display:grid; justify-items:center; align-content:start; gap:8px; min-width:150px; text-align:center; }.station-marker { position:relative; width:100%; height:46px; display:grid; place-items:center; }.station-marker i { display:block; width:17px; height:17px; border:4px solid #8de4ce; border-radius:50%; background:#244567; box-shadow:0 0 0 5px rgba(141,228,206,.12); }.route-station.is-passed .station-marker i { background:#8de4ce; }.route-station.is-current .station-marker i { width:22px; height:22px; border-color:#fff; background:#51c9aa; }
-.vehicle-marker { position:absolute; left:50%; bottom:34px; transform:translateX(-50%); min-width:48px; border-radius:7px 7px 4px 4px; padding:7px 8px; color:#17334a; font-size:10px; font-weight:900; letter-spacing:.08em; background:#f4fbff; box-shadow:0 8px 20px rgba(0,0,0,.22); }.vehicle-marker::after { content:''; position:absolute; left:50%; bottom:-6px; width:10px; height:10px; transform:translateX(-50%) rotate(45deg); background:#f4fbff; }
-.route-station strong { max-width:130px; min-height:34px; color:#fff; font-size:12px; line-height:1.35; }.route-station small { color:rgba(255,255,255,.55); }.route-station.is-current strong { color:#aef0de; }
-footer { justify-content:center; } footer strong { border-radius:999px; padding:7px 14px; color:#17334a; background:#aef0de; }.route-empty { display:grid; min-height:220px; place-items:center; color:rgba(255,255,255,.6); }
-@media(max-width:720px){.route-strip-track{--item-width:130px;padding-inline:65px}.route-strip-track::before{left:65px;right:65px}.vehicle-route-card{padding:14px}header{align-items:flex-start;flex-direction:column}}
+.arrival-board {
+  margin-top: 24px;
+  padding: 24px 24px 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.arrival-board__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.arrival-board__title {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.arrival-board__hint {
+  flex: 0 0 auto;
+  font-size: 9px;
+  color: var(--muted-2);
+}
+
+.arrival-board__viewport {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  cursor: grab;
+  scrollbar-width: thin;
+}
+
+.arrival-board__viewport:active {
+  cursor: grabbing;
+}
+
+.arrival-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--station-count), var(--item-width));
+  width: max-content;
+  min-width: 100%;
+  padding: 54px calc(var(--item-width) / 2) 4px;
+}
+
+.arrival-rail,
+.arrival-rail--passed {
+  position: absolute;
+  top: 63px;
+  left: calc(var(--item-width) / 2);
+  height: 3px;
+}
+
+.arrival-rail {
+  width: calc((var(--station-count) - 1) * var(--item-width));
+  background: rgba(13, 13, 14, 0.12);
+}
+
+.arrival-rail--passed {
+  width: calc(var(--current-index) * var(--item-width));
+  background: var(--ink);
+}
+
+.arrival-station {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+
+.arrival-station__marker-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 20px;
+}
+
+.arrival-station__marker {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border: 1.2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.arrival-station.is-passed .arrival-station__marker {
+  background: var(--ink);
+}
+
+.arrival-station.is-current .arrival-station__marker {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: var(--ink);
+}
+
+.arrival-station.is-current .arrival-station__marker::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.arrival-station__bus {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  color: var(--card);
+  background: var(--ink);
+  white-space: nowrap;
+}
+
+.arrival-station__bus::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--ink);
+}
+
+.arrival-station__name {
+  max-width: 140px;
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.arrival-station.is-passed .arrival-station__name {
+  color: var(--ink-soft);
+}
+
+.arrival-station.is-current .arrival-station__name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.arrival-station__code {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  color: var(--muted-2);
+}
+
+.arrival-board__empty {
+  padding: 48px 0;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.arrival-board__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.arrival-board__foot .mono {
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--muted-2);
+}
+
+@media (max-width: 720px) {
+  .arrival-board {
+    padding: 18px 16px 16px;
+  }
+
+  .arrival-track {
+    --item-width: 130px;
+  }
+
+  .arrival-rail,
+  .arrival-rail--passed {
+    top: 63px;
+  }
+}
 </style>
