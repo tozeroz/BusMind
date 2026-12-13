@@ -311,7 +311,8 @@ function lineText(vehicle) {
 
 .vehicle-workspace {
   flex: 1 1 auto;
-  min-height: 0;
+  /* 窗口很矮时不再继续压缩列表，保证两栏始终能看见内容；此时整页改为滚动 */
+  min-height: 460px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
