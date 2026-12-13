@@ -141,6 +141,11 @@
           </RouterLink>
         </div>
 
+        <div class="between" style="padding-top: 4px">
+          <span class="tiny">管理员？</span>
+          <RouterLink class="btn-link" to="/admin/login">管理端登录 →</RouterLink>
+        </div>
+
         <footer class="auth-footer">
           <p v-if="route.query.registered === '1'" style="color: var(--ink)">
             注册成功，请使用新账号登录。

@@ -680,6 +680,8 @@ function resetFilters() {
   font-weight: 700;
   letter-spacing: -1.2px;
   line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .flow-grid {

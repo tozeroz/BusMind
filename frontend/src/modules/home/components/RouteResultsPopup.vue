@@ -83,7 +83,7 @@
 
       <template v-else>
         <ol class="route-results-list">
-          <li v-for="(route, index) in routes.slice(0, compact ? 3 : 6)" :key="route.routeId || route.id || index" class="route-result-item">
+          <li v-for="(route, index) in routes" :key="route.routeId || route.id || index" class="route-result-item">
             <button class="route-result-button" type="button" @click="emit('select', route)">
               <span class="route-result-rank">{{ String(index + 1).padStart(2, '0') }}</span>
               <span class="route-result-content">
@@ -277,6 +277,11 @@ onBeforeUnmount(() => {
 
 .route-results-popup.is-inline .route-results-list {
   padding: 0;
+  max-height: 336px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 4px;
 }
 
 .route-results-popup.is-inline .route-state {

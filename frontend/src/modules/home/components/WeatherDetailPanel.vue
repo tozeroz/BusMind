@@ -83,7 +83,7 @@
                   <div class="weather-metric">
                     <dt class="label">体感</dt>
                     <dd class="num">{{ feelsLikeText }}</dd>
-                    <small>按气温与湿度估算</small>
+                    <small>按气温 / 湿度 / 风速计算</small>
                   </div>
                   <div class="weather-metric">
                     <dt class="label">湿度</dt>
@@ -150,6 +150,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
+  formatFeelsLike,
   formatWeatherTime,
   translateForecast
 } from '../weatherDisplay'
@@ -197,22 +198,7 @@ const temperatureText = computed(() => {
 
 const today = computed(() => props.overview?.today || {})
 
-const feelsLikeText = computed(() => {
-  const raw = current.value.temperature_c
-  if (raw === null || raw === undefined || raw === '') return '—'
-  const temperature = Number(raw)
-  if (!Number.isFinite(temperature)) return '—'
-  const low = Number(today.value.humidity_low)
-  const high = Number(today.value.humidity_high)
-  const humidity = Number.isFinite(low) && Number.isFinite(high)
-    ? (low + high) / 2
-    : Number.isFinite(high)
-      ? high
-      : low
-  if (!Number.isFinite(humidity)) return `${temperature.toFixed(1)}°C`
-  const feelsLike = temperature + Math.max(0, humidity - 60) * 0.04
-  return `${feelsLike.toFixed(1)}°C`
-})
+const feelsLikeText = computed(() => formatFeelsLike(props.overview))
 
 const humidityText = computed(() => {
   const low = numberText(today.value.humidity_low, 0)

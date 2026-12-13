@@ -16,34 +16,103 @@
       </div>
     </header>
 
-    <section class="card account-card">
-      <header class="card__head">
-        <p class="label">账号管理 / ACCOUNT</p>
-        <span class="mono">NOT CONNECTED</span>
-      </header>
-      <div class="card__body account-body">
-        <h2 class="h2">暂未开放</h2>
-        <p class="lede">
-          本版本只提供线路、站点、车辆与客流数据的运维视图。账号管理不在本轮接口范围内，
-          因此该页仅作占位，不提供任何写操作。
-        </p>
-        <hr class="rule" />
-        <p class="label">后续能力 / ROADMAP</p>
-        <ul class="bullet-list">
-          <li>管理员账号列表与状态管理</li>
-          <li>角色权限与菜单可见性配置</li>
-          <li>线路 / 站点 / 车辆写操作审计记录</li>
-          <li>LTA 刷新任务的手动触发记录</li>
+    <div class="account-layout">
+      <section class="card account-card">
+        <header class="card__head">
+          <p class="label">账号管理 / ACCOUNT</p>
+          <span class="mono">NOT CONNECTED</span>
+        </header>
+        <div class="card__body account-body">
+          <h2 class="h2">暂未开放</h2>
+          <p class="lede">
+            本版本只提供线路、站点、车辆与客流数据的运维视图。账号管理不在本轮接口范围内，
+            因此该页仅作占位，不提供任何写操作。
+          </p>
+          <hr class="rule" />
+          <p class="label">后续能力 / ROADMAP</p>
+          <ul class="bullet-list">
+            <li>管理员账号列表与状态管理</li>
+            <li>角色权限与菜单可见性配置</li>
+            <li>线路 / 站点 / 车辆写操作审计记录</li>
+            <li>LTA 刷新任务的手动触发记录</li>
+          </ul>
+        </div>
+      </section>
+
+      <aside class="account-scope">
+        <p class="label">当前能力 / AVAILABLE</p>
+        <ul class="scope-list">
+          <li><span>线路与站点维护</span><em>已开放</em></li>
+          <li><span>车辆状态与模拟写入</span><em>已开放</em></li>
+          <li><span>客流与预测查询</span><em>已开放</em></li>
+          <li class="is-off"><span>管理员账号与角色</span><em>未开放</em></li>
         </ul>
-      </div>
-    </section>
+        <p class="scope-note">账号管理涉及权限模型，需要后端先提供账号列表与角色接口后再接入。</p>
+      </aside>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.account-card {
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 352px;
+  gap: 40px;
+  align-items: start;
   margin-top: 22px;
-  max-width: 760px;
+}
+
+.account-card {
+  margin-top: 0;
+}
+
+.account-scope .label {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scope-list {
+  margin-top: 8px;
+}
+
+.scope-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.scope-list li em {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 9.5px;
+  color: #3a3a3d;
+}
+
+.scope-list li.is-off {
+  color: var(--muted);
+}
+
+.scope-list li.is-off em {
+  color: var(--muted-2);
+}
+
+.scope-note {
+  margin-top: 16px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+@media (max-width: 1180px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 
 .account-body {
