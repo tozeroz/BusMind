@@ -84,7 +84,6 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearAuthToken } from '@/api/user'
 import { useAdminData } from '@/modules/admin/composables/useAdminData'
-import AdminAccountPage from './AdminAccountPage.vue'
 import AdminLinePage from './AdminLinePage.vue'
 import AdminPassengerFlowPage from './AdminPassengerFlowPage.vue'
 import AdminVehiclePage from './AdminVehiclePage.vue'
@@ -92,15 +91,13 @@ import AdminVehiclePage from './AdminVehiclePage.vue'
 const sections = [
   { key: 'lines', label: '公交线路' },
   { key: 'vehicles', label: '车辆状态' },
-  { key: 'flow', label: '客流趋势' },
-  { key: 'account', label: '账号管理（预留）' }
+  { key: 'flow', label: '客流趋势' }
 ]
 
 const componentMap = {
   lines: AdminLinePage,
   vehicles: AdminVehiclePage,
-  flow: AdminPassengerFlowPage,
-  account: AdminAccountPage
+  flow: AdminPassengerFlowPage
 }
 
 const activeSection = ref('lines')
