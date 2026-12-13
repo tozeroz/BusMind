@@ -6,7 +6,7 @@
  */
 import request from './request'
 
-export const getVehicles = (params) => request.get('/vehicles', { params })
+export const getVehicles = (params, config = {}) => request.get('/vehicles', { params, ...config })
 
 export const getVehicleDetail = (vehicleId) => request.get(`/vehicles/${vehicleId}`)
 

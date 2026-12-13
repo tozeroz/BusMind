@@ -24,6 +24,8 @@ import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 
 const PAGE_SIZE = 9
 const FETCH_LIMIT = 100
+// 管理端列表是批量拉取，后端或隧道失联时不要干等默认的 20 秒
+const BULK_TIMEOUT_MS = 12000
 
 const normalizeStation = (item) => ({ ...item, ...(item.station || {}) })
 const byOrder = (a, b) =>
@@ -37,7 +39,7 @@ function toError(error, fallback) {
 }
 
 function fetchAllLines() {
-  return getLines({ page: 1, limit: FETCH_LIMIT }).then(async (firstResponse) => {
+  return getLines({ page: 1, limit: FETCH_LIMIT }, { timeout: BULK_TIMEOUT_MS }).then(async (firstResponse) => {
     const firstList = unwrapList(firstResponse, 'lines')
     const firstData = unwrapData(firstResponse, {}) || {}
     const total = Number(firstData.total ?? firstList.length)
@@ -45,7 +47,7 @@ function fetchAllLines() {
     const restResponses = pageCount > 1
       ? await Promise.all(
         Array.from({ length: pageCount - 1 }, (_, index) =>
-          getLines({ page: index + 2, limit: FETCH_LIMIT }))
+          getLines({ page: index + 2, limit: FETCH_LIMIT }, { timeout: BULK_TIMEOUT_MS }))
       )
       : []
     const lines = [firstList, ...restResponses.map((response) => unwrapList(response, 'lines'))]

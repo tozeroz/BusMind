@@ -6,7 +6,7 @@
  */
 import request from './request'
 
-export const getLines = (params) => request.get('/lines', { params })
+export const getLines = (params, config = {}) => request.get('/lines', { params, ...config })
 
 export const getBusLines = getLines
 

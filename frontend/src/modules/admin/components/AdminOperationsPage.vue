@@ -84,7 +84,6 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearAuthToken } from '@/api/user'
 import { useAdminData } from '@/modules/admin/composables/useAdminData'
-import AdminAccountPage from './AdminAccountPage.vue'
 import AdminLinePage from './AdminLinePage.vue'
 import AdminPassengerFlowPage from './AdminPassengerFlowPage.vue'
 import AdminVehiclePage from './AdminVehiclePage.vue'
@@ -92,15 +91,13 @@ import AdminVehiclePage from './AdminVehiclePage.vue'
 const sections = [
   { key: 'lines', label: '公交线路' },
   { key: 'vehicles', label: '车辆状态' },
-  { key: 'flow', label: '客流趋势' },
-  { key: 'account', label: '账号管理（预留）' }
+  { key: 'flow', label: '客流趋势' }
 ]
 
 const componentMap = {
   lines: AdminLinePage,
   vehicles: AdminVehiclePage,
-  flow: AdminPassengerFlowPage,
-  account: AdminAccountPage
+  flow: AdminPassengerFlowPage
 }
 
 const activeSection = ref('lines')
@@ -282,12 +279,15 @@ function handleExit() {
   height: 100vh;
   min-width: 0;
   padding: 84px 24px 0 40px;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .console-content {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .console-footline {
@@ -332,6 +332,13 @@ function handleExit() {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* 线路、车辆两页撑满内容区：左右两栏高度跟随窗口变化，不再用固定 px */
+.admin-console .line-page,
+.admin-console .vehicle-page {
+  height: 100%;
+  min-height: 0;
 }
 
 .admin-console .page-head {

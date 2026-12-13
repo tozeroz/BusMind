@@ -14,7 +14,7 @@
     <header class="page-head">
       <div>
         <h1 class="page-head__title">客流趋势</h1>
-        <p class="page-head__sub">按线路查看历史客流、未来预测、到站预测、满载预测与仿真写入。</p>
+        <p class="page-head__sub">按线路查看历史客流与进出站趋势，数据来自月度客流聚合。</p>
       </div>
       <div class="page-head__actions">
         
@@ -102,303 +102,11 @@
           empty-description="该线路当前没有可用的进站/出站聚合数据。"
         />
 
-        <PassengerFlowChart
-          eyebrow="客流预测 / PREDICTION"
-          title="未来客流预测"
-          :meta="`${predictionItems.length} POINTS`"
-          :points="predictionItems"
-          :series="[{ key: 'predicted_flow', label: '预测客流' }]"
-          time-key="predict_time"
-          type="bar"
-          compact
-          unit=" 人次"
-          empty-title="暂无客流预测"
-          empty-description="预测接口已调用，但该线路暂无可展示的预测记录。"
-        />
-
-        <PassengerFlowChart
-          eyebrow="客载记录 / LOAD HISTORY"
-          title="客载评分记录"
-          :meta="`${loadPoints.length} RECORDS`"
-          :points="loadPoints"
-          :series="[{ key: 'load_score', label: '客载评分' }]"
-          time-key="prediction_time"
-          type="bar"
-          compact
-          unit=" 分"
-          empty-title="暂无客载记录"
-          empty-description="该线路暂无人车客载预测记录，可通过车辆页写入模拟状态后再查看。"
-        />
-
-        <section class="card record-card span-2">
-          <header class="card__head">
-            <div>
-              <p class="label">预测记录 / PREDICTIONS</p>
-              <h3 class="record-title">最近客载预测明细</h3>
-            </div>
-            <span class="mono">{{ predictionRecords.length }} RECORDS</span>
-          </header>
-          <div class="card__body record-body">
-            <div v-if="loading" class="stack skeleton-list">
-              <span v-for="index in 5" :key="index" class="skeleton skeleton-row"></span>
-            </div>
-            <table v-else-if="predictionRecords.length" class="data-table record-table">
-              <thead>
-                <tr>
-                  <th>时间</th>
-                  <th>类型</th>
-                  <th>车辆</th>
-                  <th>站点</th>
-                  <th>等级</th>
-                  <th class="ta-r">评分</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(record, index) in predictionRecords.slice(0, 10)" :key="record.load_prediction_id || record.eta_prediction_id || index">
-                  <td class="mono">{{ recordTime(record) }}</td>
-                  <td class="tiny">{{ record.prediction_type || 'passenger_load' }}</td>
-                  <td class="mono">{{ record.vehicle_id ?? '—' }}</td>
-                  <td class="mono">{{ record.station_id ?? record.target_station_id ?? '—' }}</td>
-                  <td class="tiny">{{ levelText(record) }}</td>
-                  <td class="ta-r num">{{ recordScore(record) }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <div v-else class="state-block state-block--compact">
-              <p class="state-block__title">暂无预测明细</p>
-              <p class="state-block__text">该线路暂无客载预测记录。</p>
-            </div>
-          </div>
-        </section>
       </div>
 
-      <section class="flow-section">
-        <div class="section-head">
-          <div>
-            <p class="label">到站预测 / ETA PREDICTIONS</p>
-            <h2 class="section-title">车辆到站时间预测</h2>
-          </div>
-          <span class="mono">{{ etaRows.length }} RECORDS</span>
-        </div>
-
-        <section class="card eta-card">
-          <div class="card__body eta-body">
-            <div class="eta-toolbar">
-              <label class="field eta-field">
-                <span class="field__label">目标站点 <em>TARGET STOP</em></span>
-                <select v-model="etaTargetStationId" :disabled="!lineStations.length || etaQuerying">
-                  <option v-if="!lineStations.length" value="">暂无站点</option>
-                  <option v-for="station in lineStations" :key="station.station_id" :value="String(station.station_id)">
-                    {{ stationOptionLabel(station) }}
-                  </option>
-                </select>
-              </label>
-              <p class="tiny eta-hint">行内「按车辆查询」使用上方目标站点，把单条结果插到表格上方。</p>
-            </div>
-
-            <div v-if="etaError" class="block-error">
-              <span class="mono">ETA ERROR</span>
-              <span class="block-error__text">{{ etaError }}</span>
-              <button class="btn-link" type="button" @click="reload">重试</button>
-            </div>
-
-            <div v-if="etaLoading" class="stack skeleton-list">
-              <span v-for="index in 4" :key="index" class="skeleton skeleton-row"></span>
-            </div>
-
-            <template v-else>
-              <div v-if="etaSingle" class="eta-single">
-                <div class="eta-single__head">
-                  <span class="label">按车辆查询 / VEHICLE LOOKUP</span>
-                  <button class="btn-link btn-link--muted" type="button" @click="clearEtaSingle">清除</button>
-                </div>
-                <div class="eta-single__grid">
-                  <div class="eta-single__cell">
-                    <p class="label">车辆 <span class="mono">VEHICLE</span></p>
-                    <p class="eta-single__value num">{{ vehicleText(etaSingle) }}</p>
-                  </div>
-                  <div class="eta-single__cell">
-                    <p class="label">目标站点 <span class="mono">STOP</span></p>
-                    <p class="eta-single__value">{{ stationLabel(etaSingle.target_station_id) }}</p>
-                  </div>
-                  <div class="eta-single__cell">
-                    <p class="label">预测到站 <span class="mono">ARRIVAL</span></p>
-                    <p class="eta-single__value num">{{ etaTime(etaSingle) }}</p>
-                  </div>
-                  <div class="eta-single__cell">
-                    <p class="label">预计用时 <span class="mono">ETA</span></p>
-                    <p class="eta-single__value num">{{ etaMinutesText(etaSingle) }}</p>
-                  </div>
-                  <div class="eta-single__cell">
-                    <p class="label">置信度 <span class="mono">CONFIDENCE</span></p>
-                    <p class="eta-single__value num">{{ confidenceText(etaSingle.confidence) }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <table v-if="etaRows.length" class="data-table eta-table">
-                <thead>
-                  <tr>
-                    <th>车辆</th>
-                    <th>站序</th>
-                    <th>预测到站时间</th>
-                    <th>置信度</th>
-                    <th class="ta-r">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(record, index) in etaRows" :key="record.eta_prediction_id || index">
-                    <td class="mono mono--ink">{{ vehicleText(record) }}</td>
-                    <td class="tiny">{{ stationOrderText(record.target_station_id) }}</td>
-                    <td class="mono">{{ etaTime(record) }}</td>
-                    <td class="num">{{ confidenceText(record.confidence) }}</td>
-                    <td class="ta-r">
-                      <button
-                        class="btn-link"
-                        type="button"
-                        :disabled="etaQuerying"
-                        @click="queryEtaForVehicle(record)"
-                      >
-                        {{ etaQuerying && etaQueryingVehicleId === record.vehicle_id ? '查询中…' : '按车辆查询' }}
-                      </button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div v-else class="state-block state-block--compact">
-                <p class="state-block__title">暂无到站预测</p>
-                <p class="state-block__text">该线路暂无可展示的 ETA 预测记录。</p>
-              </div>
-            </template>
-          </div>
-        </section>
-      </section>
-
-      <section class="flow-section">
-        <div class="section-head">
-          <div>
-            <p class="label">满载预测 / LOAD PREDICTIONS</p>
-            <h2 class="section-title">线路满载率走势</h2>
-          </div>
-          <span class="mono">{{ loadPredictionPoints.length }} POINTS</span>
-        </div>
-
-        <div v-if="loadError" class="block-error">
-          <span class="mono">LOAD ERROR</span>
-          <span class="block-error__text">{{ loadError }}</span>
-          <button class="btn-link" type="button" @click="reload">重试</button>
-        </div>
-
-        <div v-if="loadLoading" class="card load-skeleton">
-          <div class="card__body stack skeleton-list">
-            <span v-for="index in 5" :key="index" class="skeleton skeleton-row"></span>
-          </div>
-        </div>
-
-        <div v-else class="load-layout">
-          <PassengerFlowChart
-            eyebrow="满载率走势 / LOAD TREND"
-            title="按车辆统计的满载评分"
-            :meta="`${loadPredictionPoints.length} POINTS`"
-            :points="loadPredictionPoints"
-            :series="[{ key: 'load_score', label: '满载评分' }]"
-            time-key="prediction_time"
-            type="line"
-            unit=" 分"
-            empty-title="暂无满载预测"
-            empty-description="该线路的 /history/load/line 暂无可绘制的满载预测记录。"
-          />
-
-          <section class="card load-single">
-            <header class="card__head">
-              <div>
-                <p class="label">单点预测 / SINGLE POINT</p>
-                <h3 class="record-title">最新一次满载预测</h3>
-              </div>
-              <button
-                class="btn btn--sm"
-                type="button"
-                :disabled="loadQuerying || !selectedLineId"
-                @click="queryLoadSingle"
-              >
-                {{ loadQuerying ? '预测中…' : '按线路单点预测' }}
-              </button>
-            </header>
-            <div class="card__body load-single__body">
-              <div v-if="loadQuerying" class="stack skeleton-list">
-                <span v-for="index in 3" :key="index" class="skeleton skeleton-row"></span>
-              </div>
-              <template v-else-if="loadSingle">
-                <p class="label">满载评分 / LOAD SCORE</p>
-                <p class="load-single__value num">{{ loadScoreText(loadSingle) }}</p>
-                <p class="load-single__level tiny">{{ levelText(loadSingle) }}</p>
-                <dl class="kv-list load-single__kv">
-                  <div><dt>车辆</dt><dd class="mono mono--ink">{{ vehicleText(loadSingle) }}</dd></div>
-                  <div><dt>站点</dt><dd>{{ stationLabel(loadSingle.station_id) }}</dd></div>
-                  <div><dt>满载率</dt><dd class="num">{{ loadRateText(loadSingle) }}</dd></div>
-                  <div><dt>预测时间</dt><dd class="mono">{{ formatDateTime(loadSingle.prediction_time) }}</dd></div>
-                </dl>
-              </template>
-              <div v-else class="state-block state-block--compact">
-                <p class="state-block__title">尚未单点预测</p>
-                <p class="state-block__text">点击「按线路单点预测」读取 /history/load/{line_id} 的最新一条结果。</p>
-              </div>
-            </div>
-          </section>
-        </div>
-      </section>
-
-      <section class="flow-section">
-        <div class="section-head">
-          <div>
-            <p class="label">仿真运维 / SIMULATION OPS</p>
-            <h2 class="section-title">写入预测结果</h2>
-          </div>
-          
-        </div>
-
-        <section class="card ops-card">
-          <div class="card__body ops-body">
-            <div class="ops-copy">
-              <p class="ops-target">
-                <template v-if="writePreview">
-                  目标：车辆 #{{ writePreview.vehicle_id }} · 站点 {{ stationLabel(writePreview.station_id) }} ·
-                  {{ levelText(writePreview) }}（评分 {{ formatScore(writePreview.load_score) }}）
-                </template>
-                <template v-else>当前线路缺少车辆或站点信息，暂不可写入。</template>
-              </p>
-              <p class="tiny">写入前需二次确认；成功后会提示「已写入 1 条预测」并刷新本页数据。</p>
-            </div>
-            <div class="ops-actions">
-              <button
-                class="btn btn--sm btn--primary"
-                type="button"
-                :disabled="writing || !canWrite"
-                @click="openWriteConfirm"
-              >
-                {{ writing ? '写入中…' : '写入预测结果' }}
-              </button>
-            </div>
-          </div>
-          <p v-if="writeNotice" class="ops-notice">{{ writeNotice }}</p>
-          <p v-if="writeError" class="ops-error">{{ writeError }}</p>
-        </section>
-      </section>
     </template>
 
     <AdminFeedback :feedback="feedback" />
-
-    <AdminConfirm
-      v-if="writeConfirmOpen"
-      title="写入 1 条预测结果？"
-      :message="writeConfirmMessage"
-      eyebrow="仿真写入 / CONFIRM"
-      confirm-text="确认写入"
-      :busy="writing"
-      @cancel="writeConfirmOpen = false"
-      @confirm="confirmWrite"
-    />
   </section>
 </template>
 
@@ -406,7 +114,6 @@
 import { computed, ref } from 'vue'
 import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminPassengerFlow } from '@/modules/admin/composables/useAdminPassengerFlow'
-import AdminConfirm from './AdminConfirm.vue'
 import AdminFeedback from './AdminFeedback.vue'
 import PassengerFlowChart from './PassengerFlowChart.vue'
 
@@ -418,9 +125,7 @@ const {
   trendItems,
   trendSummary,
   trendSeries,
-  predictionItems,
   loadPoints,
-  predictionRecords,
   lineStations,
   etaRows,
   etaSingle,
@@ -434,10 +139,6 @@ const {
   loadLoading,
   loadQuerying,
   loadError,
-  writing,
-  writeNotice,
-  writeError,
-  canWrite,
   loadingLines,
   loading,
   error,
@@ -446,21 +147,10 @@ const {
   queryEtaForVehicle,
   queryLoadSingle,
   clearEtaSingle,
-  buildWritePayload,
-  writePredictionResult,
   reload
 } = useAdminPassengerFlow()
 
 const { feedback } = useAdminFeedback()
-
-const writeConfirmOpen = ref(false)
-const writeDraft = ref(null)
-const writePreview = computed(() => buildWritePayload())
-const writeConfirmMessage = computed(() => {
-  const payload = writeDraft.value
-  if (!payload) return '当前线路缺少车辆或站点信息，暂不可写入。'
-  return `线路 #${payload.line_id} · 车辆 #${payload.vehicle_id} · 站点 ${stationLabel(payload.station_id)} · ${levelText(payload)}（评分 ${formatScore(payload.load_score)}），将写入 1 条预测结果。`
-})
 
 const granularityText = computed(() => ({ hour: '按小时', day: '按天', week: '按周' }[granularity.value] || granularity.value))
 const peakText = computed(() => {
@@ -575,19 +265,6 @@ function loadScoreText(record) {
 function loadRateText(record) {
   const rate = Number(record?.predicted_load_rate)
   return Number.isFinite(rate) ? `${Math.round(rate * 100)}%` : '—'
-}
-
-function openWriteConfirm() {
-  const payload = buildWritePayload()
-  if (!payload) return
-  writeDraft.value = payload
-  writeConfirmOpen.value = true
-}
-
-async function confirmWrite() {
-  const payload = writeDraft.value
-  writeConfirmOpen.value = false
-  await writePredictionResult(payload)
 }
 
 async function reloadLines() {

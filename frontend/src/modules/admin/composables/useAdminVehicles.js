@@ -20,6 +20,10 @@ import { updateVehicleStatus } from '@/api/simulation'
 import { getApiErrorMessage, unwrapData, unwrapList } from '@/api/response'
 
 const FETCH_LIMIT = 100
+const BULK_TIMEOUT_MS = 12000
+// 车辆总数接近 5,000，全量拉取要 40 多次请求，首屏会很慢；默认只载入前 500 辆，
+// 用线路筛选查看具体线路的全部车辆。
+const MAX_VEHICLES = 500
 
 function toError(error, fallback) {
   return {
@@ -49,6 +53,7 @@ export function useAdminVehicles() {
   const filters = reactive({ lineId: '', keyword: '', status: '' })
   const lines = ref([])
   const vehicles = ref([])
+  const vehiclesTotal = ref(0)
   const loading = ref(false)
   const error = ref(null)
   const selectedVehicle = ref(null)
@@ -79,21 +84,24 @@ export function useAdminVehicles() {
       if (filters.lineId) {
         const response = await getVehiclesByLine(filters.lineId)
         vehicles.value = unwrapList(response, 'vehicles').filter((vehicle) => vehicle?.vehicle_id)
+        vehiclesTotal.value = vehicles.value.length
       } else {
-        const firstResponse = await getVehicles({ page: 1, limit: FETCH_LIMIT })
+        const firstResponse = await getVehicles({ page: 1, limit: FETCH_LIMIT }, { timeout: BULK_TIMEOUT_MS })
         const firstList = unwrapList(firstResponse, 'vehicles')
         const firstData = unwrapData(firstResponse, {}) || {}
         const total = Number(firstData.total ?? firstList.length)
-        const pageCount = Math.max(1, Math.ceil((Number.isFinite(total) ? total : firstList.length) / FETCH_LIMIT))
+        const totalPages = Math.max(1, Math.ceil((Number.isFinite(total) ? total : firstList.length) / FETCH_LIMIT))
+        const pageCount = Math.min(totalPages, Math.ceil(MAX_VEHICLES / FETCH_LIMIT))
         const restResponses = pageCount > 1
           ? await Promise.all(
             Array.from({ length: pageCount - 1 }, (_, index) =>
-              getVehicles({ page: index + 2, limit: FETCH_LIMIT }))
+              getVehicles({ page: index + 2, limit: FETCH_LIMIT }, { timeout: BULK_TIMEOUT_MS }))
           )
           : []
         vehicles.value = [firstList, ...restResponses.map((response) => unwrapList(response, 'vehicles'))]
           .flat()
           .filter((vehicle) => vehicle?.vehicle_id)
+        vehiclesTotal.value = Number.isFinite(total) && total > 0 ? total : vehicles.value.length
       }
       if (selectedVehicle.value) {
         const match = vehicles.value.find(
@@ -239,6 +247,7 @@ export function useAdminVehicles() {
     filters,
     lines,
     vehicles,
+    vehiclesTotal,
     filteredVehicles,
     loading,
     error,

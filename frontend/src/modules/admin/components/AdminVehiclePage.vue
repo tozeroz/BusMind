@@ -13,11 +13,9 @@
         <p class="page-head__sub">查看实时车辆位置、运行状态、客载与延误；可写入模拟状态。</p>
       </div>
       <div class="page-head__actions">
-        
-        <button class="btn btn--sm" type="button" :disabled="loading" @click="refreshRealtime">
+        <button class="btn btn--sm btn--primary" type="button" :disabled="loading" @click="refreshRealtime">
           {{ loading ? '刷新中…' : '刷新' }}
         </button>
-        <button class="btn btn--sm btn--primary" type="button" @click="openCreate">新增车辆 +</button>
       </div>
     </header>
 
@@ -114,7 +112,7 @@
         </div>
 
         <template v-else>
-          <div class="vehicle-table-shell">
+          <div class="vehicle-table-shell vehicle-scroll">
             <table class="data-table vehicle-table">
               <thead>
                 <tr>
@@ -129,7 +127,7 @@
               </thead>
               <tbody>
                 <tr
-                  v-for="vehicle in pagedVehicles"
+                  v-for="vehicle in filteredVehicles"
                   :key="vehicle.vehicle_id"
                   :class="{ 'is-active': isSelected(vehicle) }"
                   tabindex="0"
@@ -157,24 +155,6 @@
           </div>
           <footer class="vehicle-pager">
             <span class="tiny num">{{ rangeLabel }}</span>
-            <div class="pager-actions">
-              <button
-                class="btn-link btn-link--muted"
-                type="button"
-                :disabled="page <= 1"
-                @click="page -= 1"
-              >
-                ← 上一页
-              </button>
-              <button
-                class="btn-link"
-                type="button"
-                :disabled="page >= pageCount"
-                @click="page += 1"
-              >
-                下一页 →
-              </button>
-            </div>
           </footer>
         </template>
       </div>
@@ -203,44 +183,10 @@
 
           <hr class="rule" />
 
-          <section class="simulation">
-            <div class="between">
-              <p class="label">模拟状态 / SIMULATION</p>
-              
-            </div>
-            <div class="sim-grid">
-              <label class="field">
-                <span class="field__label">运行状态</span>
-                <select v-model="simForm.status">
-                  <option value="normal">正常</option>
-                  <option value="delayed">延误</option>
-                  <option value="offline">离线</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field__label">车载人数</span>
-                <input v-model="simForm.onboard_count" type="number" min="0" step="1" placeholder="0" />
-              </label>
-              <label class="field">
-                <span class="field__label">速度 / km/h</span>
-                <input v-model="simForm.speed_kmh" type="number" min="0" step="1" placeholder="24" />
-              </label>
-            </div>
-            <button class="btn btn--sm btn--primary sim-submit" type="button" :disabled="simulating" @click="submitSimulation">
-              {{ simulating ? '写入中…' : '写入模拟状态' }}
-            </button>
-            <p v-if="detailError" class="tiny simulation-error">{{ detailError }}</p>
-          </section>
-
-          <div class="detail-actions">
-            <button class="btn btn--sm" type="button" :disabled="deleting" @click="openEdit">编辑</button>
-            <button class="btn btn--sm" type="button" :disabled="deleting" @click="deleteOpen = true">删除</button>
-            <button class="btn btn--sm btn--primary grow" type="button" @click="openCreate">新增车辆 +</button>
-          </div>
-
           <footer class="detail-foot">
             <hr class="rule" />
             <p class="tiny">数据更新于 {{ updatedText }} · {{ dataStatusLabel(selectedVehicle.data_status) }}</p>
+            <p v-if="detailError" class="tiny simulation-error">{{ detailError }}</p>
           </footer>
         </div>
       </aside>
@@ -252,46 +198,23 @@
       :stations="routeStations"
     />
 
-    <VehicleFormSheet
-      v-if="vehicleForm.open"
-      :mode="vehicleForm.mode"
-      :vehicle="vehicleForm.vehicle"
-      :lines="lines"
-      :submitting="vehicleForm.submitting"
-      :error="vehicleForm.error"
-      @close="closeVehicleForm"
-      @submit="submitVehicleForm"
-    />
-
-    <AdminConfirm
-      v-if="deleteOpen && selectedVehicle"
-      title="删除车辆？"
-      :message="`将删除 ${selectedVehicle.vehicle_code || `Vehicle ${selectedVehicle.vehicle_id}`} 及其状态记录，操作不可撤销。`"
-      confirm-text="删除车辆"
-      :busy="deleting"
-      @cancel="deleteOpen = false"
-      @confirm="confirmDelete"
-    />
-
     <AdminFeedback :feedback="feedback" />
   </section>
 </template>
 
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { getApiErrorMessage } from '@/api/response'
+import { computed, nextTick, ref, watch } from 'vue'
 import { dataStatusLabel } from '@/utils/labels'
 import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminVehicles } from '@/modules/admin/composables/useAdminVehicles'
-import AdminConfirm from './AdminConfirm.vue'
 import AdminFeedback from './AdminFeedback.vue'
-import VehicleFormSheet from './VehicleFormSheet.vue'
 import VehicleRouteStrip from './VehicleRouteStrip.vue'
 
 const {
   filters,
   lines,
   vehicles,
+  vehiclesTotal,
   filteredVehicles,
   loading,
   error,
@@ -301,38 +224,19 @@ const {
   routeStations,
   refreshRealtime,
   selectVehicle,
-  closeSelection,
-  createVehicleRecord,
-  updateVehicleRecord,
-  deleteVehicleRecord,
-  simulateStatus
+  closeSelection
 } = useAdminVehicles()
 
-const { feedback, notify, notifyError } = useAdminFeedback()
+const { feedback, notify } = useAdminFeedback()
 
-const PAGE_SIZE = 5
-const page = ref(1)
-const pageCount = computed(() => Math.max(1, Math.ceil(filteredVehicles.value.length / PAGE_SIZE)))
-const pagedVehicles = computed(() => {
-  const start = (page.value - 1) * PAGE_SIZE
-  return filteredVehicles.value.slice(start, start + PAGE_SIZE)
-})
 const rangeLabel = computed(() => {
-  const total = filteredVehicles.value.length
-  if (!total) return '0 辆'
-  const start = (page.value - 1) * PAGE_SIZE + 1
-  const end = Math.min(total, start + PAGE_SIZE - 1)
-  return `${start} — ${end} / ${total} 辆 · 按线路筛选可缩小范围`
+  const loaded = filteredVehicles.value.length
+  const total = vehiclesTotal.value || vehicles.value.length
+  if (!loaded) return '0 辆'
+  return loaded >= total
+    ? `共 ${total} 辆 · 按线路筛选可缩小范围`
+    : `已载入 ${loaded} / ${total} 辆 · 用线路筛选查看其他车辆`
 })
-watch(pageCount, (count) => {
-  if (page.value > count) page.value = count
-})
-watch(
-  () => [filters.keyword, filters.status, filters.lineId],
-  () => {
-    page.value = 1
-  }
-)
 
 const pageRef = ref(null)
 
@@ -352,18 +256,6 @@ function revealArrivalBoard() {
     }
   })
 }
-
-const deleting = ref(false)
-const deleteOpen = ref(false)
-const simulating = ref(false)
-const vehicleForm = reactive({
-  open: false,
-  mode: 'create',
-  vehicle: null,
-  submitting: false,
-  error: ''
-})
-const simForm = reactive({ status: 'normal', onboard_count: '', speed_kmh: '' })
 
 const isSelected = (vehicle) => String(selectedVehicle.value?.vehicle_id) === String(vehicle.vehicle_id)
 const statusTone = (status) => {
@@ -400,98 +292,10 @@ const updatedText = computed(() => {
   }).format(date)
 })
 
-watch(selectedVehicle, (vehicle) => {
-  if (!vehicle) return
-  simForm.status = vehicle.status || 'normal'
-  simForm.onboard_count = vehicle.onboard_count ?? ''
-  simForm.speed_kmh = Number(vehicle.speed_kmh ?? vehicle.speed_kph ?? 0) || ''
-}, { immediate: true })
-
 function resetFilters() {
   filters.lineId = ''
   filters.keyword = ''
   filters.status = ''
-}
-
-function openCreate() {
-  vehicleForm.mode = 'create'
-  vehicleForm.vehicle = null
-  vehicleForm.error = ''
-  vehicleForm.open = true
-}
-
-function openEdit() {
-  vehicleForm.mode = 'edit'
-  vehicleForm.vehicle = { ...(selectedVehicle.value || {}) }
-  vehicleForm.error = ''
-  vehicleForm.open = true
-}
-
-function closeVehicleForm() {
-  if (vehicleForm.submitting) return
-  vehicleForm.open = false
-}
-
-async function submitVehicleForm(payload) {
-  vehicleForm.submitting = true
-  vehicleForm.error = ''
-  try {
-    if (vehicleForm.mode === 'create') {
-      await createVehicleRecord(payload)
-      notify('车辆已创建')
-    } else {
-      await updateVehicleRecord(selectedVehicle.value.vehicle_id, payload)
-      notify('车辆已更新')
-    }
-    vehicleForm.open = false
-  } catch (submitError) {
-    vehicleForm.error = getApiErrorMessage(submitError, '保存车辆失败')
-  } finally {
-    vehicleForm.submitting = false
-  }
-}
-
-async function confirmDelete() {
-  if (!selectedVehicle.value) return
-  deleting.value = true
-  try {
-    await deleteVehicleRecord(selectedVehicle.value.vehicle_id)
-    deleteOpen.value = false
-    notify('车辆已删除')
-  } catch (deleteError) {
-    notifyError(deleteError, '删除车辆失败')
-    deleteOpen.value = false
-  } finally {
-    deleting.value = false
-  }
-}
-
-async function submitSimulation() {
-  if (!selectedVehicle.value) return
-  const onboard = Number(simForm.onboard_count)
-  const speed = Number(simForm.speed_kmh)
-  if (!Number.isFinite(onboard) || onboard < 0) {
-    notify('车载人数必须是不小于 0 的数字', 'error')
-    return
-  }
-  if (!Number.isFinite(speed) || speed < 0 || speed > 160) {
-    notify('速度必须在 0 到 160 km/h 之间', 'error')
-    return
-  }
-  simulating.value = true
-  try {
-    await simulateStatus(selectedVehicle.value.vehicle_id, {
-      status: simForm.status,
-      onboard_count: onboard,
-      speed_kph: speed
-    })
-    notify('模拟状态已写入')
-    simForm.onboard_count = selectedVehicle.value?.onboard_count ?? onboard
-  } catch (simulationError) {
-    notifyError(simulationError, '写入模拟状态失败')
-  } finally {
-    simulating.value = false
-  }
 }
 
 function lineText(vehicle) {
@@ -506,11 +310,39 @@ function lineText(vehicle) {
 }
 
 .vehicle-workspace {
+  flex: 1 1 auto;
+  /* 窗口很矮时不再继续压缩列表，保证两栏始终能看见内容；此时整页改为滚动 */
+  min-height: 460px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   margin-top: 22px;
-  align-items: start;
+  align-items: stretch;
+}
+
+/* 左右两栏同高：列表区内部滚动，详情面板内部滚动，高度跟随窗口 */
+.vehicle-left {
+  height: 100%;
+  min-height: 0;
+}
+
+.vehicle-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.vehicle-scroll .vehicle-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.vehicle-scroll .vehicle-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 46px;
 }
 
 .vehicle-workspace.has-detail {
@@ -705,7 +537,8 @@ function lineText(vehicle) {
 .vehicle-detail {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 340px);
+  height: 100%;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   background: var(--card);
