@@ -39,14 +39,10 @@
             </option>
           </select>
         </label>
-        <label class="field">
-          <span class="field__label">时间粒度</span>
-          <select v-model="granularity" @change="loadData">
-            <option value="hour">按小时</option>
-            <option value="day">按天</option>
-            <option value="week">按周</option>
-          </select>
-        </label>
+        <div class="field">
+          <span class="field__label">统计口径</span>
+          <p class="field-readonly">{{ periodText }}</p>
+        </div>
         <button class="btn filter-reset" type="button" @click="resetFilters">重置</button>
       </div>
     </section>
@@ -91,7 +87,7 @@
         <PassengerFlowChart
           class="span-2"
           eyebrow="历史客流 / PASSENGER FLOW"
-          title="进站与出站趋势"
+          title="进站与出站小时分布"
           :meta="`${trendItems.length} POINTS · ${granularityText}`"
           :points="trendItems"
           :series="trendSeries"
@@ -153,6 +149,17 @@ const {
 const { feedback } = useAdminFeedback()
 
 const granularityText = computed(() => ({ hour: '按小时', day: '按天', week: '按周' }[granularity.value] || granularity.value))
+
+// 后端客流是「月份 × 小时」的聚合快照，按天/按周只会折叠成一个点，
+// 因此固定展示最新月份的按小时分布，并把月份标出来。
+const periodText = computed(() => {
+  const first = trendItems.value[0]
+  const raw = first?.record_time || first?.predict_time
+  const date = raw ? new Date(raw) : null
+  if (!date || Number.isNaN(date.getTime())) return '按小时'
+  const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+  return `按小时 · ${month} 月度快照`
+})
 const peakText = computed(() => {
   const hour = Number(trendSummary.value?.peak_hour)
   if (!Number.isFinite(hour)) return '—'
@@ -309,6 +316,15 @@ function resetFilters() {
   height: 36px;
   padding: 0 16px;
   margin-bottom: 1px;
+}
+
+/* 统计口径是只读说明，样式与同排下拉框对齐 */
+.field-readonly {
+  padding: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .flow-error {
