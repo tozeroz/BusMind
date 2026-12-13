@@ -279,12 +279,15 @@ function handleExit() {
   height: 100vh;
   min-width: 0;
   padding: 84px 24px 0 40px;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .console-content {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .console-footline {
@@ -329,6 +332,13 @@ function handleExit() {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* 线路、车辆两页撑满内容区：左右两栏高度跟随窗口变化，不再用固定 px */
+.admin-console .line-page,
+.admin-console .vehicle-page {
+  height: 100%;
+  min-height: 0;
 }
 
 .admin-console .page-head {

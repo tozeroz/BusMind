@@ -310,6 +310,8 @@ function lineText(vehicle) {
 }
 
 .vehicle-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -317,10 +319,10 @@ function lineText(vehicle) {
   align-items: stretch;
 }
 
-/* 左右两栏同高：列表区内部滚动，详情面板内部滚动 */
+/* 左右两栏同高：列表区内部滚动，详情面板内部滚动，高度跟随窗口 */
 .vehicle-left {
-  height: calc(100vh - 350px);
-  min-height: 380px;
+  height: 100%;
+  min-height: 0;
 }
 
 .vehicle-scroll {
@@ -534,8 +536,8 @@ function lineText(vehicle) {
 .vehicle-detail {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 350px);
-  min-height: 380px;
+  height: 100%;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   background: var(--card);

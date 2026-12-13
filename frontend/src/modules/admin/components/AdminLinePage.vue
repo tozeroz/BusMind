@@ -235,6 +235,8 @@ async function runDiagnostic() {
 }
 
 .line-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -250,8 +252,8 @@ async function runDiagnostic() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 350px);
-  min-height: 360px;
+  height: 100%;
+  min-height: 0;
 }
 
 .filter-block {
@@ -306,8 +308,8 @@ async function runDiagnostic() {
 }
 
 .line-workspace.has-detail .line-detail {
-  height: calc(100vh - 350px);
-  min-height: 360px;
+  height: 100%;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
 }
