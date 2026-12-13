@@ -9,7 +9,7 @@
     <header class="page-head">
       <div>
         <h1 class="page-head__title">账号管理</h1>
-        <p class="page-head__sub">管理员账号、角色与审计能力预留；当前版本未接入接口。</p>
+        <p class="page-head__sub">用户服务只提供自助接口（注册、登录、个人资料），没有账号列表与角色管理接口。</p>
       </div>
       <div class="page-head__actions">
         <span class="source-badge"><i class="source-dot"></i>预留页面</span>
@@ -25,8 +25,11 @@
         <div class="card__body account-body">
           <h2 class="h2">暂未开放</h2>
           <p class="lede">
-            本版本只提供线路、站点、车辆与客流数据的运维视图。账号管理不在本轮接口范围内，
-            因此该页仅作占位，不提供任何写操作。
+            这一页没有内容，不是因为库里没有账号数据，而是后端没有提供管理账号的接口：
+            用户服务只开放 <code>/users/me</code> 这类自助路径，缺少账号列表、角色修改与状态禁用接口。
+          </p>
+          <p class="lede">
+            因此该页只作占位，不提供任何写操作；线路、车辆、客流三个页面读取的都是已有接口。
           </p>
           <hr class="rule" />
           <p class="label">后续能力 / ROADMAP</p>
@@ -43,7 +46,7 @@
         <p class="label">当前能力 / AVAILABLE</p>
         <ul class="scope-list">
           <li><span>线路与站点维护</span><em>已开放</em></li>
-          <li><span>车辆状态与模拟写入</span><em>已开放</em></li>
+          <li><span>车辆状态与到站</span><em>已开放</em></li>
           <li><span>客流与预测查询</span><em>已开放</em></li>
           <li class="is-off"><span>管理员账号与角色</span><em>未开放</em></li>
         </ul>

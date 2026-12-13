@@ -29,9 +29,7 @@
 
       <div class="stops-head">
         <p class="label">真实站点顺序 / STOPS</p>
-        <button class="btn-link" type="button" @click="$emit('manage-stations')">
-          {{ totalStops }} STOPS · 编辑站点 →
-        </button>
+        <span class="mono stops-count">{{ totalStops }} STOPS</span>
       </div>
 
       <div v-if="loading && !stations.length" class="stack stops-skeleton">
@@ -63,14 +61,6 @@
 
       <p v-if="error && stations.length" class="tiny stops-warn">{{ error }}</p>
 
-      <div class="detail-actions">
-        <button class="btn btn--sm" type="button" :disabled="busy" @click="$emit('edit')">编辑</button>
-        <button class="btn btn--sm" type="button" :disabled="busy" @click="$emit('delete')">删除</button>
-        <button class="btn btn--sm btn--primary grow" type="button" :disabled="busy" @click="$emit('create')">
-          新增线路 +
-        </button>
-      </div>
-
       <footer class="detail-foot">
         <hr class="rule" />
         <p class="tiny">数据更新于 {{ updatedLabel }} · 来源 LTA</p>
@@ -87,11 +77,10 @@ const props = defineProps({
   line: { type: Object, required: true },
   stations: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
-  error: { type: String, default: '' },
-  busy: { type: Boolean, default: false }
+  error: { type: String, default: '' }
 })
 
-defineEmits(['close', 'edit', 'delete', 'create', 'manage-stations', 'retry'])
+defineEmits(['close', 'retry'])
 
 const visibleStations = computed(() => props.stations.slice(0, 5))
 const totalStops = computed(() => {
@@ -223,9 +212,10 @@ function stationCode(station) {
   padding: 16px 0 4px;
 }
 
-.stops-head .btn-link {
+.stops-head .mono {
   font-size: 9px;
   white-space: nowrap;
+  color: var(--muted-2);
 }
 
 .station-list {

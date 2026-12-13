@@ -12,12 +12,11 @@
         <p class="page-head__sub">查看线路、起终点与站点详情。</p>
       </div>
       <div class="page-head__actions">
-        
         <button class="btn btn--sm" type="button" :disabled="diagnosing" @click="runDiagnostic">
-          {{ diagnosing ? '诊断中…' : 'LTA 诊断' }}
+          {{ diagnosing ? '诊断中…' : '服务诊断' }}
         </button>
         <button class="btn btn--sm btn--primary" type="button" :disabled="loading" @click="refresh">
-          刷新
+          {{ loading ? '刷新中…' : '刷新' }}
         </button>
       </div>
     </header>
@@ -109,7 +108,7 @@
         </div>
 
         <template v-else>
-          <div class="line-table-shell">
+          <div class="line-table-shell line-scroll">
             <table class="data-table line-table">
               <thead>
                 <tr>
@@ -123,7 +122,7 @@
               </thead>
               <tbody>
                 <tr
-                  v-for="line in pagedLines"
+                  v-for="line in filteredLines"
                   :key="line.line_id"
                   :class="{ 'is-active': isSelected(line) }"
                   tabindex="0"
@@ -146,18 +145,6 @@
               </tbody>
             </table>
           </div>
-
-          <footer class="line-pager">
-            <span class="tiny num">{{ rangeLabel }}</span>
-            <div class="pager-actions">
-              <button class="btn-link btn-link--muted" type="button" :disabled="page <= 1" @click="page -= 1">
-                ← 上一页
-              </button>
-              <button class="btn-link" type="button" :disabled="page >= pageCount" @click="page += 1">
-                下一页 →
-              </button>
-            </div>
-          </footer>
         </template>
       </div>
 
@@ -167,60 +154,23 @@
         :stations="selectedStations"
         :loading="selectionLoading"
         :error="stationError"
-        :busy="deleting || lineForm.submitting"
         @close="closeSelection"
-        @edit="openEdit"
-        @delete="deleteOpen = true"
-        @create="openCreate"
-        @manage-stations="openStations"
         @retry="selectLine(selectedLine)"
       />
     </div>
-
-    <LineFormSheet
-      v-if="lineForm.open"
-      :mode="lineForm.mode"
-      :line="lineForm.line"
-      :submitting="lineForm.submitting"
-      :error="lineForm.error"
-      @close="closeLineForm"
-      @submit="submitLineForm"
-    />
-
-    <StationManageSheet
-      v-if="stationSheetOpen && selectedLine"
-      :line="selectedLine"
-      @close="stationSheetOpen = false"
-      @changed="refreshSelectedStations"
-    />
-
-    <AdminConfirm
-      v-if="deleteOpen && selectedLine"
-      title="删除线路？"
-      :message="`将删除 ${lineName(selectedLine)} 及其站点关联，操作不可撤销。`"
-      confirm-text="删除线路"
-      :busy="deleting"
-      @cancel="deleteOpen = false"
-      @confirm="confirmDelete"
-    />
 
     <AdminFeedback :feedback="feedback" />
   </section>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { getApiHealth } from '@/api/health'
 import { getApiErrorMessage, unwrapData } from '@/api/response'
 import { useAdminFeedback } from '@/modules/admin/composables/useAdminFeedback'
 import { useAdminLines } from '@/modules/admin/composables/useAdminLines'
-import AdminConfirm from './AdminConfirm.vue'
 import AdminFeedback from './AdminFeedback.vue'
 import LineDetailPanel from './LineDetailPanel.vue'
-import LineFormSheet from './LineFormSheet.vue'
-import StationManageSheet from './StationManageSheet.vue'
-
-const emit = defineEmits(['data-changed'])
 
 const {
   filters,
@@ -228,10 +178,6 @@ const {
   totalLines,
   loading,
   error,
-  page,
-  pageCount,
-  pagedLines,
-  rangeLabel,
   operators,
   filteredLines,
   selectedLine,
@@ -241,26 +187,12 @@ const {
   loadLines,
   closeSelection,
   selectLine,
-  refreshSelectedStations,
-  createLineRecord,
-  updateLineRecord,
-  deleteLineRecord,
   resetFilters
 } = useAdminLines()
 
-const { feedback, notify, notifyError } = useAdminFeedback()
+const { feedback, notify } = useAdminFeedback()
 
 const diagnosing = ref(false)
-const deleting = ref(false)
-const deleteOpen = ref(false)
-const stationSheetOpen = ref(false)
-const lineForm = reactive({
-  open: false,
-  mode: 'create',
-  line: null,
-  submitting: false,
-  error: ''
-})
 
 const isSelected = (line) => String(selectedLine.value?.line_id) === String(line.line_id)
 const lineName = (line) => line?.line_name || `Line ${line?.line_code || line?.line_id || '—'}`
@@ -280,65 +212,6 @@ const firstLast = (line) => {
 
 function refresh() {
   loadLines({ selectFirst: !selectedLine.value, preserveSelection: true })
-}
-
-function openCreate() {
-  lineForm.mode = 'create'
-  lineForm.line = null
-  lineForm.error = ''
-  lineForm.open = true
-}
-
-function openEdit() {
-  lineForm.mode = 'edit'
-  lineForm.line = { ...(selectedLine.value || {}) }
-  lineForm.error = ''
-  lineForm.open = true
-}
-
-function closeLineForm() {
-  if (lineForm.submitting) return
-  lineForm.open = false
-}
-
-async function submitLineForm(payload) {
-  lineForm.submitting = true
-  lineForm.error = ''
-  try {
-    if (lineForm.mode === 'create') {
-      await createLineRecord(payload)
-      notify('线路已创建')
-    } else {
-      await updateLineRecord(selectedLine.value.line_id, payload)
-      notify('线路已更新')
-    }
-    lineForm.open = false
-    emit('data-changed')
-  } catch (submitError) {
-    lineForm.error = getApiErrorMessage(submitError, '保存线路失败')
-  } finally {
-    lineForm.submitting = false
-  }
-}
-
-async function confirmDelete() {
-  if (!selectedLine.value) return
-  deleting.value = true
-  try {
-    await deleteLineRecord(selectedLine.value.line_id)
-    deleteOpen.value = false
-    notify('线路已删除')
-    emit('data-changed')
-  } catch (deleteError) {
-    notifyError(deleteError, '删除线路失败')
-    deleteOpen.value = false
-  } finally {
-    deleting.value = false
-  }
-}
-
-function openStations() {
-  if (selectedLine.value) stationSheetOpen.value = true
 }
 
 async function runDiagnostic() {
@@ -377,6 +250,8 @@ async function runDiagnostic() {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  height: calc(100vh - 350px);
+  min-height: 360px;
 }
 
 .filter-block {
@@ -408,6 +283,33 @@ async function runDiagnostic() {
 .line-table-shell {
   margin-top: 22px;
   min-width: 0;
+}
+
+/* 线路列表固定在区域内滚动，不再分页 */
+.line-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.line-scroll .line-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.line-scroll .line-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 46px;
+}
+
+.line-workspace.has-detail .line-detail {
+  height: calc(100vh - 350px);
+  min-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .line-table {
