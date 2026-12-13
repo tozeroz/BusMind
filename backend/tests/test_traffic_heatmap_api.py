@@ -154,7 +154,7 @@ def test_heatmap_matches_only_route_nearby_traffic(db_session: Session):
     )
 
     assert result.matched_count == 1
-    assert result.no_data_count == 0
+    assert result.no_data_count == 2  # Both uncovered ends remain explicitly grey.
     assert result.traffic_segments[0].route_segment_id == segment.segment_id
     assert result.traffic_segments[0].link_id == 101
     assert result.traffic_segments[0].congestion_level == "severe"

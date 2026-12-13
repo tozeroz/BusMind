@@ -24,6 +24,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { getMapLines, getMapStations, getRoadSegments } from '@/api/map'
 import { getLocationMapStations } from '@/api/location'
 import { getRealtimeVehicles } from '@/api/vehicle'
+import { buildTrafficHeatmapFeatures } from '../trafficHeatmap'
 import { createProtomapsStyle } from '@/modules/map/constants/map-style'
 import { PRIORITY_BUS_STOP_CODES } from '@/modules/map/constants/priority-stops'
 
@@ -339,8 +340,8 @@ function highlightStopReachableRoutes(stop) {
 
 function getFocusPadding() {
   const canvasRect = map.getCanvas().getBoundingClientRect()
-  const leftPanel = document.querySelector('.map-info-dock, .map-mini-toggle')
-  const rightPanel = document.querySelector('.map-chart-card')
+  const leftPanel = document.querySelector('.home-left-panel, .map-info-dock, .map-mini-toggle')
+  const rightPanel = document.querySelector('.home-right-dock.is-open, .map-chart-card')
   const leftRect = leftPanel ? leftPanel.getBoundingClientRect() : null
   const rightRect = rightPanel ? rightPanel.getBoundingClientRect() : null
   const isDesktop = canvasRect.width >= 900
@@ -516,91 +517,6 @@ function smoothRouteCoordinates(coordinates, options = {}) {
     ? Math.max(3, Number(options.iterations) * 2)
     : (cleaned.length > 800 ? 4 : cleaned.length > 200 ? 6 : 8)
   return centripetalCatmullRom(cleaned, samples)
-}
-
-// ---------------------- 热力分段贴合线路 ----------------------
-
-function nearestPointOnSegment(point, from, to) {
-  const latScale = METERS_PER_DEGREE_LAT
-  const lonScale = METERS_PER_DEGREE_LAT * Math.cos((point[1] * Math.PI) / 180)
-  const ax = (from[0] - point[0]) * lonScale
-  const ay = (from[1] - point[1]) * latScale
-  const bx = (to[0] - point[0]) * lonScale
-  const by = (to[1] - point[1]) * latScale
-  const dx = bx - ax
-  const dy = by - ay
-  const lengthSquared = dx * dx + dy * dy
-  const t = lengthSquared > 0 ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / lengthSquared)) : 0
-  return {
-    t,
-    distance: Math.hypot(ax + dx * t, ay + dy * t)
-  }
-}
-
-/** 把一个点投影到折线上，返回最近的点、所在段序号与段内比例。 */
-function projectOntoPolyline(point, coordinates) {
-  let best = null
-  for (let index = 0; index < coordinates.length - 1; index += 1) {
-    const from = coordinates[index]
-    const to = coordinates[index + 1]
-    const candidate = nearestPointOnSegment(point, from, to)
-    if (!best || candidate.distance < best.distance) {
-      best = {
-        index,
-        t: candidate.t,
-        distance: candidate.distance,
-        point: [
-          from[0] + (to[0] - from[0]) * candidate.t,
-          from[1] + (to[1] - from[1]) * candidate.t
-        ]
-      }
-    }
-  }
-  return best
-}
-
-/** 截取折线上 [start, end] 之间的一段，方向与起终点一致。 */
-function slicePolylineBetween(coordinates, start, end) {
-  if (!start || !end) return []
-  const forward = start.index < end.index || (start.index === end.index && start.t <= end.t)
-  const from = forward ? start : end
-  const to = forward ? end : start
-
-  const slice = [from.point]
-  for (let index = from.index + 1; index <= to.index; index += 1) slice.push(coordinates[index])
-  slice.push(to.point)
-  return dedupeCoordinates(slice, 2)
-}
-
-/** 把道路热力分段吸附到当前显示的线路几何上，保证热力带与线路完全重合。 */
-function snapSegmentToRoute(segment, coordinates) {
-  const lineId = Number(segment?.line_id)
-  if (!Number.isInteger(lineId) || lineId <= 0) return []
-  const routeFeature = findRouteFeature(lineId)
-  const routeCoordinates = routeFeature?.geometry?.coordinates
-  if (!Array.isArray(routeCoordinates) || routeCoordinates.length < 2) return []
-
-  const start = projectOntoPolyline(coordinates[0], routeCoordinates)
-  const end = projectOntoPolyline(coordinates[coordinates.length - 1], routeCoordinates)
-  if (!start || !end) return []
-  // 离线路太远的匹配（> 60m）说明吸附到了别的道路，宁可不画也不画偏。
-  if (start.distance > 60 || end.distance > 60) return []
-
-  // 投影跨度校验：分段本身只有几十到几百米，若两端投影在线路上相隔过远，
-  // 说明吸附到了环线/对向车道，强行截取会在原路线上"多出一大段"，直接丢弃。
-  const lengths = cumulativeLengths(routeCoordinates)
-  const distanceAt = (projection) => {
-    const index = Math.min(projection.index, lengths.length - 2)
-    return lengths[index] + (lengths[index + 1] - lengths[index]) * projection.t
-  }
-  const spanMeters = Math.abs(distanceAt(start) - distanceAt(end))
-  const segmentMeters = coordinates.reduce((sum, point, index) => (
-    index === 0 ? 0 : sum + planarDistanceMeters(coordinates[index - 1], point)
-  ), 0)
-  if (spanMeters > Math.max(600, segmentMeters * 2.5)) return []
-
-  const slice = slicePolylineBetween(routeCoordinates, start, end)
-  return slice.length >= 2 ? slice : []
 }
 
 function addRouteSources() {
@@ -1807,47 +1723,21 @@ function hideRoutes() {
   setVehiclesVisible(false)
 }
 
-function showTrafficHeatmap(segments = []) {
+function showTrafficHeatmap(segments = [], routeSegments = [], { fit = true } = {}) {
   if (!map || !map.getSource('traffic-heatmap')) return 0
-  const preparedSegments = segments.map((segment) => ({
-    segment,
-    coordinates: normalizeCoordinates(Array.isArray(segment?.coordinates) ? segment.coordinates : [])
-  }))
-
-  const features = preparedSegments.flatMap(({ segment, coordinates }, index) => {
-    if (coordinates.length < 2) return []
-
-    // 优先把道路分段吸附到当前线路几何上；吸附失败（没有对应线路或偏离过远）
-    // 才退回道路自身几何，保证"有线必贴合"。
-    const snappedCoordinates = snapSegmentToRoute(segment, coordinates)
-    const hasFocusRoute = Number.isInteger(Number(segment?.line_id))
-      && Boolean(findRouteFeature(Number(segment?.line_id)))
-    const smoothedCoordinates = snappedCoordinates.length >= 2
-      ? snappedCoordinates
-      : (hasFocusRoute ? [] : smoothRouteCoordinates(coordinates))
-    if (smoothedCoordinates.length < 2) return []
-
-    return [{
-      type: 'Feature',
-      id: segment.route_segment_id || segment.link_id || `traffic-${index}`,
-      geometry: { type: 'LineString', coordinates: smoothedCoordinates },
-      properties: {
-        route_segment_id: segment.route_segment_id || '',
-        line_id: Number(segment.line_id) || 0,
-        link_id: Number(segment.link_id) || 0,
-        road_name: segment.road_name || '',
-        speed_band: Number(segment.speed_band) || 0,
-        minimum_speed_kmh: Number(segment.minimum_speed_kmh) || 0,
-        maximum_speed_kmh: Number(segment.maximum_speed_kmh) || 0,
-        congestion_score: Number(segment.congestion_score) || 0,
-        congestion_label: segment.congestion_label || '',
-        data_status: segment.data_status || 'no_data',
-        heat_color: segment.heat_color || '#9CA3AF',
-        congestion_level: segment.congestion_level || 'no_data',
-        is_stale: Boolean(segment.is_stale)
-      }
-    }]
-  })
+  const features = buildTrafficHeatmapFeatures(segments)
+  if (routeSegments.length) {
+    const journey = routeSegments.filter(segment => segment.coordinates?.length >= 2).map((segment, index) => ({
+      type: 'Feature', id: `journey-${index}`,
+      properties: { ...findRouteFeature(segment.line_id)?.properties, line_id: segment.line_id },
+      geometry: { type: 'LineString', coordinates: segment.coordinates }
+    }))
+    setSourceData('routes', emptyFeatureCollection)
+    setSourceData('routes-path', createFeatureCollection(journey))
+    const coordinates = journey.flatMap(feature => feature.geometry.coordinates)
+    if (fit && coordinates.length) scheduleFocusOnCoordinates(coordinates, 15)
+    if (coordinates.length) startDirectionAnimation(coordinates)
+  }
   setSourceData('traffic-heatmap', createFeatureCollection(features))
   isTrafficHeatmapVisible.value = features.length > 0
   return features.length

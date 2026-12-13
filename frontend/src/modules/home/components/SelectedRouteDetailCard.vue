@@ -42,6 +42,9 @@
       </dl>
 
       <section class="reason-block" aria-labelledby="route-reason-title">
+        <button class="btn btn--sm" type="button" :disabled="route.historySaving || route.historySaved" @click="emit('confirm')">
+          {{ route.historySaving ? '正在保存…' : route.historySaved ? '已选择此路线' : '确认选择此路线' }}
+        </button>
         <header class="section-head">
           <span id="route-reason-title" class="label">推荐说明</span>
         </header>
@@ -82,7 +85,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 
-const emit = defineEmits(['close', 'rate', 'favorite'])
+const emit = defineEmits(['close', 'rate', 'favorite', 'confirm'])
 
 const props = defineProps({
   route: {
@@ -108,7 +111,7 @@ const headerSub = computed(() => (
 ))
 
 const durationMinutes = computed(() => {
-  const raw = props.route?.eta ?? props.route?.total_time_minutes
+  const raw = props.route?.total_time_minutes ?? props.route?.eta
   if (isEmpty(raw)) return null
   const value = Number(raw)
   return Number.isFinite(value) ? value : null

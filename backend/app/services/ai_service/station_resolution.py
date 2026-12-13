@@ -28,7 +28,7 @@ _ROUTE_HINT = re.compile(
 
 # The end lookahead stops before question words so "从 A 到 B 怎么走" captures
 # exactly "B" instead of "B 怎么走".
-_END_LOOKAHEAD = r"(?=$|[，,。！？?；;]|怎么|如何|哪条|最快|不太挤|想|要|吧)"
+_END_LOOKAHEAD = r"(?=$|[，,。！？?；;]|的(?:候选|推荐)?路线|怎么|如何|哪条|最快|不太挤|想|要|吧)"
 
 _PAIR_PATTERNS = (
     re.compile(

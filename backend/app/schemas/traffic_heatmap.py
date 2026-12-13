@@ -13,7 +13,7 @@ CongestionLevel = Literal[
     "severe",
     "no_data",
 ]
-TrafficDataStatus = Literal["realtime", "stale", "no_data"]
+TrafficDataStatus = Literal["realtime", "stale", "no_data", "replay"]
 
 
 class TrafficHeatmapRouteSegmentRequest(BaseModel):
@@ -77,6 +77,9 @@ class TrafficHeatmapSegmentDTO(BaseModel):
 
 
 class TrafficHeatmapResponse(BaseModel):
+    source: str = "LTA/TrafficSpeedBands"
+    replay: bool = False
+    geometry_source: str = "database"
     route_id: str | None = None
     line_ids: list[int] = Field(default_factory=list)
     route_segments: list[RouteGeometrySegmentDTO] = Field(default_factory=list)

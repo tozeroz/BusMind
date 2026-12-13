@@ -10,7 +10,8 @@
     "test:api-contract": "node tests/api-contract.mjs",
     "test:api-live": "node tests/live-api-smoke.mjs",
     "test:ai-assistant": "node tests/ai-assistant.mjs",
-    "test:weather-display": "node tests/weather-display.mjs"
+    "test:weather-display": "node tests/weather-display.mjs",
+    "test:traffic-heatmap": "node tests/traffic-heatmap.mjs"
   },
   "dependencies": {
     "@protomaps/basemaps": "^5.4.1",

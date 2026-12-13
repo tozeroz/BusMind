@@ -109,6 +109,10 @@ class RuleBasedTravelOrchestrator:
         if any(word in question for word in self._ALTERNATIVE_WORDS):
             inferred_mode = AiMode.SUGGEST
             action = "alternative"
+        elif any(word in question for word in ("比较", "对比", "推荐一条", "推荐一个", "推荐哪")):
+            # "Compare and recommend one, explaining why" needs the candidate
+            # pool. The word 原因 must not turn it into a one-route explanation.
+            inferred_mode = AiMode.SUGGEST
         elif any(word in question for word in self._EXPLAIN_WORDS):
             inferred_mode = AiMode.EXPLAIN
         elif any(word in question for word in self._SUGGEST_WORDS):

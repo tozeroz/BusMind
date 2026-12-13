@@ -44,7 +44,7 @@ def build_response(code: int, message: str, data=None) -> ApiResponse:
     }
 )
 async def search_locations(
-    keyword: Optional[str] = Query(None, description="Search keyword for station name"),
+    keyword: Optional[str] = Query(None, description="Station name keyword or exact bus stop code"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     active_only: bool = Query(False, description="Only return stations served by non-offline vehicles"),

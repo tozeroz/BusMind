@@ -44,6 +44,8 @@
           <span><i class="is-congested"></i>拥堵</span>
           <span><i class="is-severe"></i>严重</span>
           <span><i class="is-no-data"></i>暂无数据</span>
+          <span class="traffic-source" role="status">{{ heatmapLoading ? '正在加载路况…' : heatmapDescription }}</span>
+          <button class="home-text-button" type="button" :disabled="heatmapLoading" @click="loadHeatmapForSelection({ fit: false })">刷新路况</button>
         </div>
       </div>
 
@@ -324,6 +326,7 @@
                 :favorite-loading="favoriteLoading"
                 @rate="handleRateRoute"
                 @favorite="handleFavoriteRoute"
+                @confirm="confirmRecommendedRoute"
                 @close="closeDrawer"
               />
               <div v-else class="context-empty">
@@ -394,6 +397,7 @@ import { getCachedBusArrival, getTrafficHeatmap, postTrafficHeatmap } from '@/ap
 import { getProgressiveRouteRecommendations } from '@/api/recommendation'
 import { getPassengerFlowTrend } from '@/api/history'
 import { recordRouteSelection } from '@/api/user'
+import { describeTrafficHeatmap } from '@/modules/map/trafficHeatmap'
 import {
   getAllStationCoordinates,
   getLineDetail,
@@ -613,6 +617,18 @@ const favoriteLoading = ref(false)
 const arrivalRefreshing = ref(false)
 const defaultFlow = reactive({ chart: [], total: null, stationName: '', stationCode: '' })
 const layers = reactive({ routes: false, stops: true, heatmap: false })
+const heatmapOverview = ref(null)
+const heatmapLoading = ref(false)
+const heatmapDescription = computed(() => describeTrafficHeatmap(heatmapOverview.value))
+let heatmapRequestSequence = 0
+let heatmapRefreshTimer = null
+
+const invalidateHeatmap = () => {
+  heatmapRequestSequence += 1
+  heatmapLoading.value = false
+  heatmapOverview.value = null
+  busMapRef.value?.hideTrafficHeatmap()
+}
 const layerChips = Object.freeze([
   { key: 'routes', label: '线路' },
   { key: 'stops', label: '站点' },
@@ -670,6 +686,8 @@ const closeDrawer = () => {
 
 // 点击地图空白处：清空之前的选择并收起抽屉。
 const handleBlankMapClick = () => {
+  invalidateHeatmap()
+  focusedLineId.value = null
   drawerVisible.value = false
   selectedRecommendedRoute.value = null
   selectedLineDetail.value = null
@@ -944,7 +962,7 @@ async function toggleLayer(key) {
   }
   if (key === 'heatmap') {
     if (!layers.heatmap) {
-      mapApi?.hideTrafficHeatmap?.()
+      invalidateHeatmap()
       return
     }
     if (!canUseHeatmap.value) {
@@ -961,9 +979,11 @@ async function toggleLayer(key) {
  * 否则退回按 line_id 拉取；选中路线导致地图重新聚焦时也会再调一次，
  * 避免“勾选了热力图但被聚焦动作覆盖掉”的情况。
  */
-const loadHeatmapForSelection = async () => {
+const loadHeatmapForSelection = async ({ fit = true } = {}) => {
   const mapApi = busMapRef.value
-  if (!mapApi?.showTrafficHeatmap) return
+  if (!layers.heatmap || !mapApi?.showTrafficHeatmap) return
+  const sequence = ++heatmapRequestSequence
+  heatmapLoading.value = true
   const heatmapContext = selectedHeatmapContext()
   try {
     let response
@@ -971,7 +991,7 @@ const loadHeatmapForSelection = async () => {
       response = await postTrafficHeatmap({
         route_id: heatmapContext.routeId,
         route_segments: heatmapContext.segments,
-        match_radius_m: 120,
+        match_radius_m: 35,
         stale_after_minutes: 15
       })
     } else {
@@ -980,33 +1000,27 @@ const loadHeatmapForSelection = async () => {
         ?? focusedLineId.value
         ?? 0
       )
-      response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId } : {})
+      response = await getTrafficHeatmap(lineId > 0 ? { line_id: lineId, match_radius_m: 35 } : {})
     }
+    if (sequence !== heatmapRequestSequence || !layers.heatmap) return
     const heatmap = unwrapData(response, {})
-    let count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
-
-    // 推荐路线的上下车站信息可能不完整，POST 返回空时按线路再取一次。
-    if (!count && heatmapContext) {
-      const lineId = Number(
-        selectedLineDetail.value?.line_id
-        ?? focusedLineId.value
-        ?? 0
-      )
-      if (lineId > 0) {
-        const fallback = await getTrafficHeatmap({ line_id: lineId })
-        count = mapApi.showTrafficHeatmap(unwrapData(fallback, {}).traffic_segments || []) || 0
-      }
-    }
+    heatmapOverview.value = heatmap
+    const count = mapApi.showTrafficHeatmap(heatmap.traffic_segments || [], heatmap.route_segments || [], { fit }) || 0
 
     if (!count) {
       layers.heatmap = false
       notice.value = '当前选中线路暂无可用的道路拥堵热力数据'
     } else {
-      notice.value = `已显示 ${count} 个道路热力分段`
+      notice.value = heatmap.matched_count
+        ? `已显示 ${heatmap.matched_count} 段有效路况${heatmap.replay ? '（实采回放）' : ''}，未覆盖部分标灰`
+        : '当前乘车区间暂无有效路况，已标灰；可点击刷新路况'
     }
   } catch (error) {
-    layers.heatmap = false
+    if (sequence !== heatmapRequestSequence || !layers.heatmap) return
+    invalidateHeatmap()
     notice.value = getApiErrorMessage(error, '道路热力图加载失败')
+  } finally {
+    if (sequence === heatmapRequestSequence) heatmapLoading.value = false
   }
 }
 
@@ -1482,6 +1496,7 @@ const resolveJourneyStation = async (type) => {
 
 const searchRoutes = async () => {
   if (isSearching.value) return
+  invalidateHeatmap()
   panelMode.value = 'search'
   busMapRef.value?.clearSelection()
   recommendation.value = null
@@ -2001,6 +2016,8 @@ const selectMapDestination = (stop) => {
 }
 
 const selectRoad = (route) => {
+  invalidateHeatmap()
+  selectedRecommendedRoute.value = null
   // 只记录当前关注的地图线路；站点页签继续显示站点自己的名称与数据。
   clearStationEtaRefreshTimer()
   focusedLineId.value = Number(route.line_id || route.id) || null
@@ -2009,6 +2026,7 @@ const selectRoad = (route) => {
 const openLineDetail = async (route) => {
   const lineId = Number(route?.line_id ?? route?.id)
   if (!Number.isInteger(lineId) || lineId <= 0) return
+  const sequence = ++selectedLineRequestSequence
   drawerVisible.value = true
   drawerTab.value = 'line'
   focusedLineId.value = lineId
@@ -2017,11 +2035,13 @@ const openLineDetail = async (route) => {
   selectedLineLoadError.value = ''
   try {
     const response = await getLineDetail(lineId)
+    if (sequence !== selectedLineRequestSequence) return
     selectedLineDetail.value = { ...selectedLineDetail.value, ...unwrapData(response, {}) }
   } catch (error) {
+    if (sequence !== selectedLineRequestSequence) return
     selectedLineLoadError.value = getApiErrorMessage(error, '线路详情暂时无法读取')
   } finally {
-    isSelectedLineLoading.value = false
+    if (sequence === selectedLineRequestSequence) isSelectedLineLoading.value = false
   }
 }
 
@@ -2031,7 +2051,11 @@ const selectMapRoute = (route) => {
   const lineId = Number(route?.line_id ?? route?.id)
   if (Number.isInteger(lineId) && lineId > 0) {
     busMapRef.value?.ensureLineGeometry?.([lineId])
-      .then(() => busMapRef.value?.focusRouteById?.(lineId))
+      .then(() => {
+        if (focusedLineId.value !== lineId) return
+        busMapRef.value?.focusRouteById?.(lineId)
+        if (layers.heatmap) loadHeatmapForSelection()
+      })
       .catch(() => {})
   }
 }
@@ -2075,10 +2099,9 @@ const loadLineFromSelectedStation = async (route, stationId, stationName) => {
   selectedLineLoadError.value = ''
   isSelectedLineLoading.value = true
 
-  const [lineOutcome, vehiclesOutcome, heatmapOutcome] = await Promise.allSettled([
+  const [lineOutcome, vehiclesOutcome] = await Promise.allSettled([
     getLineDetail(lineId),
-    getRealtimeVehicles({ line_id: lineId }),
-    getTrafficHeatmap({ line_id: lineId })
+    getRealtimeVehicles({ line_id: lineId })
   ])
   if (sequence !== selectedLineRequestSequence) return
 
@@ -2090,17 +2113,6 @@ const loadLineFromSelectedStation = async (route, stationId, stationName) => {
     }
   } else {
     notice.value = getApiErrorMessage(lineOutcome.reason, '\u7ebf\u8def\u57fa\u7840\u4fe1\u606f\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6')
-  }
-
-  if (heatmapOutcome.status === 'fulfilled') {
-    const heatmap = unwrapData(heatmapOutcome.value, {})
-    const segmentCount = busMapRef.value?.showTrafficHeatmap(heatmap.traffic_segments || []) || 0
-    notice.value = segmentCount
-      ? `\u5df2\u52a0\u8f7d ${segmentCount} \u4e2a\u9053\u8def\u62e5\u5835\u70ed\u529b\u5206\u6bb5`
-      : '\u5f53\u524d\u7ebf\u8def\u6682\u65e0\u53ef\u7528\u9053\u8def\u62e5\u5835\u70ed\u529b\u6570\u636e'
-  } else {
-    busMapRef.value?.hideTrafficHeatmap()
-    notice.value = getApiErrorMessage(heatmapOutcome.reason, '\u9053\u8def\u62e5\u5835\u70ed\u529b\u6570\u636e\u6682\u65f6\u65e0\u6cd5\u8bfb\u53d6')
   }
 
   if (vehiclesOutcome.status !== 'fulfilled') {
@@ -2146,6 +2158,9 @@ const handleSelectRoute = (route) => {
   const stationId = Number(selectedInfo.id)
   const stationName = selectedInfo.name
   if (!Number.isInteger(stationId) || stationId <= 0) return
+  invalidateHeatmap()
+  selectedRecommendedRoute.value = null
+  focusedLineId.value = Number(route.line_id || route.id) || null
 
   clearStationEtaRefreshTimer()
   isRoutesExpanded.value = false
@@ -2161,8 +2176,9 @@ const handleSelectRoute = (route) => {
   if (mapApi?.ensureLineGeometry) {
     mapApi.ensureLineGeometry([lineId])
       .then(() => {
+        if (focusedLineId.value !== Number(lineId)) return
         busMapRef.value?.focusRouteById(lineId, { preserveStopId: stationId })
-        busMapRef.value?.hideTrafficHeatmap()
+        if (layers.heatmap) loadHeatmapForSelection()
       })
       .catch(() => {})
   } else {
@@ -2227,6 +2243,7 @@ const requestWalkingEstimate = (route) => {
 }
 
 const applyRecommendedRoute = (route) => {
+  invalidateHeatmap()
   requestWalkingEstimate(route)
   isAiChatOpen.value = false
   clearStationEtaRefreshTimer()
@@ -2235,16 +2252,10 @@ const applyRecommendedRoute = (route) => {
     id: route.id || route.line_id,
     title: route.title || '推荐路线',
     journeyTitle: `${route.boarding_station?.station_name || query.start} → ${route.alighting_station?.station_name || query.end}`,
-    historySaveMessage: route.selection_token ? '正在保存选择历史…' : ''
+    historySaveMessage: ''
   }
   drawerVisible.value = true
   drawerTab.value = 'route'
-  const selected = selectedRecommendedRoute.value
-  if (route.selection_token) {
-    recordRouteSelection(route.selection_token)
-      .then(() => { selected.historySaveMessage = '已保存到个人选择历史' })
-      .catch(error => { selected.historySaveMessage = getApiErrorMessage(error, '选择历史保存失败，请重新选择重试') })
-  }
   layers.routes = true
   notice.value = '正在加载线路数据…'
 
@@ -2271,6 +2282,25 @@ const applyRecommendedRoute = (route) => {
     .catch(() => {
       notice.value = '路线已选中，地图线路几何加载失败'
     })
+}
+
+const confirmRecommendedRoute = async () => {
+  const route = selectedRecommendedRoute.value
+  if (!route || route.historySaving || route.historySaved) return
+  if (!route.selection_token) {
+    route.historySaveMessage = '请先登录并重新查询路线，再确认选择以保存个人历史'
+    return
+  }
+  route.historySaving = true
+  try {
+    await recordRouteSelection(route.selection_token)
+    route.historySaved = true
+    route.historySaveMessage = '已确认路线，已保存到个人中心的选择历史'
+  } catch (error) {
+    route.historySaveMessage = getApiErrorMessage(error, '选择历史保存失败，请重试')
+  } finally {
+    route.historySaving = false
+  }
 }
 
 const startFloatDrag = (event) => {
@@ -2312,6 +2342,11 @@ const closeStationDetail = () => {
 
 onMounted(() => {
   checkBackendHealth()
+  heatmapRefreshTimer = window.setInterval(() => {
+    if (layers.heatmap && !heatmapLoading.value && document.visibilityState === 'visible') {
+      loadHeatmapForSelection({ fit: false })
+    }
+  }, 5 * 60 * 1000)
   backendHealthTimer = window.setInterval(checkBackendHealth, backendHealthIntervalMs)
   loadWeather()
   weatherRefreshTimer = window.setInterval(() => {
@@ -2325,6 +2360,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearStationEtaRefreshTimer()
+  invalidateHeatmap()
+  if (heatmapRefreshTimer) window.clearInterval(heatmapRefreshTimer)
   Object.values(stationSuggestionTimers).forEach((timer) => {
     if (timer) window.clearTimeout(timer)
   })
@@ -2335,6 +2372,13 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.traffic-source {
+  flex-basis: 100%;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 /* ------------------------------------------------------------------ */
 /* 首页地图工作台：地图铺满主区域，其余全部为无圆角、无阴影的纸面浮层。 */
 /* ------------------------------------------------------------------ */

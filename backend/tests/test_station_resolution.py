@@ -20,6 +20,11 @@ def test_extracts_english_station_names_with_suffix() -> None:
     assert plan == StationNamePlan(start_name="Blk 36", end_name="New Tech Pk")
 
 
+def test_route_comparison_suffix_is_not_part_of_destination() -> None:
+    plan = extract_station_name_plan("请比较当前从 Delfi Orchard 到 Dhoby Ghaut Stn 的候选路线，优先舒适")
+    assert plan == StationNamePlan(start_name="Delfi Orchard", end_name="Dhoby Ghaut Stn")
+
+
 def test_extracts_names_without_origin_marker() -> None:
     plan = extract_station_name_plan("Blk 36 到 New Tech Pk 怎么走")
 

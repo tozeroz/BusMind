@@ -209,10 +209,12 @@ class WeatherService:
         if self._client is not None:
             return await self._get_with_client(self._client, key, latitude, longitude)
 
-        async with httpx.AsyncClient(
+        client = await asyncio.to_thread(
+            httpx.AsyncClient,
             timeout=self._timeout_seconds,
             headers=self._headers(),
-        ) as client:
+        )
+        async with client:
             return await self._get_with_client(client, key, latitude, longitude)
 
     def _headers(self) -> dict[str, str]:

@@ -1,0 +1,64 @@
+{
+  "entry": "http://127.0.0.1:5173",
+  "origin": {
+    "station_id": 9037,
+    "station_code": "09037",
+    "station_name": "Bef Cairnhill Rd"
+  },
+  "destination": {
+    "station_id": 8057,
+    "station_code": "08057",
+    "station_name": "Dhoby Ghaut Stn"
+  },
+  "station_code_search": "passed",
+  "routes": [
+    {
+      "line": "Bus 190",
+      "http_status": 200,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "replay": true,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "geometry_source": "OSRM/OpenStreetMap"
+    },
+    {
+      "line": "Bus 77",
+      "http_status": 200,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "replay": true,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "geometry_source": "OSRM/OpenStreetMap"
+    },
+    {
+      "line": "Bus 174",
+      "http_status": 200,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "replay": true,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "geometry_source": "OSRM/OpenStreetMap"
+    },
+    {
+      "line": "Bus 518",
+      "http_status": 200,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "replay": true,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "geometry_source": "OSRM/OpenStreetMap"
+    }
+  ],
+  "browser_flow": {
+    "previewed_direct_routes": [
+      "Bus 190",
+      "Bus 77",
+      "Bus 174",
+      "Bus 518"
+    ],
+    "ai_compared_multiple_candidates": true,
+    "confirmed_route": "Bus 518",
+    "profile_record": "Bef Cairnhill Rd → Dhoby Ghaut Stn · 实际选择",
+    "account_scope": "isolated local review account"
+  }
+}

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Sequence
 
@@ -20,6 +20,7 @@ from app.schemas.traffic_heatmap import (
     TrafficHeatmapSegmentDTO,
 )
 from app.services.map_service import get_road_segments
+from app.services.traffic_heatmap_service.replay import load_replay
 
 
 logger = logging.getLogger(__name__)
@@ -353,15 +354,12 @@ def _latest_traffic_rows(
     min_lat, max_lat, min_lon, max_lon = bounds
     as_of = _normalise_datetime(observed_at)
 
-    spatial_filter = or_(
-        and_(
-            TrafficSpeedBand.start_lat.between(min_lat, max_lat),
-            TrafficSpeedBand.start_lon.between(min_lon, max_lon),
-        ),
-        and_(
-            TrafficSpeedBand.end_lat.between(min_lat, max_lat),
-            TrafficSpeedBand.end_lon.between(min_lon, max_lon),
-        ),
+    # Include links crossing the viewport even when both endpoints lie outside.
+    spatial_filter = and_(
+        or_(TrafficSpeedBand.start_lat >= min_lat, TrafficSpeedBand.end_lat >= min_lat),
+        or_(TrafficSpeedBand.start_lat <= max_lat, TrafficSpeedBand.end_lat <= max_lat),
+        or_(TrafficSpeedBand.start_lon >= min_lon, TrafficSpeedBand.end_lon >= min_lon),
+        or_(TrafficSpeedBand.start_lon <= max_lon, TrafficSpeedBand.end_lon <= max_lon),
     )
 
     latest_query = db.query(
@@ -406,6 +404,8 @@ def _traffic_record(row: TrafficSpeedBand) -> _TrafficRecord | None:
     if not coordinates:
         return None
     speed_band = int(row.speed_band)
+    if not 1 <= speed_band <= 8:
+        return None
     score = (
         float(row.congestion_score)
         if row.congestion_score is not None
@@ -572,12 +572,12 @@ def _direction_alignment(
     )
     route_length = math.hypot(*route_vector)
     traffic_length = math.hypot(*traffic_vector)
-    if route_length < 10 or traffic_length < 10:
-        return 1.0
+    if route_length < 1e-6 or traffic_length < 1e-6:
+        return 0.0
     cosine = (route_vector[0] * traffic_vector[0] + route_vector[1] * traffic_vector[1]) / (
         route_length * traffic_length
     )
-    return abs(cosine)
+    return cosine
 
 
 def _best_route_match(
@@ -585,17 +585,28 @@ def _best_route_match(
     route_segments: Sequence[_RouteSegment],
     match_radius_m: float,
 ) -> _Match | None:
-    midpoint = traffic.coordinates[len(traffic.coordinates) // 2]
+    midpoint = _interpolate_polyline(traffic.coordinates, 0.5)
     best: _Match | None = None
     for route_index, route in enumerate(route_segments):
         distance, projection = _point_to_polyline_distance(midpoint, route.coordinates)
+        start_distance, start_projection = _point_to_polyline_distance(traffic.coordinates[0], route.coordinates)
+        end_distance, end_projection = _point_to_polyline_distance(traffic.coordinates[-1], route.coordinates)
+        if min(distance, start_distance, end_distance) > match_radius_m:
+            continue
+        if end_projection <= start_projection + 1e-8:
+            continue
+        local_route = _slice_polyline(route.coordinates, start_projection, end_projection)
+        alignment = _direction_alignment(local_route, traffic.coordinates)
+        if alignment < 0.7:
+            continue
+        _, route_length = _polyline_segment_lengths(route.coordinates)
+        _, traffic_length = _polyline_segment_lengths(traffic.coordinates)
+        span = (end_projection - start_projection) * route_length
+        # Reject endpoint-only touches and projections that jump across a loop.
+        if span < 2 or span > traffic_length * 1.5 or span < traffic_length * 0.2:
+            continue
         if distance > match_radius_m:
             continue
-        alignment = _direction_alignment(route.coordinates, traffic.coordinates)
-        if alignment < 0.45:
-            continue
-        _, start_projection = _point_to_polyline_distance(traffic.coordinates[0], route.coordinates)
-        _, end_projection = _point_to_polyline_distance(traffic.coordinates[-1], route.coordinates)
         rank_score = distance + (1.0 - alignment) * 25.0
         candidate = _Match(
             route_index=route_index,
@@ -612,23 +623,7 @@ def _best_route_match(
 
 
 def _matched_route_coordinates(route: _RouteSegment, match: _Match) -> tuple[tuple[float, float], ...]:
-    start_projection = match.start_projection
-    end_projection = match.end_projection
-    _, route_length = _polyline_segment_lengths(route.coordinates)
-    _, traffic_length = _polyline_segment_lengths(match.traffic.coordinates)
-
-    # If both traffic endpoints project to almost the same point, retain a small
-    # section whose length approximates the LTA road band. This also guarantees
-    # that the returned heat geometry remains on the recommended route itself.
-    projected_span = abs(end_projection - start_projection)
-    estimated_span = (
-        min(1.0, traffic_length / route_length) if route_length > 1e-9 else 1.0
-    )
-    if projected_span < 0.002:
-        half_span = max(0.002, estimated_span / 2)
-        start_projection = match.projection - half_span
-        end_projection = match.projection + half_span
-    return _slice_polyline(route.coordinates, start_projection, end_projection)
+    return _slice_polyline(route.coordinates, match.start_projection, match.end_projection)
 
 
 def _congestion_style(score: float) -> tuple[str, str]:
@@ -639,6 +634,26 @@ def _congestion_style(score: float) -> tuple[str, str]:
     if score < 0.75:
         return "congested", CONGESTED_COLOR
     return "severe", SEVERE_COLOR
+
+
+def _partition_matches(matches: list[_Match]) -> tuple[list[_Match], list[tuple[float, float]]]:
+    """Resolve overlaps by geometric fit and retain every uncovered interval."""
+    boundaries = sorted({0.0, 1.0, *(p for m in matches for p in (m.start_projection, m.end_projection))})
+    intervals: list[tuple[float, float, _Match | None]] = []
+    for start, end in zip(boundaries, boundaries[1:]):
+        if end - start < 1e-8:
+            continue
+        middle = (start + end) / 2
+        candidates = [m for m in matches if m.start_projection <= middle <= m.end_projection]
+        winner = min(candidates, key=lambda m: (m.rank_score, -m.traffic.observed_at.timestamp(), m.traffic.link_id)) if candidates else None
+        if intervals and intervals[-1][2] is winner:
+            intervals[-1] = (intervals[-1][0], end, winner)
+        else:
+            intervals.append((start, end, winner))
+    return (
+        [replace(m, start_projection=start, end_projection=end) for start, end, m in intervals if m is not None],
+        [(start, end) for start, end, m in intervals if m is None],
+    )
 
 
 def _is_stale(observed_at: datetime, now: datetime, stale_after_minutes: int) -> bool:
@@ -672,10 +687,20 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
         if float(query.min_lon) > float(query.max_lon):
             raise ValueError("min_lon must not be greater than max_lon")
 
+    replay = load_replay()
     route_segments = _load_route_segments(db, query)
+    if replay:
+        geometries = replay.get("route_geometries", {})
+        route_segments = [
+            replace(segment, coordinates=_normalise_coordinates(geometries[segment.route_segment_id]))
+            if segment.route_segment_id in geometries else segment
+            for segment in route_segments
+        ]
     generated_at = now_local()
     if not route_segments:
         return TrafficHeatmapResponse(
+            replay=bool(replay),
+            geometry_source="OSRM/OpenStreetMap" if replay else "database",
             route_id=query.route_id,
             line_ids=sorted(set(query.line_ids) | {item.line_id for item in query.route_segments}),
             route_segments=[],
@@ -688,7 +713,7 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
             stale_after_minutes=query.stale_after_minutes,
         )
 
-    traffic_rows = _latest_traffic_rows(
+    traffic_rows = [] if replay else _latest_traffic_rows(
         db,
         bounds=_route_query_bounds(route_segments, query),
         observed_at=query.observed_at,
@@ -702,12 +727,44 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
         if current is None or record.observed_at > current.observed_at:
             traffic_by_link[record.link_id] = record
     traffic_records = list(traffic_by_link.values())
+    if replay:
+        from app.services.lta_service.client import _parse_traffic_speed_band
+        observed = _normalise_datetime(datetime.fromisoformat(replay["observed_at"]))
+        for item in replay.get("value", []):
+            parsed = _parse_traffic_speed_band(item, observed)
+            if parsed and parsed.link_id is not None and 1 <= parsed.speed_band <= 8:
+                traffic_records.append(_TrafficRecord(
+                    link_id=parsed.link_id, road_name=parsed.road_name,
+                    road_category=parsed.road_category,
+                    coordinates=tuple(tuple(point) for point in parsed.line_coordinates),
+                    speed_band=parsed.speed_band, minimum_speed_kmh=parsed.minimum_speed_kmh,
+                    maximum_speed_kmh=parsed.maximum_speed_kmh,
+                    congestion_score=parsed.congestion_score, observed_at=observed,
+                ))
 
     matches_by_route: dict[int, list[_Match]] = {index: [] for index in range(len(route_segments))}
+    reference_time = _normalise_datetime(query.observed_at) or generated_at
+    radius_lat = query.match_radius_m / 111_320.0
     for traffic in traffic_records:
-        match = _best_route_match(traffic, route_segments, query.match_radius_m)
-        if match is not None:
-            matches_by_route[match.route_index].append(match)
+        if not replay and _is_stale(traffic.observed_at, reference_time, query.stale_after_minutes):
+            continue
+        traffic_bounds = _segment_bounds(traffic)
+        for index, route in enumerate(route_segments):
+            if replay:
+                # Replay colouring is restricted to the audited road-aligned
+                # geometry and road names, never nearby parallel streets.
+                expected_roads = {name.upper().strip() for name in replay.get("route_roads", {}).get(route.route_segment_id, [])}
+                if route.route_segment_id not in replay.get("route_geometries", {}):
+                    continue
+                if not traffic.road_name or traffic.road_name.upper().strip() not in expected_roads:
+                    continue
+            a, b, c, d = _segment_bounds(route)
+            lon_buffer = radius_lat / max(0.2, math.cos(math.radians((a + b) / 2)))
+            if not _bounds_intersect(traffic_bounds, (a-radius_lat, b+radius_lat, c-lon_buffer, d+lon_buffer)):
+                continue
+            match = _best_route_match(traffic, [route], query.match_radius_m)
+            if match is not None:
+                matches_by_route[index].append(replace(match, route_index=index))
 
     traffic_segments: list[TrafficHeatmapSegmentDTO] = []
     matched_count = 0
@@ -719,6 +776,7 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
             matches_by_route[route_index],
             key=lambda item: (item.projection, item.distance_m, item.traffic.link_id),
         )
+        matches, gaps = _partition_matches(matches)
         if not matches:
             no_data_count += 1
             traffic_segments.append(
@@ -774,13 +832,26 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
                     heat_color=heat_color,
                     observed_at=traffic.observed_at,
                     query_time=traffic.observed_at,
-                    data_status="stale" if stale else "realtime",
-                    is_stale=stale,
+                    data_status="replay" if replay else ("stale" if stale else "realtime"),
+                    is_stale=False if replay else stale,
                     match_distance_m=round(match.distance_m, 2),
                 )
             )
 
+        for start, end in gaps:
+            no_data_count += 1
+            traffic_segments.append(TrafficHeatmapSegmentDTO(
+                route_segment_id=route.route_segment_id,
+                line_id=route.line_id, segment_order=route.segment_order,
+                road_name=route.road_name,
+                coordinates=[list(point) for point in _slice_polyline(route.coordinates, start, end)],
+                congestion_level="no_data", congestion_label=CONGESTION_LABELS["no_data"],
+                heat_color=NO_DATA_COLOR, data_status="no_data",
+            ))
+
     return TrafficHeatmapResponse(
+        replay=bool(replay),
+        geometry_source="OSRM/OpenStreetMap" if replay else "database",
         route_id=query.route_id,
         line_ids=sorted({segment.line_id for segment in route_segments}),
         route_segments=[_route_geometry_dto(segment) for segment in route_segments],
@@ -788,7 +859,7 @@ def get_traffic_heatmap(db: Session, query: TrafficHeatmapQuery) -> TrafficHeatm
         total=len(traffic_segments),
         matched_count=matched_count,
         no_data_count=no_data_count,
-        observed_at=latest_observed_at,
+        observed_at=_normalise_datetime(datetime.fromisoformat(replay["observed_at"])) if replay else latest_observed_at,
         generated_at=generated_at,
         stale_after_minutes=query.stale_after_minutes,
     )

@@ -52,6 +52,22 @@ class StaticRecommender:
         return SimpleNamespace(items=list(self.items))
 
 
+@pytest.mark.asyncio
+async def test_compare_and_recommend_with_reason_retains_candidate_pool():
+    routes = [_make_route(index) for index in (1, 2, 3)]
+    client = FakeDeepSeekClient()
+    service = AiTravelService(StaticRecommender(routes), client=client, store=ConversationStore())
+    result = await service.answer(AiTravelRequest(
+        question="请比较当前候选路线，推荐一条舒适、少换乘的路线，并说明原因。",
+        start_station_id=1, end_station_id=2,
+        context={"items": [route.model_dump(mode="json") for route in routes]},
+    ))
+    assert result.mode == AiMode.SUGGEST
+    assert len(result.related_routes) == 3
+    assert all(f'"route_id":"{route.route_id}"' in client.messages[1]["content"] for route in routes)
+    assert RuleBasedTravelOrchestrator().resolve(AiTravelRequest(question="为什么推荐这条？"), None).mode == AiMode.EXPLAIN
+
+
 class FailingRecommender:
     async def recommend(self, request):
         raise BusinessError(40400, "no route recommendation found", 404)

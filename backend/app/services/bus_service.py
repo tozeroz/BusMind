@@ -4,7 +4,7 @@ from datetime import time
 import math
 from typing import List, Optional
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.cache import memory_cache_provider
@@ -409,7 +409,8 @@ def get_station_list(
         )
         query = query.filter(BusStation.station_id.in_(active_station_ids))
     if station_name:
-        query = query.filter(BusStation.station_name.like(f"%{station_name}%"))
+        keyword = station_name.strip()
+        query = query.filter(or_(BusStation.station_name.like(f"%{keyword}%"), BusStation.station_code == keyword))
     total = query.count()
     stations = (
         query.order_by(BusStation.station_code, BusStation.station_id)

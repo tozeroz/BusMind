@@ -1,0 +1,4828 @@
+[
+  {
+    "summary": {
+      "route_id": "graph_(226,)_9037_8057_1",
+      "lines": [
+        "Bus 190"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(226,)_9037_8057_1",
+      "line_ids": [
+        226
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 1,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:53.759215+08:00",
+      "stale_after_minutes": 15
+    }
+  },
+  {
+    "summary": {
+      "route_id": "graph_(587,)_9037_8057_3",
+      "lines": [
+        "Bus 77"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(587,)_9037_8057_3",
+      "line_ids": [
+        587
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "587_040",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "587_041",
+          "line_id": 587,
+          "segment_order": 1,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:54.200328+08:00",
+      "stale_after_minutes": 15
+    }
+  },
+  {
+    "summary": {
+      "route_id": "graph_(182,)_9037_8057_0",
+      "lines": [
+        "Bus 174"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(182,)_9037_8057_0",
+      "line_ids": [
+        182
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 1,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:54.404866+08:00",
+      "stale_after_minutes": 15
+    }
+  },
+  {
+    "summary": {
+      "route_id": "graph_(450,)_9037_8057_2",
+      "lines": [
+        "Bus 518"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(450,)_9037_8057_2",
+      "line_ids": [
+        450
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "450_048",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "450_049",
+          "line_id": 450,
+          "segment_order": 1,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:54.600897+08:00",
+      "stale_after_minutes": 15
+    }
+  },
+  {
+    "summary": {
+      "route_id": "graph_(107, 226)_9037_8057_5",
+      "lines": [
+        "Bus 143",
+        "Bus 190"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(107, 226)_9037_8057_5",
+      "line_ids": [
+        226
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "226_021",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "226_022",
+          "line_id": 226,
+          "segment_order": 2,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:54.803646+08:00",
+      "stale_after_minutes": 15
+    }
+  },
+  {
+    "summary": {
+      "route_id": "graph_(107, 182)_9037_8057_4",
+      "lines": [
+        "Bus 143",
+        "Bus 174"
+      ],
+      "matched": 16,
+      "gaps": 1,
+      "coverage": 98.6,
+      "colors": [
+        "#EAB308",
+        "#EF4444",
+        "#F97316"
+      ],
+      "roads": [
+        "ORCHARD ROAD"
+      ]
+    },
+    "heatmap": {
+      "source": "LTA/TrafficSpeedBands",
+      "replay": true,
+      "geometry_source": "OSRM/OpenStreetMap",
+      "route_id": "graph_(107, 182)_9037_8057_4",
+      "line_ids": [
+        182
+      ],
+      "route_segments": [
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "road_name": "Bef Cairnhill Rd - Concorde Hotel S'pore",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ]
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ]
+        }
+      ],
+      "traffic_segments": [
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1881,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.836958,
+              1.302242
+            ],
+            [
+              103.83738,
+              1.302005
+            ],
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ]
+          ],
+          "speed_band": 2,
+          "minimum_speed_kmh": 10.0,
+          "maximum_speed_kmh": 19.0,
+          "congestion_score": 0.8571,
+          "congestion_level": "severe",
+          "congestion_label": "严重拥堵",
+          "heat_color": "#EF4444",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1823,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83746809905459,
+              1.3019565455199766
+            ],
+            [
+              103.83748,
+              1.30195
+            ],
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.65
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1833,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83753406000514,
+              1.3019191085684891
+            ],
+            [
+              103.837557,
+              1.301906
+            ],
+            [
+              103.837786,
+              1.301793
+            ],
+            [
+              103.837968,
+              1.301715
+            ],
+            [
+              103.838138,
+              1.301641
+            ],
+            [
+              103.838782,
+              1.301341
+            ],
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.74
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1878,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.83880563569195,
+              1.3013318774522273
+            ],
+            [
+              103.838896,
+              1.301297
+            ],
+            [
+              103.838949,
+              1.301279
+            ],
+            [
+              103.839545,
+              1.301077
+            ],
+            [
+              103.839897,
+              1.300966
+            ],
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.9
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1867,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84000217624023,
+              1.3009360791730376
+            ],
+            [
+              103.840013,
+              1.300933
+            ],
+            [
+              103.84003828571682,
+              1.300925657505098
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.11
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1980,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84003828571682,
+              1.300925657505098
+            ],
+            [
+              103.840564,
+              1.300773
+            ],
+            [
+              103.84067,
+              1.300743
+            ],
+            [
+              103.84067899947327,
+              1.300740099507512
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.39
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1971,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84067899947327,
+              1.300740099507512
+            ],
+            [
+              103.841123,
+              1.300597
+            ],
+            [
+              103.84116055672,
+              1.3005837446870565
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.17
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1883,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84116055672,
+              1.3005837446870565
+            ],
+            [
+              103.84122615038001,
+              1.300560593983524
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.22
+        },
+        {
+          "route_segment_id": "182_047",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 1792,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84122615038001,
+              1.300560593983524
+            ],
+            [
+              103.841259,
+              1.300549
+            ],
+            [
+              103.841818,
+              1.300382
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.32
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 2000,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84193989265414,
+              1.300345711347239
+            ],
+            [
+              103.841949,
+              1.300343
+            ],
+            [
+              103.842842,
+              1.300076
+            ],
+            [
+              103.842865,
+              1.300069
+            ],
+            [
+              103.84295,
+              1.300042
+            ],
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ]
+          ],
+          "speed_band": 3,
+          "minimum_speed_kmh": 20.0,
+          "maximum_speed_kmh": 29.0,
+          "congestion_score": 0.7143,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.55
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3404,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84297887710385,
+              1.3000317988491878
+            ],
+            [
+              103.8430636079863,
+              1.300001866743972
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.75
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3601,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.8430636079863,
+              1.300001866743972
+            ],
+            [
+              103.843134,
+              1.299977
+            ],
+            [
+              103.843545,
+              1.299845
+            ],
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.89
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3493,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84366142211316,
+              1.2998046278155984
+            ],
+            [
+              103.843669,
+              1.299802
+            ],
+            [
+              103.84379537738742,
+              1.299757396216205
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.65
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3642,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84379537738742,
+              1.299757396216205
+            ],
+            [
+              103.843822,
+              1.299748
+            ],
+            [
+              103.843985,
+              1.299693
+            ],
+            [
+              103.844258,
+              1.299601
+            ],
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.31
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3647,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84429848727208,
+              1.2995873022103424
+            ],
+            [
+              103.844592,
+              1.299488
+            ],
+            [
+              103.84463850115766,
+              1.299472499614116
+            ]
+          ],
+          "speed_band": 5,
+          "minimum_speed_kmh": 40.0,
+          "maximum_speed_kmh": 49.0,
+          "congestion_score": 0.4286,
+          "congestion_level": "slow",
+          "congestion_label": "缓行",
+          "heat_color": "#EAB308",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 1.03
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": 3395,
+          "road_name": "ORCHARD ROAD",
+          "road_category": "2",
+          "coordinates": [
+            [
+              103.84463850115766,
+              1.299472499614116
+            ],
+            [
+              103.844886,
+              1.29939
+            ],
+            [
+              103.845275,
+              1.299264
+            ]
+          ],
+          "speed_band": 4,
+          "minimum_speed_kmh": 30.0,
+          "maximum_speed_kmh": 39.0,
+          "congestion_score": 0.5714,
+          "congestion_level": "congested",
+          "congestion_label": "拥堵",
+          "heat_color": "#F97316",
+          "observed_at": "2026-12-13T17:11:38.089270",
+          "query_time": "2026-12-13T17:11:38.089270",
+          "data_status": "replay",
+          "is_stale": false,
+          "match_distance_m": 0.4
+        },
+        {
+          "route_segment_id": "182_048",
+          "line_id": 182,
+          "segment_order": 2,
+          "link_id": null,
+          "road_name": "Concorde Hotel S'pore - Dhoby Ghaut Stn",
+          "road_category": null,
+          "coordinates": [
+            [
+              103.841818,
+              1.300382
+            ],
+            [
+              103.84193989265414,
+              1.300345711347239
+            ]
+          ],
+          "speed_band": null,
+          "minimum_speed_kmh": null,
+          "maximum_speed_kmh": null,
+          "congestion_score": null,
+          "congestion_level": "no_data",
+          "congestion_label": "暂无路况数据",
+          "heat_color": "#9CA3AF",
+          "observed_at": null,
+          "query_time": null,
+          "data_status": "no_data",
+          "is_stale": false,
+          "match_distance_m": null
+        }
+      ],
+      "total": 17,
+      "matched_count": 16,
+      "no_data_count": 1,
+      "observed_at": "2026-12-13T17:11:38.089270",
+      "generated_at": "2026-12-13T17:25:55.023695+08:00",
+      "stale_after_minutes": 15
+    }
+  }
+]

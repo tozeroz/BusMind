@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 from math import floor
@@ -79,7 +80,10 @@ class LtaDataMallClient:
             "accept": "application/json",
         }
         try:
-            async with httpx.AsyncClient(timeout=self.config.timeout_seconds) as client:
+            # TLS certificate loading and system-proxy discovery are synchronous
+            # and can take seconds on Windows. Never run them on FastAPI's loop.
+            client = await asyncio.to_thread(httpx.AsyncClient, timeout=self.config.timeout_seconds)
+            async with client:
                 response = await client.get(url, params=params, headers=headers)
         except httpx.TimeoutException as exc:
             raise LtaDataMallError("LTA DataMall 请求超时") from exc
@@ -158,7 +162,8 @@ class LtaDataMallClient:
             "accept": "application/json",
         }
         try:
-            async with httpx.AsyncClient(timeout=self.config.timeout_seconds) as client:
+            client = await asyncio.to_thread(httpx.AsyncClient, timeout=self.config.timeout_seconds)
+            async with client:
                 response = await client.get(url, params=params, headers=headers)
         except httpx.TimeoutException as exc:
             raise LtaDataMallError("LTA DataMall 请求超时") from exc
